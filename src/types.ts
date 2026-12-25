@@ -3,7 +3,12 @@
 export type Language = 'te-IN' | 'hi-IN' | 'en-IN'
 
 /** Colours shared by every scene, as #rrggbb. Scenes read them as CSS variables. */
-export interface Look { bg: string; ink: string; accent: string; soft: string }
+export interface Look {
+  bg: string
+  ink: string
+  accent: string
+  soft: string
+}
 
 export interface Scene {
   id: string
@@ -16,22 +21,54 @@ export interface Scene {
   visual: string
 }
 
-export interface Storyboard { title: string; language: Language; look: Look; scenes: Scene[] }
+export interface Storyboard {
+  title: string
+  language: Language
+  look: Look
+  scenes: Scene[]
+}
 
-export interface Word { text: string; start: number; end: number }
+export interface Word {
+  text: string
+  start: number
+  end: number
+}
 
 /** `audio` is a base64 WAV; times are in seconds. */
-export interface Voiceover { audio: string; duration: number; words: Word[] }
+export interface Voiceover {
+  audio: string
+  duration: number
+  words: Word[]
+}
 
 /** One scene as code: CSS, the HTML inside the 1280x720 stage, and statements that use `tl`. */
-export interface SceneCode { style: string; stage: string; animation: string }
+export interface SceneCode {
+  style: string
+  stage: string
+  animation: string
+}
 
 /** POST /api/plan */
-export interface PlanRequest { topic: string; language: Language }
+export interface PlanRequest {
+  topic: string
+  language: Language
+}
 /** POST /api/voice */
-export interface VoiceRequest { text: string; language: Language }
+export interface VoiceRequest {
+  text: string
+  language: Language
+}
 /** POST /api/scene. `previous` and `problems` are sent together when a scene needs a fix. */
-export interface SceneRequest { scene: Scene; look: Look; language: Language; duration: number; previous?: SceneCode; problems?: string[] }
+export interface SceneRequest {
+  scene: Scene
+  look: Look
+  language: Language
+  duration: number
+  previous?: SceneCode
+  problems?: string[]
+}
 
 /** Every failed request answers with a 4xx or 5xx status and this body. */
-export interface ApiError { error: string }
+export interface ApiError {
+  error: string
+}

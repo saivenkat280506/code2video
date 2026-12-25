@@ -1,0 +1,135 @@
+import type { Language, Word } from './types.ts'
+
+export class SarvamError extends Error {
+  status?: number
+  retryable: boolean
+  constructor(message: string, status?: number, retryable = false) {
+    super(message)
+    this.name = 'SarvamError'
+    this.status = status
+    this.retryable = retryable
+  }
+}
+
+type Options = {
+  apiKey: string
+  fetch?: typeof fetch
+  delay?: (ms: number) => Promise<void>
+  voice?: { model?: string; speakers?: Partial<Record<Language, string>> }
+}
+const defaultSpeakers: Record<Language, string> = {
+  'te-IN': 'kavitha_te_conversation',
+  'hi-IN': 'ishita_hi_social',
+  'en-IN': 'simran_en_conversation',
+}
+
+export function createSarvam(options: Options) {
+  const fetcher = options.fetch ?? fetch
+  const delay = options.delay ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)))
+  async function call(path: string, init: RequestInit): Promise<Response> {
+    for (let attempt = 0; ; attempt++) {
+      const controller = new AbortController()
+      const timer = setTimeout(() => controller.abort(), 60_000)
+      try {
+        const response = await fetcher(`https://api.sarvam.ai${path}`, {
+          ...init,
+          signal: controller.signal,
+          headers: { 'api-subscription-key': options.apiKey, ...init.headers },
+        })
+        if (response.status === 402) throw new SarvamError('Sarvam credits have run out.', 402)
+        if (response.status === 401 || response.status === 403)
+          throw new SarvamError('The Sarvam key was refused.', response.status)
+        if ((response.status === 429 || response.status === 503) && attempt < 2) {
+          await delay(250 * 2 ** attempt)
+          continue
+        }
+        if (!response.ok)
+          throw new SarvamError(
+            `Sarvam request failed (${response.status}).`,
+            response.status,
+            response.status === 429 || response.status === 503,
+          )
+        return response
+      } catch (error) {
+        if (error instanceof SarvamError) throw error
+        if (attempt < 2) {
+          await delay(250 * 2 ** attempt)
+          continue
+        }
+        throw new SarvamError('Sarvam request failed after a network error.', undefined, true)
+      } finally {
+        clearTimeout(timer)
+      }
+    }
+  }
+  async function chatJson(input: {
+    model: string
+    system: string
+    user: string
+    schema?: unknown
+    maxTokens: number
+    reasoningEffort?: string
+  }): Promise<Record<string, unknown>> {
+    const response = await call('/v2/chat/completions', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: input.model,
+        messages: [
+          { role: 'system', content: input.system },
+          { role: 'user', content: input.user },
+        ],
+        max_tokens: input.maxTokens,
+        reasoning_effort: input.reasoningEffort,
+        response_format: { type: 'json_object' },
+      }),
+    })
+    let data: any
+    try {
+      data = await response.json()
+    } catch {
+      throw new SarvamError('Sarvam returned invalid JSON.', undefined, true)
+    }
+    const choice = data?.choices?.[0]
+    const content = choice?.message?.content
+    if (choice?.finish_reason === 'length' || typeof content !== 'string' || !content.trim())
+      throw new SarvamError('Sarvam returned an incomplete response.', undefined, true)
+    try {
+      const clean = content.replace(/```(?:json)?\s*/gi, '').replace(/```/g, '')
+      const start = clean.indexOf('{'),
+        end = clean.lastIndexOf('}')
+      if (start < 0 || end < start) throw new Error()
+      const parsed = JSON.parse(clean.slice(start, end + 1))
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error()
+      return parsed
+    } catch {
+      throw new SarvamError('Sarvam returned invalid JSON.', undefined, true)
+    }
+  }
+  async function speak(input: { text: string; language: Language }): Promise<{ audios: string[] }> {
+    const response = await call('/text-to-speech', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        text: input.text,
+        language_code: input.language,
+        speaker: options.voice?.speakers?.[input.language] ?? defaultSpeakers[input.language],
+        model: options.voice?.model ?? 'bulbul:v4-flash',
+      }),
+    })
+    const value: any = await response.json()
+    return { audios: Array.isArray(value?.audios) ? value.audios : [] }
+  }
+  async function words(input: { wav: Blob; language: Language }): Promise<Word[]> {
+    const form = new FormData()
+    form.append('file', input.wav, 'voice.wav')
+    form.append('model', 'saaras:v4')
+    form.append('mode', 'codemix')
+    form.append('language_code', input.language)
+    form.append('timestamp_granularity', 'word')
+    const response = await call('/speech-to-text', { method: 'POST', body: form })
+    const value: any = await response.json()
+    return Array.isArray(value?.words) ? value.words : []
+  }
+  return { chatJson, speak, words }
+}
