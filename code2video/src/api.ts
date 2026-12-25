@@ -2,6 +2,7 @@
 import { SarvamError } from './sarvam.ts'
 import { plan } from './director.ts'
 import { voiceover } from './voice.ts'
+import { ownVoice } from './inputs.ts' // inputs hook
 import { PART, codeScene, drawCast } from './coder.ts'
 import { chat } from './chat.ts'
 import { LANGUAGE_ERROR, isLanguage } from './languages.ts'
@@ -54,6 +55,7 @@ export async function handleApi(path: string, body: unknown, sarvam: any) {
     if (path === '/api/voice') {
       const value = text(body.text, 1, 600, 'text')
       if (!isLanguage(body.language)) throw new Error(LANGUAGE_ERROR)
+      if (body.ref !== undefined) return json(200, await ownVoice({ text: value, language: body.language }, body.ref, sarvam)) // inputs hook
       return json(200, await voiceover({ text: value, language: body.language }, sarvam))
     }
     if (path === '/api/art') {
@@ -103,7 +105,7 @@ export async function handleApi(path: string, body: unknown, sarvam: any) {
     if (!known) console.error('Unexpected failure:', e)
     const message = known ? (e as Error).message : 'Something went wrong on the server. Try again.'
     const status =
-      /^message|^topic |^text |^language |^duration |^scene |^look |^cast |^previous |^problems |^heading |^visual |^narration |^item /.test(
+      /^message|^topic |^text |^language |^duration |^scene |^look |^cast |^previous |^problems |^heading |^visual |^narration |^item |^ref /.test(
         message,
       )
         ? 400

@@ -1,0 +1,62 @@
+/* One quiet row under the topic box. */
+#inputs {
+  margin-top: 10px;
+}
+.inputs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#inputs button {
+  padding: 7px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 99px;
+  background: var(--paper);
+  color: var(--ink);
+}
+#inputs button:hover:enabled {
+  border-color: var(--ink);
+}
+#inputs button.recording,
+#inputs button[aria-pressed='true'] {
+  background: var(--solid);
+  border-color: var(--solid);
+  color: var(--on-solid);
+}
+.inputs-note {
+  color: var(--quiet);
+  font-size: 13.5px;
+  margin-top: 6px;
+}
+.inputs-note:empty {
+  display: none;
+}
+.inputs-note.bad {
+  color: var(--red);
+  font-weight: 600;
+}
+#voice-panel {
+  margin-top: 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card);
+}
+#voice-panel[hidden] {
+  display: none;
+}
+#voice-panel blockquote {
+  font: 500 19px/1.4 'Newsreader Variable', Anek, Georgia, serif;
+  margin: 6px 0 12px;
+}
+#voice-panel label {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 12px;
+  cursor: pointer;
+}
+#voice-panel input {
+  margin-top: 4px;
+  accent-color: var(--solid);
+}

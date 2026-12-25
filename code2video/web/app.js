@@ -99,12 +99,12 @@ async function load(code, look, about, signal) {
   return { frame, problems }
 }
 
-async function makeScene(scene, index, board, art, card, signal) {
+async function makeScene(scene, index, board, art, card, signal, ref) {
   const say = (text) => {
     card.note.textContent = text
   }
   say('Recording the narration')
-  const voice = await post('voice', { text: scene.narration, language: board.language, ticket: board.ticket }, signal)
+  const voice = await post('voice', { text: scene.narration, language: board.language, ticket: board.ticket, ref }, signal)
   const length = voice.duration + TAIL
   say('Waiting for the drawings')
   const { symbols, drawn, parts } = await art
@@ -264,9 +264,26 @@ function failed(error, signal) {
   status(error.message, true)
 }
 
+// inputs hook: speak, use a page, my voice. Not loaded in the demo, hero or harness.
+let voiceInput
+if (!demoMode && params.get('hero') !== '1' && !host)
+  import('./inputs.js').then((inputs) => {
+    voiceInput = inputs
+    inputs.setupInputs({
+      form: $('form'),
+      topic: $('topic'),
+      setLanguage: (code) => {
+        const radio = document.querySelector(`input[name="language"][value="${code}"]`)
+        if (radio) radio.checked = true
+      },
+      post,
+    })
+  })
+
 $('form').addEventListener('submit', async (event) => {
   event.preventDefault()
   if (demoMode) return
+  const ref = voiceInput?.currentVoice() // inputs hook: read once, so every scene has the same voice
   const signal = begin('Writing the script'),
     started = performance.now()
   $('create').disabled = true
@@ -284,7 +301,7 @@ $('form').addEventListener('submit', async (event) => {
           .catch(() => post('art', { cast: board.cast, look: board.look, ticket: board.ticket }, signal))
           .catch(() => NO_ART)
       : Promise.resolve(NO_ART)
-    const scenes = await Promise.all(board.scenes.map((scene, i) => makeScene(scene, i, board, art, cards[i], signal)))
+    const scenes = await Promise.all(board.scenes.map((scene, i) => makeScene(scene, i, board, art, cards[i], signal, ref)))
     const sound = join(scenes.map((s) => ({ audio: s.audio, length: s.length })))
     ready(scenes, cards, sound, board.look)
     status(`Ready in ${Math.round((performance.now() - started) / 1000)} seconds.`)

@@ -157,5 +157,5 @@ export function createSarvam(options: Options) {
     const value: any = await response.json()
     return Array.isArray(value?.words) ? value.words : []
   }
-  return { chatJson, chatText, speak, words }
+  return { call, chatJson, chatText, speak, words }
 }

@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto'
 import { createSarvam } from '../src/sarvam.ts'
 import { createCounters, memoryCounters } from '../src/limits.ts'
 import { handlePublic } from '../src/public.ts'
+import { bodyLimit } from '../src/inputs.ts' // inputs hook
 
 export const maxDuration = 60
 const headers = {
@@ -42,7 +43,7 @@ export async function POST(request: Request) {
         const { done, value } = await reader.read()
         if (done) break
         size += value.byteLength
-        if (size > 200 * 1024) {
+        if (size > bodyLimit(path)) {
           await reader.cancel()
           return reply(413, { error: 'Request body is too large.' })
         }
