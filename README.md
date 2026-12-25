@@ -1,10 +1,12 @@
 # Sarvam Harness + Code2Video
 
-**No video model. No GPU. Just code.**
+**Made in India, on India's own AI models, for the languages India speaks.**
+
+No video model. No GPU. Just code.
 
 **[Open the web version](https://code2video-inky.vercel.app)**: chat and Code2Video, nothing to install. The sample videos play at once. New videos and chat messages are limited, to protect the project's credits.
 
-Sarvam Harness is an AI agent app for desktop and web, built on Sarvam's models. **Code2Video is its new video generator.** A video model generates pixels. Code2Video writes the video as code, and your browser plays it, with narration and captions.
+Sarvam Harness is an AI agent app for desktop and web, made by a student in India and centred on Sarvam's models. **Code2Video is its new video generator.** A video model generates pixels. Code2Video writes the video as code, and your browser plays it, with narration and captions.
 
 > [!NOTE]
 > A student project for the Sarvam Year-End Hackathon (25-30 December 2026). It is not an official Sarvam product. Sarvam's name belongs to Sarvam AI.
@@ -45,9 +47,9 @@ Self Review looks for blank scenes, broken code, tiny or overlapping text, text 
 
 ## Built before the hackathon: Sarvam Harness
 
-The app that Code2Video lives in was made before 25 December 2026. It has coding and general agents, voice mode, file editing with change review, a terminal, and Sarvam's speech, translation and document tools. It is built on [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (MIT).
+The app that Code2Video lives in was made before 25 December 2026. It has coding and general agents, voice mode, file editing with change review, a terminal, and Sarvam's speech, translation and document tools.
 
-[EARLIER-WORK.md](EARLIER-WORK.md) lists exactly what is old and what is new.
+[EARLIER-WORK.md](EARLIER-WORK.md) lists exactly what is old, what is new and what it builds on.
 
 ![Sarvam Harness home](docs/screenshots/01-home.png)
 
