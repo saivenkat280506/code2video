@@ -70,7 +70,9 @@ function normalise(raw: any, language: Language): Storyboard {
     throw new Error(`the narration must be in ${LANGUAGES[language].name}`)
   const l = raw.look ?? {}
   const colors = ['bg', 'ink', 'accent', 'soft'] as const
-  const candidate = Object.fromEntries(colors.map((k) => [k, typeof l[k] === 'string' ? l[k].toLowerCase() : ''])) as unknown as Look
+  const candidate = Object.fromEntries(
+    colors.map((k) => [k, typeof l[k] === 'string' ? l[k].toLowerCase() : '']),
+  ) as unknown as Look
   const good = colors.every((k) => /^#[0-9a-f]{6}$/.test(candidate[k])) && contrast(candidate.bg, candidate.ink) >= 4.5
   const title = String(raw.title ?? '').trim()
   if (!title) throw new Error('Invalid title')
@@ -90,7 +92,8 @@ SCRIPT
 - The first scene is a hook with a question or surprise. The last is one clear takeaway. Every scene adds something new.
 - Say only what you are sure is true and useful. Never invent numbers, dates, times of day, quotes or rules. If the topic gives numbers, calculate with them carefully.
 - ${LANGUAGES[input.language].style}
-- If you need a negative number, write the word for minus. If you need a range, join the numbers with a word, not a dash.
+- Never write a bare minus sign or a dash between numbers in narration. Only when a value is truly below zero, say it with the word for minus.
+- Read each sentence as a listener would. It must make sense when heard once, without seeing the screen.
 
 SCREEN
 - heading: at most 5 words. items: at most 4, each at most 4 words, matching the narration.

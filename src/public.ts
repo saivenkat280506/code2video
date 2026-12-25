@@ -1,0 +1,167 @@
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
+import { handleApi } from './api.ts'
+import type { Counters } from './limits.ts'
+import type { Language, Look, Scene, Storyboard } from './types.ts'
+
+type Context = { ip?: string; origin?: string; host?: string }
+type Options = {
+  sarvam: unknown
+  counters: Counters
+  secret: string | Buffer
+  now?: () => number
+  limits?: { visitor?: number; daily?: number; total?: number }
+}
+const json = (status: number, body: unknown) => ({ status, body })
+const expired = 'This video has expired. Create it again.'
+const paused = 'Video making is paused right now. The samples below still play.'
+const validLang = (x: unknown): x is Language => x === 'te-IN' || x === 'hi-IN' || x === 'en-IN'
+function canonical(value: any): string {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`
+  if (value && typeof value === 'object')
+    return `{${Object.keys(value)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`)
+      .join(',')}}`
+  return JSON.stringify(value)
+}
+const digest = (value: unknown) => createHmac('sha256', 'code2video-ticket-hash').update(canonical(value)).digest('hex')
+const mac = (value: string, secret: string | Buffer) => createHmac('sha256', secret).update(value).digest()
+const encode = (value: Buffer) => value.toString('base64url')
+function dayAt(time: number) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(time)
+}
+function ipv6Prefix(ip: string) {
+  const clean = ip
+    .toLowerCase()
+    .replace(/^\[|\]$/g, '')
+    .split('%')[0]
+  if (!clean.includes(':')) return clean
+  const halves = clean.split('::')
+  const left = halves[0] ? halves[0].split(':') : []
+  const right = halves[1] ? halves[1].split(':') : []
+  const groups = [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right]
+  return `${groups
+    .slice(0, 4)
+    .map((x) => x.padStart(4, '0'))
+    .join(':')}::/64`
+}
+function sign(payload: object, secret: string | Buffer) {
+  const packed = encode(Buffer.from(JSON.stringify(payload)))
+  return `${packed}.${encode(mac(packed, secret))}`
+}
+function readTicket(ticket: unknown, secret: string | Buffer, now: number): any {
+  if (typeof ticket !== 'string' || ticket.length > 10000) return null
+  const [payload, signature, extra] = ticket.split('.')
+  if (!payload || !signature || extra) return null
+  try {
+    const received = Buffer.from(signature, 'base64url')
+    const expected = mac(payload, secret)
+    if (received.length !== expected.length || !timingSafeEqual(received, expected)) return null
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString())
+    if (
+      typeof data.id !== 'string' ||
+      !/^[a-f0-9]{32}$/.test(data.id) ||
+      !Number.isFinite(data.exp) ||
+      data.exp <= now ||
+      !Array.isArray(data.voices) ||
+      !Array.isArray(data.scenes)
+    )
+      return null
+    return data
+  } catch {
+    return null
+  }
+}
+
+export async function handlePublic(path: string, body: any, context: Context, options: Options) {
+  if (context.origin) {
+    try {
+      if (!context.host || new URL(context.origin).host.toLowerCase() !== context.host.toLowerCase())
+        return json(403, { error: 'Request host or origin is not allowed.' })
+    } catch {
+      return json(403, { error: 'Request host or origin is not allowed.' })
+    }
+  }
+  const now = options.now?.() ?? Date.now()
+  const limits = { visitor: 3, daily: 40, total: 300, ...options.limits }
+  if (path === '/api/plan') {
+    if (
+      !body ||
+      typeof body !== 'object' ||
+      Array.isArray(body) ||
+      typeof body.topic !== 'string' ||
+      body.topic.trim().length < 3 ||
+      body.topic.length > 1500 ||
+      !validLang(body.language)
+    )
+      return await handleApi(path, body, options.sarvam)
+    const day = dayAt(now)
+    const visitor = context.ip ? ipv6Prefix(context.ip) : 'unknown'
+    const visitorId = createHmac('sha256', options.secret).update(`${day}\0${visitor}`).digest('hex')
+    const base = `public:${day}`
+    const keys = [`${base}:visitor:${visitorId}`, `${base}:daily`, 'public:total']
+    const caps = [limits.visitor, limits.daily, limits.total]
+    const shifted = now + 19800000
+    const nextMidnight = Math.floor(shifted / 86400000) * 86400000 + 86400000 - 19800000
+    const dayTtl = Math.max(1, Math.ceil((nextMidnight - now) / 1000))
+    const ttls = [dayTtl, dayTtl, 10 * 365 * 86400]
+    const acquired: string[] = []
+    try {
+      for (let i = 0; i < keys.length; i++) {
+        const ok = await options.counters.take(keys[i], caps[i], ttls[i])
+        if (!ok) {
+          await Promise.all(acquired.map((key) => options.counters.give(key)))
+          const message =
+            i === 0
+              ? `You have made ${limits.visitor} videos today. Come back tomorrow, or watch the samples below.`
+              : "Today's free videos are used up. The samples below still play."
+          return json(429, { error: message, limited: true })
+        }
+        acquired.push(keys[i])
+      }
+    } catch {
+      await Promise.allSettled(acquired.map((key) => options.counters.give(key)))
+      return json(503, { error: paused })
+    }
+    const result = await handleApi(path, body, options.sarvam)
+    if (result.status >= 500) await Promise.allSettled(acquired.map((key) => options.counters.give(key)))
+    if (result.status !== 200) return result
+    const storyboard = result.body as Storyboard
+    const ticket = sign(
+      {
+        id: randomBytes(16).toString('hex'),
+        exp: now + 20 * 60 * 1000,
+        voices: storyboard.scenes.map((scene) => digest({ text: scene.narration, language: storyboard.language })),
+        scenes: storyboard.scenes.map((scene) => digest({ scene, look: storyboard.look, language: storyboard.language })),
+      },
+      options.secret,
+    )
+    return json(200, { ...storyboard, ticket })
+  }
+  if (path !== '/api/voice' && path !== '/api/scene') return await handleApi(path, body, options.sarvam)
+  const ticket = readTicket(body?.ticket, options.secret, now)
+  if (!ticket) return json(401, { error: expired })
+  let index = -1
+  if (path === '/api/voice' && typeof body.text === 'string' && validLang(body.language))
+    index = ticket.voices.findIndex((hash: string) => hash === digest({ text: body.text.trim(), language: body.language }))
+  if (path === '/api/scene' && body.scene && body.look && validLang(body.language))
+    index = ticket.scenes.findIndex(
+      (hash: string) => hash === digest({ scene: body.scene, look: body.look, language: body.language }),
+    )
+  if (index < 0) return json(403, { error: 'This request is not part of this video.' })
+  const key = `public:ticket:${ticket.id}:${path.slice(5)}:${index}`
+  try {
+    if (!(await options.counters.take(key, path === '/api/voice' ? 2 : 3, 1800)))
+      return json(429, { error: 'This step has been used too many times. Create the video again.', limited: true })
+  } catch {
+    return json(503, { error: paused })
+  }
+  const clean = { ...body }
+  delete clean.ticket
+  return await handleApi(path, clean, options.sarvam)
+}

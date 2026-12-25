@@ -1,0 +1,88 @@
+import { createHmac } from 'node:crypto'
+import { createSarvam } from '../src/sarvam.ts'
+import { createCounters } from '../src/limits.ts'
+import { handlePublic } from '../src/public.ts'
+
+export const maxDuration = 60
+const headers = {
+  'content-type': 'application/json; charset=utf-8',
+  'cache-control': 'no-store',
+}
+const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers })
+function positive(name: string, fallback: number) {
+  const value = process.env[name]
+  if (!value || !/^[1-9]\d*$/.test(value)) return fallback
+  const parsed = Number(value)
+  return Number.isSafeInteger(parsed) ? parsed : fallback
+}
+
+export async function POST(request: Request) {
+  const apiKey = process.env.SARVAM_API_KEY
+  const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL
+  const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN
+  if (!apiKey || !url || !token)
+    return reply(503, { error: 'Video making is not switched on yet. The samples below still play.' })
+  const contentType = request.headers.get('content-type') ?? ''
+  if (!contentType.toLowerCase().startsWith('application/json'))
+    return reply(415, { error: 'Content-Type must be application/json.' })
+  let bytes: Uint8Array[] = []
+  let size = 0
+  if (request.body) {
+    const reader = request.body.getReader()
+    try {
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        size += value.byteLength
+        if (size > 200 * 1024) {
+          await reader.cancel()
+          return reply(413, { error: 'Request body is too large.' })
+        }
+        bytes.push(value)
+      }
+    } finally {
+      reader.releaseLock()
+    }
+  }
+  let body: unknown
+  try {
+    const all = new Uint8Array(size)
+    let offset = 0
+    for (const part of bytes) {
+      all.set(part, offset)
+      offset += part.byteLength
+    }
+    body = JSON.parse(new TextDecoder().decode(all))
+  } catch {
+    return reply(400, { error: 'Request body must be valid JSON.' })
+  }
+  const last = new URL(request.url).pathname.split('/').filter(Boolean).at(-1) ?? ''
+  const path = `/api/${last}`
+  const ip =
+    request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip')?.trim() || undefined
+  const limits = {
+    visitor: positive('VIDEOS_PER_VISITOR', 3),
+    daily: positive('VIDEOS_PER_DAY', 40),
+    total: positive('VIDEOS_TOTAL', 300),
+  }
+  try {
+    const result = await handlePublic(
+      path,
+      body,
+      {
+        ip,
+        origin: request.headers.get('origin') ?? undefined,
+        host: request.headers.get('host') ?? undefined,
+      },
+      {
+        sarvam: createSarvam({ apiKey }),
+        counters: createCounters({ url, token }),
+        secret: createHmac('sha256', apiKey).update('code2video-public-ticket-v1').digest(),
+        limits,
+      },
+    )
+    return reply(result.status, result.body)
+  } catch {
+    return reply(503, { error: 'Video making is paused right now. The samples below still play.' })
+  }
+}

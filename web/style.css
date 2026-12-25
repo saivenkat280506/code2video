@@ -383,3 +383,32 @@ pre {
     animation: none;
   }
 }
+
+#samples h2 {
+  font-size: 20px;
+  margin: 36px 0 12px;
+}
+#sample-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+#sample-list button {
+  border: 1.5px solid var(--line);
+  min-height: 116px;
+  padding: 18px;
+  border-radius: 12px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+#sample-list strong {
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+#sample-list button:hover {
+  outline: 3px solid var(--amber);
+}
