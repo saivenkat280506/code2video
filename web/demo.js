@@ -51,6 +51,12 @@ function card(sample) {
   article.className = 'demo-card'
   article.dataset.video = sample.id
   article.setAttribute('aria-current', 'false')
+  if (sample.look?.style) {
+    // The play button wears the colours of its video.
+    article.dataset.colours = ''
+    article.style.setProperty('--card-bg', sample.look.bg)
+    article.style.setProperty('--card-accent', sample.look.accent)
+  }
 
   const play = document.createElement('button')
   play.className = 'card-play'
@@ -66,6 +72,7 @@ function card(sample) {
   title.textContent = sample.title
   const meta = document.createElement('small')
   meta.textContent = `${language} · ${length}`
+  if (sample.lang) title.lang = sample.lang
   main.append(title, meta)
   main.addEventListener('click', () => choose(sample, { scroll: true }))
 
