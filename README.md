@@ -15,14 +15,15 @@ Sarvam Harness is an AI agent app for desktop and web, made by a student in Indi
 
 ## New in the hackathon: Code2Video
 
-Type a topic in English, Hindi or Telugu. In our test runs a video of 35 to 47 seconds was ready in 12 to 22 seconds.
+Type a topic and choose one of 11 languages: English, Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi or Odia. The script, the voice, the captions and the words on screen are all in that language.
 
 | Feature | What it does | Runs on |
 |---|---|---|
-| **Director** | Writes the script and storyboard | Sarvam 105B Conversations |
-| **Voice** | Narrates each scene | Bulbul v4 Flash |
+| **Director** | Writes the script and storyboard, and picks an art direction | Sarvam 105B Conversations |
+| **Voice** | Narrates each scene with a speaker of that language | Bulbul v4 Flash |
 | **Smart Captions** | Times every word to the voice | Saaras v4 |
-| **Scene Coder** | Writes each scene as HTML, CSS and SVG | GLM 5.3 Flash on Sarvam Token Factory |
+| **Illustrator** | Draws the video's main objects once, so they look the same in every scene | GLM 5.3 Flash on Sarvam Token Factory |
+| **Scene Coder** | Writes each scene as HTML, CSS and SVG, timed to the spoken words | GLM 5.3 Flash on Sarvam Token Factory |
 | **Self Review** | Watches each scene, finds mistakes and asks for a fix | Your browser |
 | **Player** | Plays the scenes in step with the voice | Your browser, with our own timeline |
 
@@ -30,11 +31,13 @@ Type a topic in English, Hindi or Telugu. In our test runs a video of 35 to 47 s
 
 ```
 topic -> Director -> Voice + Smart Captions -> Scene Coder -> Self Review -> Player
-                                                   ^               |
-                                                   +---- fix it ---+
+             |                                  ^  ^               |
+             +-------> Illustrator -------------+  +---- fix it ---+
 ```
 
-Self Review looks for blank scenes, broken code, tiny or overlapping text, text that leaves the screen and text hidden behind shapes. Each scene gets up to three attempts. If none is good enough, a plain ready-made layout is used. Every scene shows its review log and its code.
+There are five art directions: paper cut-out, bold poster, blueprint, night glow and Indian folk print. Each has colours chosen by hand, its own background, labels and change of scene.
+
+Self Review looks for blank scenes, broken code, tiny or overlapping text, text that leaves the screen or is hidden behind shapes, pictures that are too small, and labels that do not point at the part they name. Each scene gets up to three attempts. If none is good enough, a ready-made layout with the same drawings is used. Every scene shows its review log and its code.
 
 ### Where to look
 
@@ -105,8 +108,9 @@ To run your own copy, deploy the inner `code2video` folder to Vercel, add an Ups
 
 - Self Review does not catch everything. Shapes can still leave the screen, and small labels can be wrong.
 - Scripts are written by AI. Check facts before you rely on them.
+- No native speaker has checked every language yet. Corrections are welcome.
 - There is no video file download yet.
 
 ## Licence and credits
 
-Code2Video is [MIT](LICENSE). Sarvam Harness is built on DeepSeek Harness, used under its [MIT licence](sarvam-harness/LICENSE).
+Code2Video is [MIT](LICENSE). Its letters are [Anek](https://github.com/EkType/Anek) by Ek Type, under the [SIL Open Font License](code2video/web/fonts/ANEK-LICENSE.txt). Sarvam Harness is built on DeepSeek Harness, used under its [MIT licence](sarvam-harness/LICENSE).
