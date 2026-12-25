@@ -30,6 +30,10 @@ function canonical(value: any): string {
   return JSON.stringify(value)
 }
 const digest = (value: unknown) => createHmac('sha256', 'code2video-ticket-hash').update(canonical(value)).digest('hex')
+/** Everything an edit reads from a board. The ticket and the script check are left out. */
+const boardDigest = ({ title, language, look, cast, scenes, sums }: any) =>
+  digest({ title, language, look, cast, scenes, sums: sums ?? [] })
+const EDITS = 4
 const mac = (value: string, secret: string | Buffer) => createHmac('sha256', secret).update(value).digest()
 const encode = (value: Buffer) => value.toString('base64url')
 function dayAt(time: number) {
@@ -82,6 +86,54 @@ function readTicket(ticket: unknown, secret: string | Buffer, now: number): any 
   } catch {
     return null
   }
+}
+
+/**
+ * Changes scenes of a video this site wrote. The ticket proves the board, every ticket made from it keeps the
+ * same `video`, and so one video gets EDITS edits however its tickets are used.
+ */
+async function publicEdit(body: any, options: Options, now: number) {
+  const ticket = readTicket(body?.ticket, options.secret, now)
+  if (!ticket) return json(401, { error: expired })
+  if (typeof ticket.board !== 'string' || !body.board || typeof body.board !== 'object' || boardDigest(body.board) !== ticket.board)
+    return json(403, { error: 'This request is not part of this video.' })
+  const request = { board: body.board, instruction: body.instruction }
+  // A request that the next step would refuse outright costs nothing.
+  if (typeof request.instruction !== 'string' || request.instruction.trim().length < 3 || request.instruction.length > 300)
+    return await handleApi('/api/edit', request, options.sarvam)
+  const key = `public:video:${ticket.video}:edit`
+  try {
+    if (!(await options.counters.take(key, EDITS, 86400)))
+      return json(429, { error: `You have asked for ${EDITS} changes to this video. Create a new video to go on.`, limited: true })
+  } catch {
+    return json(503, { error: paused })
+  }
+  const result = await handleApi('/api/edit', request, options.sarvam)
+  if (result.status >= 500)
+    // As with a video: given back only so often, because the calls before a failure were paid for.
+    // A busy Sarvam made little or nothing, so that has a larger allowance of its own, as for a scene.
+    try {
+      const busy = String((result.body as any)?.error).includes('(429)')
+      if (await options.counters.take(`${key}:${busy ? 'busy' : 'back'}`, busy ? 6 : 2, 86400)) await options.counters.give(key)
+    } catch {}
+  if (result.status !== 200) return result
+  const { board, changed } = result.body as { board: Storyboard; changed: number[] }
+  const scenes = changed.map((number) => board.scenes[number - 1])
+  // Good for the changed scenes only. The drawings stay, so it cannot ask for new ones.
+  const next = sign(
+    {
+      id: randomBytes(16).toString('hex'),
+      video: ticket.video,
+      board: boardDigest(board),
+      exp: now + 20 * 60 * 1000,
+      voices: scenes.map((scene) => digest({ text: scene.narration, language: board.language })),
+      scenes: scenes.map((scene) => digest({ scene, look: board.look, language: board.language })),
+      props: ticket.props,
+      art: '',
+    },
+    options.secret,
+  )
+  return json(200, { board, changed, ticket: next })
 }
 
 async function reserveQuota(
@@ -229,9 +281,13 @@ export async function handlePublic(path: string, body: any, context: Context, op
     if (result.status >= 500) await quota.refund()
     if (result.status !== 200) return result
     const storyboard = result.body as Storyboard
+    const id = randomBytes(16).toString('hex')
     const ticket = sign(
       {
-        id: randomBytes(16).toString('hex'),
+        id,
+        // What an edit is checked against, and what its limit is counted on.
+        video: id,
+        board: boardDigest(storyboard),
         exp: now + 20 * 60 * 1000,
         voices: storyboard.scenes.map((scene) => digest({ text: scene.narration, language: storyboard.language })),
         scenes: storyboard.scenes.map((scene) => digest({ scene, look: storyboard.look, language: storyboard.language })),
@@ -242,6 +298,7 @@ export async function handlePublic(path: string, body: any, context: Context, op
     )
     return json(200, { ...storyboard, ticket })
   }
+  if (path === '/api/edit') return await publicEdit(body, options, now)
   if (path !== '/api/voice' && path !== '/api/scene' && path !== '/api/art') return await handleApi(path, body, options.sarvam)
   const ticket = readTicket(body?.ticket, options.secret, now)
   if (!ticket) return json(401, { error: expired })

@@ -107,6 +107,21 @@ async function record(button, label, rate, seconds) {
   return toWav(blob, rate, seconds)
 }
 
+/** Records a sentence and writes it down. `heard` is called between the two. */
+export async function dictate(button, label, post, heard) {
+  const sound = await record(button, label, 16000, 30)
+  if (sound.silent || sound.seconds < 0.3) throw new Error('No speech was heard. Try again, closer to the microphone.')
+  heard()
+  const reply = await post('dictate', { audio: sound.audio, mime: 'audio/wav' }, new AbortController().signal)
+  if (!reply.text) throw new Error('No speech was heard. Try again, closer to the microphone.')
+  return reply
+}
+/** A second press on any record button ends the recording. Says whether there was one. */
+export function stopRecording() {
+  recorder?.stop()
+  return !!recorder
+}
+
 /** Large photos are made smaller here; a PDF cannot be. */
 async function pageFile(file) {
   if (!['image/jpeg', 'image/png', 'application/pdf'].includes(file.type)) throw new Error('Choose a JPG, PNG or PDF.')
@@ -182,12 +197,10 @@ export function setupInputs({ form, topic, setLanguage, post }) {
     busy(true, speak)
     say(note, 'Say your topic, then press stop.')
     try {
-      const sound = await record(speak, 'Speak', 16000, 30)
-      if (sound.silent || sound.seconds < 0.3) throw new Error('No speech was heard. Try again, closer to the microphone.')
-      speak.disabled = true
-      say(note, 'Writing what you said')
-      const reply = await post('dictate', { audio: sound.audio, mime: 'audio/wav' }, new AbortController().signal)
-      if (!reply.text) throw new Error('No speech was heard. Try again, closer to the microphone.')
+      const reply = await dictate(speak, 'Speak', post, () => {
+        speak.disabled = true
+        say(note, 'Writing what you said')
+      })
       fill(reply.text)
       if (reply.language) setLanguage(reply.language)
       say(note, 'Check the text, then create your video.')

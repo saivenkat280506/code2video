@@ -32,7 +32,7 @@ async function post(path, body, signal) {
     try {
       return await send(path, body, signal)
     } catch (error) {
-      if (signal.aborted || path === 'scene' || wait > 3 || !error.message?.includes('(429)')) throw error
+      if (signal.aborted || path === 'scene' || path === 'edit' || wait > 3 || !error.message?.includes('(429)')) throw error
       await new Promise((resolve) => setTimeout(resolve, 2500 * wait))
       signal.throwIfAborted()
     }
@@ -212,6 +212,7 @@ function begin(message) {
   pause()
   for (const { url } of film?.versions.values() ?? []) if (url) URL.revokeObjectURL(url)
   video = film = turning = poster = undefined
+  editor?.update() // edit hook
   $('languages').hidden = $('checks').hidden = true
   sayLanguage('')
   $('sound').removeAttribute('src')
@@ -379,6 +380,7 @@ function showLanguages() {
     // One new language at a time, because each one is recorded for the viewer. The finished ones can still be watched.
     button.ariaDisabled = String(!!film.busy && needsMaking(code))
   }
+  editor?.update(film) // edit hook
 }
 function sayLanguage(text, bad = false) {
   $('language-status').textContent = text
@@ -414,8 +416,39 @@ async function watchIn(language) {
 }
 
 addEventListener('code2video:forget-voice', () => {
-  if (film) film.original.ref = undefined
+  // The versions that Undo can bring back forget it too.
+  for (let version = film?.original; version; version = version.before) version.ref = undefined
 })
+
+// edit hook: change a scene of a video made here. Not loaded in the demo or hero, nor in a harness that cannot pass it on.
+let editor
+if (!demoMode && (!host || host.edits))
+  import('./edit.js').then(({ setupEdit }) => {
+    editor = setupEdit({ after: $('strip'), post, makeScene, replace, refresh: showLanguages, signal: () => run.signal, microphone: !host })
+    if (film) editor.update(film)
+  })
+
+/** Puts an edited, or undone, original on the screen. Its other languages no longer match, so they are dropped. */
+async function replace(version, number) {
+  const { signal } = run
+  await mount(version, signal)
+  signal.throwIfAborted()
+  pause()
+  const kept = new Set(version.scenes.map((scene) => scene.frame))
+  for (const frame of [...$('frames').children]) if (!kept.has(frame)) frame.remove()
+  for (const { url } of film.versions.values()) if (url) URL.revokeObjectURL(url)
+  video = turning = poster = undefined
+  sayLanguage('')
+  openFilm(version, {})
+  await present(version)
+  signal.throwIfAborted()
+  // Shows the first scene that changed.
+  const scene = video.scenes[number - 1]
+  posterFor = scene.start + 0.01
+  seek(posterFor)
+  poster = scene.start + Math.min(2.5, scene.length - 0.2)
+  draw()
+}
 
 /** A version with its scenes loaded: one from before, one that came with the sample, or a new one. */
 function versionIn(mine, language, signal) {
@@ -539,7 +572,7 @@ $('form').addEventListener('submit', async (event) => {
     const scenes = await Promise.all(board.scenes.map((scene, i) => makeScene(scene, i, board, art, cards[i], signal, ref)))
     const sound = join(scenes.map((s) => ({ audio: s.audio, length: s.length })))
     const { symbols } = await art
-    openFilm({ board, symbols, scenes, ref, sound: async () => sound })
+    openFilm({ board, symbols, scenes, ref, own: !!ref, art: await art, sound: async () => sound })
     await present(film.original)
     signal.throwIfAborted()
     status(`Ready in ${Math.round((performance.now() - started) / 1000)} seconds.`)
