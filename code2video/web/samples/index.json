@@ -1,0 +1,35 @@
+[
+  {
+    "id": "solar",
+    "title": "How a Solar Panel Powers a Home",
+    "detail": "English, 34 seconds",
+    "look": {
+      "bg": "#f4f4f0",
+      "ink": "#1a1a1a",
+      "accent": "#e67e22",
+      "soft": "#d0d0c8"
+    }
+  },
+  {
+    "id": "interest",
+    "title": "How ₹10,000 grows in 3 years",
+    "detail": "English, 36 seconds",
+    "look": {
+      "bg": "#f4f6f8",
+      "ink": "#1a1a2e",
+      "accent": "#e91e63",
+      "soft": "#bdbdbd"
+    }
+  },
+  {
+    "id": "seed",
+    "title": "విత్తనం చెట్టుగా ఎలా మారుతుంది?",
+    "detail": "Telugu, 36 seconds",
+    "look": {
+      "bg": "#f4f1de",
+      "ink": "#2c2c2c",
+      "accent": "#2e8b57",
+      "soft": "#87ceeb"
+    }
+  }
+]

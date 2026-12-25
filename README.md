@@ -2,6 +2,8 @@
 
 **No video model. No GPU. Just code.**
 
+**[Try Code2Video in your browser](https://code2video-inky.vercel.app)**. The sample videos play at once. Making new ones is limited, to protect the project's credits.
+
 Sarvam Harness is an AI agent app for desktop and web, built on Sarvam's models. **Code2Video is its new video generator.** A video model generates pixels. Code2Video writes the video as code, and your browser plays it, with narration and captions.
 
 > [!NOTE]
@@ -37,6 +39,7 @@ Self Review looks for blank scenes, broken code, tiny or overlapping text, text 
 | Path | What is there |
 |---|---|
 | [`code2video/src`](code2video/src) | Director, Voice, Scene Coder and the local server |
+| [`code2video/api`](code2video/api), [`public.ts`](code2video/src/public.ts) | The public site's function, with its limits and signed tickets |
 | [`code2video/web`](code2video/web) | The page, the timeline and Self Review ([`stage.js`](code2video/web/stage.js)) |
 | [`sarvam-harness/apps/web/sarvam/code2video`](sarvam-harness/apps/web/sarvam/code2video) | Code2Video inside the harness |
 
@@ -82,6 +85,17 @@ Tests: `npm test` inside `code2video/code2video`.
 - Your Sarvam key stays on the server side and is never sent to the browser.
 - Topics and scripts are sent to Sarvam.
 - The harness can run commands on your computer. Use an ask-first permission mode, and do not put it on the public internet.
+
+## The public site
+
+Strangers must not be able to spend the project's Sarvam credits, so the server checks every request:
+
+- 3 videos per visitor and 40 in total per day, and 300 overall. Each number is a setting.
+- Each script comes with a signed ticket. The server only voices and codes the scenes it wrote for that ticket.
+- Visitor addresses are never stored, only a code that changes every day.
+- If the limits cannot be checked, no video is made.
+
+To run your own copy, deploy the inner `code2video` folder to Vercel, add an Upstash Redis store, and set `SARVAM_API_KEY`.
 
 ## Known limits
 

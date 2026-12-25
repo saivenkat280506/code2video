@@ -94,9 +94,9 @@ async function makeScene(scene, board, card, signal) {
     card.note.textContent = text
   }
   say('Recording the narration')
-  const voice = await post('voice', { text: scene.narration, language: board.language }, signal)
+  const voice = await post('voice', { text: scene.narration, language: board.language, ticket: board.ticket }, signal)
   const length = voice.duration + TAIL
-  const request = { scene, look: board.look, language: board.language, duration: length }
+  const request = { scene, look: board.look, language: board.language, duration: length, ticket: board.ticket }
   /** What Self Review said about each attempt, shown to the viewer. */
   const log = []
   let best
@@ -126,17 +126,21 @@ async function makeScene(scene, board, card, signal) {
     say('Self Review rejected the code, so this scene uses a ready-made layout.')
   } else if (best.problems.length) say(`Self Review kept this with a small flaw: ${best.problems[0]}.`)
   else say(log.length > 1 ? `Self Review fixed this scene on attempt ${log.length}.` : 'Self Review found no problems.')
+  showCode(card, log, best.code)
+  card.clip.classList.remove('busy')
+  return { ...voice, length, frame: best.frame, code: best.code, log, note: card.note.textContent }
+}
+
+function showCode(card, log, code) {
   card.li.append(
     element(
       'details',
       { lang: 'en' },
       element('summary', { textContent: 'Review log and code' }),
       element('ul', {}, ...log.map((line) => element('li', { textContent: line }))),
-      element('pre', { textContent: `${best.code.style}\n\n${best.code.stage}\n\n${best.code.animation}` }),
+      element('pre', { textContent: `${code.style}\n\n${code.stage}\n\n${code.animation}` }),
     ),
   )
-  card.clip.classList.remove('busy')
-  return { ...voice, length, frame: best.frame }
 }
 
 const ATTEMPTS = 3
@@ -149,84 +153,156 @@ const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 // ---------- Making a video ----------
 
-$('form').addEventListener('submit', async (event) => {
-  event.preventDefault()
+/** Clears the last video and starts a new run; anything still working for the old one is abandoned. */
+function begin(message) {
   run?.abort()
-  const { signal } = (run = new AbortController())
-  const started = performance.now()
+  run = new AbortController()
   pause()
   video = undefined
   $('sound').removeAttribute('src')
   for (const id of ['frames', 'clips', 'scenes', 'caption', 'title']) $(id).replaceChildren()
+  delete $('caption').dataset.key
   $('play').disabled = true
   $('big-play').hidden = true
   $('time').value = '0:00'
-  $('create').disabled = true
   $('studio').hidden = false
   fit()
   status('')
-  $('making').textContent = 'Writing the script'
+  $('making').textContent = message
   $('studio').scrollIntoView({
     behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
     block: 'start',
   })
+  return run.signal
+}
+
+/** Shows the script and one empty clip per scene. */
+function layOut(board) {
+  $('title').textContent = board.title
+  $('studio').lang = board.language.slice(0, 2)
+  return board.scenes.map((scene, i) => {
+    const note = element('small', { lang: 'en' }),
+      clip = element(
+        'button',
+        { className: 'clip busy', type: 'button', disabled: true, ariaLabel: `Go to scene ${i + 1}` },
+        element('i'),
+      )
+    clip.style.flex = '1'
+    const li = element('li', {}, element('p', { textContent: scene.narration }), note)
+    $('scenes').append(li)
+    $('clips').append(clip)
+    return { li, note, clip }
+  })
+}
+
+function ready(scenes, cards, sound) {
+  let start = 0
+  video = {
+    scenes: scenes.map((scene, i) => {
+      const s = { ...scene, start, clip: cards[i].clip, lines: lines(scene.words) }
+      start += scene.length
+      return s
+    }),
+  }
+  video.length = start
+  for (const scene of video.scenes) {
+    scene.clip.style.flex = String(scene.length)
+    scene.clip.disabled = false
+    scene.clip.classList.remove('busy')
+    scene.clip.onclick = () => {
+      $('sound').currentTime = scene.start + 0.01
+      draw()
+    }
+  }
+  if ($('sound').dataset.url) URL.revokeObjectURL($('sound').dataset.url)
+  $('sound').src = $('sound').dataset.url = URL.createObjectURL(sound)
+  $('making').textContent = ''
+  $('play').disabled = false
+  $('big-play').hidden = false
+  draw(Math.min(2.5, video.scenes[0].length - 0.2))
+}
+
+function failed(error, signal) {
+  // A newer run has taken over the page.
+  if (run.signal !== signal) return
+  run.abort()
+  $('making').textContent = ''
+  $('studio').hidden = true
+  status(error.message, true)
+}
+
+$('form').addEventListener('submit', async (event) => {
+  event.preventDefault()
+  const signal = begin('Writing the script'),
+    started = performance.now()
+  $('create').disabled = true
   try {
     const board = await post(
       'plan',
       { topic: $('topic').value.trim(), language: new FormData(event.target).get('language') },
       signal,
     )
-    $('title').textContent = board.title
-    $('studio').lang = board.language.slice(0, 2)
     $('making').textContent = `Making ${count(board.scenes.length, 'scene')}`
-    const cards = board.scenes.map((scene, i) => {
-      const note = element('small', { lang: 'en' }),
-        clip = element(
-          'button',
-          { className: 'clip busy', type: 'button', disabled: true, ariaLabel: `Go to scene ${i + 1}` },
-          element('i'),
-        )
-      clip.style.flex = '1'
-      const li = element('li', {}, element('p', { textContent: scene.narration }), note)
-      $('scenes').append(li)
-      $('clips').append(clip)
-      return { li, note, clip }
-    })
+    const cards = layOut(board)
     const scenes = await Promise.all(board.scenes.map((scene, i) => makeScene(scene, board, cards[i], signal)))
-    let start = 0
-    video = {
-      scenes: scenes.map((scene, i) => {
-        const s = { ...scene, start, clip: cards[i].clip, lines: lines(scene.words) }
-        start += scene.length
-        return s
-      }),
-      length: start,
-    }
-    video.scenes.forEach((scene) => {
-      scene.clip.style.flex = String(scene.length)
-      scene.clip.disabled = false
-      scene.clip.onclick = () => {
-        $('sound').currentTime = scene.start + 0.01
-        draw()
-      }
-    })
-    if ($('sound').dataset.url) URL.revokeObjectURL($('sound').dataset.url)
-    $('sound').src = $('sound').dataset.url = URL.createObjectURL(join(scenes.map((s) => ({ audio: s.audio, length: s.length }))))
-    $('making').textContent = ''
-    $('play').disabled = false
-    $('big-play').hidden = false
+    const sound = join(scenes.map((s) => ({ audio: s.audio, length: s.length })))
+    ready(scenes, cards, sound)
     status(`Ready in ${Math.round((performance.now() - started) / 1000)} seconds.`)
-    draw(Math.min(2.5, video.scenes[0].length - 0.2))
+    dispatchEvent(new CustomEvent('code2video:ready', { detail: { board, scenes, sound } }))
   } catch (error) {
-    if (signal.aborted && run.signal !== signal) return
-    run.abort()
-    $('making').textContent = ''
-    $('studio').hidden = true
-    status(error.message, true)
+    failed(error, signal)
   } finally {
-    if (run.signal === signal) $('create').disabled = false
+    if (run.signal === signal || run.signal.aborted) $('create').disabled = false
   }
 })
+
+// ---------- Samples: finished videos that need no credits ----------
+
+async function playSample(id) {
+  const signal = begin('Opening the sample')
+  $('create').disabled = false
+  try {
+    const response = await fetch(`samples/${id}.json`, { signal })
+    if (!response.ok) throw new Error('This sample could not be opened. Try another one.')
+    const [{ board, scenes }, sound] = await Promise.all([
+      response.json(),
+      fetch(`samples/${id}.mp3`, { signal }).then((r) => r.blob()),
+    ])
+    const cards = layOut(board)
+    const loaded = await Promise.all(
+      scenes.map(async (scene, i) => {
+        cards[i].note.textContent = scene.note
+        showCode(cards[i], scene.log, scene.code)
+        return { ...scene, ...(await load(scene.code, board.look, scene.length, signal)) }
+      }),
+    )
+    ready(loaded, cards, sound)
+  } catch (error) {
+    failed(error, signal)
+  }
+}
+
+if (!host) {
+  fetch('samples/index.json')
+    .then((r) => (r.ok ? r.json() : []))
+    .then((list) => {
+      $('samples').hidden = !list.length
+      $('sample-list').append(
+        ...list.map(({ id, title, detail, look }) => {
+          const button = element(
+            'button',
+            { type: 'button', onclick: () => playSample(id) },
+            element('strong', { textContent: title }),
+            element('span', { textContent: detail }),
+          )
+          button.style.background = look.bg
+          button.style.color = look.ink
+          return button
+        }),
+      )
+    })
+    .catch(() => {})
+}
 
 function status(text, bad = false) {
   $('status').textContent = text
