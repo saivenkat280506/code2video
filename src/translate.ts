@@ -1,5 +1,6 @@
 import { SarvamError } from './sarvam.ts'
 import { LANGUAGES, LANGUAGE_CODES, LANGUAGE_ERROR, isLanguage } from './languages.ts'
+import { deliveryFrom, fitDelivery } from './delivery.ts'
 import type { Language, TranslateRequest, TranslatedBoard } from './types.ts'
 
 /** Longest texts, the same as the other steps take. Narration must still fit /api/voice after it is translated. */
@@ -42,6 +43,7 @@ export function translationFrom(body: any): TranslateRequest {
           narration: field(scene.narration, MAX.narration, 'narration'),
           heading: field(scene.heading, MAX.heading, 'heading'),
           items: scene.items.map((item: unknown) => field(item, MAX.item, 'item')),
+          ...(scene.delivery === undefined ? {} : { delivery: deliveryFrom(scene.delivery) }),
         }
       }),
     },
@@ -116,7 +118,7 @@ async function polish(board: TranslateRequest['board'], draft: (text: string) =>
 - Write the numbers of the original in digits, also where it has them in words. Never change a number and never add one: "thousands" stays a word.
 - Items are labels of 1 to 3 words, and headings have 2 to 5 words.
 Reply with only JSON in this shape, with the same scenes and the same number of items: {"title": str, "scenes": [{"heading": str, "narration": str, "items": [str]}]}`,
-      user: `ORIGINAL\n${JSON.stringify({ title: board.title, scenes: board.scenes })}\n\nMACHINE TRANSLATION\n${JSON.stringify({
+      user: `ORIGINAL\n${JSON.stringify({ title: board.title, scenes: board.scenes.map(({ narration, heading, items }) => ({ narration, heading, items })) })}\n\nMACHINE TRANSLATION\n${JSON.stringify({
         title: now(board.title),
         scenes: board.scenes.map(({ heading, narration, items }) => ({ heading: now(heading), narration: now(narration), items: items.map(now) })),
       })}${left.length ? `\n\nThese words are still in English letters, so write them in ${name}: ${left.join(', ')}` : ''}`,
@@ -245,6 +247,8 @@ export async function translateBoard({ board, target }: TranslateRequest, sarvam
       narration: said(scene.narration),
       heading: said(scene.heading),
       items: scene.items.map(said),
+      // The first sentence keeps the mood of the first, and so on.
+      ...(scene.delivery ? { delivery: fitDelivery(said(scene.narration), scene.delivery) } : {}),
     })),
   }
 }

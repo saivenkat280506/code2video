@@ -21,6 +21,7 @@ Code2Video writes a narrated video as code, and your browser plays it. No video 
 - **Reviews its own work:** Self Review plays each scene, finds mistakes and has them fixed.
 - **Change one thing:** type or say "Make scene 2 simpler", and only that scene is made again.
 - **Take it with you:** download the video as an MP4 with voice and captions. Your own browser makes the file.
+- **A voice that acts:** with the expressive voice, a video can be happy, sad, whispered or shouted, sentence by sentence. This is an early preview of Sarvam's latest TTS model, so it shows only where the server has access to it.
 - **Your look, your voice:** five art directions, and narration in your own voice if you agree to it.
 
 ## Nine Sarvam products, each with a job

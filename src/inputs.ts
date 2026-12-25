@@ -95,10 +95,11 @@ export async function ownVoice(
   throw new Error('Your voice did not come out clearly. Record the sentence again in a quiet place.')
 }
 
-const base64 = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64')
-const plain = (text: string) => [...text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, '')]
+export const base64 = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64')
+/** Letters and digits only, which is how a script is compared with what was heard. */
+export const plain = (text: string) => [...text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, '')]
 
-/** Which heard word ends the script: the one after which the letters heard so far are closest to the script's. */
+/** Which heard word ends the script: the one after which the letters heard so far are closest to the script's. `wrong` is how far they are then, and `whole` is how far everything heard is. */
 export function lastWord(text: string, heard: Pick<Word, 'text'>[]) {
   const script = plain(text)
   // Edit distance, one heard letter per row, so every cut is judged in one pass.
@@ -122,7 +123,8 @@ export function lastWord(text: string, heard: Pick<Word, 'text'>[]) {
       last = n
     }
   })
-  return { last, wrong: script.length && heard.length ? best / script.length : 0 }
+  const part = (distance: number) => (script.length && heard.length ? distance / script.length : 0)
+  return { last, wrong: part(best), whole: part(row.at(-1) ?? 0) }
 }
 
 /** The first `seconds` of a WAV file. */

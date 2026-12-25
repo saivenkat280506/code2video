@@ -42,3 +42,19 @@ for (const { id, languages } of samples) {
     }
   })
 }
+
+for (const { id, languages, expressive } of samples.filter((sample: any) => sample.expressive)) {
+  test(`sample ${id} has every expressive version it lists, spoken by that voice throughout`, async () => {
+    const original = JSON.parse(await readFile(join(root, `${id}.json`), 'utf8'))
+    assert.equal(new Set(expressive).size, expressive.length)
+    for (const lang of expressive) {
+      assert.ok(languages.includes(lang), `${lang} also needs the natural voice`)
+      const version = JSON.parse(await readFile(join(root, `${id}.x-${lang}.json`), 'utf8'))
+      assert.equal(version.board.language, codeOf(lang))
+      assert.equal(version.scenes.length, original.scenes.length)
+      assert.ok(version.board.scenes.every((scene: any) => scene.delivery?.length))
+      assert.ok(version.scenes.every((scene: any) => scene.voice !== 'usual'))
+      assert.ok((await stat(join(root, `${id}.x-${lang}.mp3`))).size > 0)
+    }
+  })
+}

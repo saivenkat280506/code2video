@@ -30,9 +30,10 @@ export const reword = ({ ticket: _, checks: __, ...board }, words) => ({
   ...board,
   title: words.title,
   language: words.language,
-  scenes: board.scenes.map((scene, i) => {
-    const { narration, heading, items } = words.scenes[i]
-    return { ...scene, narration, heading, items }
+  scenes: board.scenes.map(({ delivery: _, ...scene }, i) => {
+    const { narration, heading, items, delivery } = words.scenes[i]
+    // Moods belong to the sentences, so those of the other words never stay.
+    return { ...scene, narration, heading, items, ...(delivery ? { delivery } : {}) }
   }),
 })
 
@@ -55,15 +56,30 @@ export function variantOf(original, file) {
   }
 }
 
-/** What has to be saved of a translated video: web/samples/<id>.<lang>.json */
+/** What has to be saved of a translated video: web/samples/<id>.<lang>.json, or <id>.x-<lang>.json for the expressive voice. */
 export const variantFile = ({ board, scenes }) => ({
   board: {
     title: board.title,
     language: board.language,
-    scenes: board.scenes.map(({ narration, heading, items }) => ({ narration, heading, items })),
+    scenes: board.scenes.map(({ narration, heading, items, delivery }) => ({ narration, heading, items, ...(delivery ? { delivery } : {}) })),
   },
-  scenes: scenes.map(({ words, length, pictureLength, note }) => ({ words, length, pictureLength, note })),
+  scenes: scenes.map(({ words, length, pictureLength, note, voice }) => ({ words, length, pictureLength, note, ...(voice === 'usual' ? { voice } : {}) })),
 })
+
+/** Which voice a video was made for. */
+export const voiceOf = ({ board }) => (board.scenes.some(({ delivery }) => delivery) ? 'expressive' : 'natural')
+/** For whoever saves the video: its voice, and the numbers of the scenes where the usual voice had to stand in. */
+export const voiceDetail = (version) => ({
+  voice: voiceOf(version),
+  usual: version.scenes.flatMap(({ voice }, i) => (voice === 'usual' ? [i + 1] : [])),
+})
+
+const MOODS = { fear: 'afraid', whisper: 'a whisper', shout: 'a shout' }
+/** How a scene is said, such as "happy, then a whisper". */
+export function moodLine(delivery) {
+  const parts = delivery.map(({ mood, sound }) => `${MOODS[mood] ?? mood}${sound ? ` with a ${sound}` : ''}`)
+  return parts.filter((part, i) => part !== parts[i - 1]).join(', then ')
+}
 
 /** The moment of the picture that belongs to a moment of the voice. */
 export const pictureTime = (scene, t) => (t * scene.pictureLength) / scene.length

@@ -253,6 +253,7 @@ export function setupInputs({ form, topic, setLanguage, post }) {
     mine.ariaPressed = String(on)
     remove.hidden = !clip
     if (clip) say(heard, on ? 'Your next video will use your voice.' : 'Recorded. Tick the box below to use it.')
+    dispatchEvent(new CustomEvent('code2video:own-voice'))
   }
   mine.onclick = () => {
     panel.hidden = !panel.hidden

@@ -1,12 +1,13 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
-import { handleApi } from './api.ts'
+import { handleApi, isVoice } from './api.ts'
+import { scriptFrom } from './director.ts'
 import { isInputPath, publicInputs } from './inputs.ts' // inputs hook
 import { validateMessages } from './chat.ts'
 import { isLanguage } from './languages.ts'
 import type { Counters } from './limits.ts'
 import { isArtStyle } from './looks.ts'
 import { translationFrom } from './translate.ts'
-import type { Storyboard, TranslatedBoard } from './types.ts'
+import type { Delivery, Language, Storyboard, TranslatedBoard } from './types.ts'
 
 type Context = { ip?: string; origin?: string; host?: string }
 type Options = {
@@ -33,7 +34,16 @@ const digest = (value: unknown) => createHmac('sha256', 'code2video-ticket-hash'
 /** Everything an edit reads from a board. The ticket and the script check are left out. */
 const boardDigest = ({ title, language, look, cast, scenes, sums }: any) =>
   digest({ title, language, look, cast, scenes, sums: sums ?? [] })
+/** What /api/voice may be asked for: one narration, and how it is performed. */
+const voiceDigest = (text: string, language: Language, delivery?: unknown) => digest({ text, language, ...(delivery === undefined ? {} : { delivery }) })
+const voicesOf = ({ scenes, language }: { scenes: { narration: string; delivery?: Delivery[] }[]; language: Language }) =>
+  scenes.map(({ narration, delivery }) => voiceDigest(narration, language, delivery))
+/** What /api/delivery may be asked for: a script this site wrote, or translated. */
+const scriptDigest = ({ title, language, scenes }: { title: string; language: Language; scenes: { narration: string }[] }) =>
+  digest({ title, language, narrations: scenes.map(({ narration }) => narration) })
 const EDITS = 4
+/** How often one script can be given moods. */
+const DELIVERIES = 4
 const mac = (value: string, secret: string | Buffer) => createHmac('sha256', secret).update(value).digest()
 const encode = (value: Buffer) => value.toString('base64url')
 function dayAt(time: number) {
@@ -109,13 +119,7 @@ async function publicEdit(body: any, options: Options, now: number) {
     return json(503, { error: paused })
   }
   const result = await handleApi('/api/edit', request, options.sarvam)
-  if (result.status >= 500)
-    // As with a video: given back only so often, because the calls before a failure were paid for.
-    // A busy Sarvam made little or nothing, so that has a larger allowance of its own, as for a scene.
-    try {
-      const busy = String((result.body as any)?.error).includes('(429)')
-      if (await options.counters.take(`${key}:${busy ? 'busy' : 'back'}`, busy ? 6 : 2, 86400)) await options.counters.give(key)
-    } catch {}
+  await giveBack(key, result, options)
   if (result.status !== 200) return result
   const { board, changed } = result.body as { board: Storyboard; changed: number[] }
   const scenes = changed.map((number) => board.scenes[number - 1])
@@ -126,7 +130,8 @@ async function publicEdit(body: any, options: Options, now: number) {
       video: ticket.video,
       board: boardDigest(board),
       exp: now + 20 * 60 * 1000,
-      voices: scenes.map((scene) => digest({ text: scene.narration, language: board.language })),
+      script: scriptDigest(board),
+      voices: voicesOf({ scenes, language: board.language }),
       scenes: scenes.map((scene) => digest({ scene, look: board.look, language: board.language })),
       props: ticket.props,
       art: '',
@@ -134,6 +139,54 @@ async function publicEdit(body: any, options: Options, now: number) {
     options.secret,
   )
   return json(200, { board, changed, ticket: next })
+}
+
+/** After a failure of ours. As with a video, only so often, because the calls before a failure were paid for. */
+async function giveBack(key: string, result: { status: number; body: unknown }, { counters }: Options) {
+  if (result.status < 500) return
+  try {
+    // A busy Sarvam made little or nothing, so that has a larger allowance of its own, as for a scene.
+    const busy = String((result.body as any)?.error).includes('(429)')
+    if (await counters.take(`${key}:${busy ? 'busy' : 'back'}`, busy ? 6 : 2, 86400)) await counters.give(key)
+  } catch {}
+}
+
+/** Moods for a script this site wrote, for its version in the expressive voice. The new ticket is good for those voices only. */
+async function publicDelivery(body: any, options: Options, now: number) {
+  const ticket = readTicket(body?.ticket, options.secret, now)
+  if (!ticket) return json(401, { error: expired })
+  let script: ReturnType<typeof scriptFrom> | undefined
+  try {
+    script = scriptFrom(body)
+  } catch {}
+  // Nothing is counted for a request that the next step refuses outright.
+  if (!script || !(options.sarvam as any)?.perform) return await handleApi('/api/delivery', { board: body.board }, options.sarvam)
+  if (typeof ticket.script !== 'string' || scriptDigest(body.board) !== ticket.script)
+    return json(403, { error: 'This request is not part of this video.' })
+  const key = `public:video:${ticket.video ?? ticket.id}:delivery`
+  try {
+    if (!(await options.counters.take(key, DELIVERIES, 86400)))
+      return json(429, { error: `You have made ${DELIVERIES} expressive versions of this video. Create a new video to go on.`, limited: true })
+  } catch {
+    return json(503, { error: paused })
+  }
+  const result = await handleApi('/api/delivery', { board: body.board }, options.sarvam)
+  await giveBack(key, result, options)
+  if (result.status !== 200) return result
+  const { delivery } = result.body as { delivery: Delivery[][] }
+  const next = sign(
+    {
+      id: randomBytes(16).toString('hex'),
+      video: ticket.video ?? ticket.id,
+      exp: now + 20 * 60 * 1000,
+      voices: script.narrations.map((text, i) => voiceDigest(text.trim(), script.language, delivery[i])),
+      scenes: [],
+      props: [],
+      art: '',
+    },
+    options.secret,
+  )
+  return json(200, { delivery, ticket: next })
 }
 
 async function reserveQuota(
@@ -254,7 +307,8 @@ export async function handlePublic(path: string, body: any, context: Context, op
       {
         id: randomBytes(16).toString('hex'),
         exp: now + 20 * 60 * 1000,
-        voices: board.scenes.map((scene) => digest({ text: scene.narration, language: board.language })),
+        script: scriptDigest(board),
+        voices: voicesOf(board),
         scenes: [],
         props: [],
         art: '',
@@ -272,7 +326,8 @@ export async function handlePublic(path: string, body: any, context: Context, op
       body.topic.trim().length < 3 ||
       body.topic.length > 1500 ||
       !isLanguage(body.language) ||
-      (body.style !== undefined && !isArtStyle(body.style))
+      (body.style !== undefined && !isArtStyle(body.style)) ||
+      (body.voice !== undefined && !isVoice(body.voice))
     )
       return await handleApi(path, body, options.sarvam)
     const quota = await reserveQuota(options, now, context, videoQuota)
@@ -289,7 +344,8 @@ export async function handlePublic(path: string, body: any, context: Context, op
         video: id,
         board: boardDigest(storyboard),
         exp: now + 20 * 60 * 1000,
-        voices: storyboard.scenes.map((scene) => digest({ text: scene.narration, language: storyboard.language })),
+        script: scriptDigest(storyboard),
+        voices: voicesOf(storyboard),
         scenes: storyboard.scenes.map((scene) => digest({ scene, look: storyboard.look, language: storyboard.language })),
         props: storyboard.cast.map((prop) => digest(prop)),
         art: digest({ cast: storyboard.cast, look: storyboard.look }),
@@ -299,12 +355,13 @@ export async function handlePublic(path: string, body: any, context: Context, op
     return json(200, { ...storyboard, ticket })
   }
   if (path === '/api/edit') return await publicEdit(body, options, now)
+  if (path === '/api/delivery') return await publicDelivery(body, options, now)
   if (path !== '/api/voice' && path !== '/api/scene' && path !== '/api/art') return await handleApi(path, body, options.sarvam)
   const ticket = readTicket(body?.ticket, options.secret, now)
   if (!ticket) return json(401, { error: expired })
   let index = -1
   if (path === '/api/voice' && typeof body.text === 'string' && isLanguage(body.language))
-    index = ticket.voices.findIndex((hash: string) => hash === digest({ text: body.text.trim(), language: body.language }))
+    index = ticket.voices.indexOf(voiceDigest(body.text.trim(), body.language, body.delivery))
   if (path === '/api/scene' && body.scene && body.look && isLanguage(body.language))
     index = ticket.scenes.findIndex(
       (hash: string) => hash === digest({ scene: body.scene, look: body.look, language: body.language }),

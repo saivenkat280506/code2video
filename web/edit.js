@@ -1,6 +1,7 @@
 /** "Change something" under the player. app.js loads this only where a video can be made. */
 import { dictate, stopRecording } from './inputs.js'
 import { join } from './sound.js'
+import { voiceDetail } from './versions.js'
 
 export const SUGGESTIONS = ['Make scene 2 simpler', 'Make the ending happier', 'Add an everyday example to scene 3']
 
@@ -138,7 +139,7 @@ export function setupEdit({ after, post, makeScene, replace, refresh, signal, mi
       const version = edited(old, next, new Map(results.map((result) => result.value)), mine.original.ref)
       await swap(mine, version, reply.changed[0], `Changed ${which}. Press play to watch.`)
       swapped = true
-      dispatchEvent(new CustomEvent('code2video:ready', { detail: { board: next, symbols: version.symbols, scenes: version.scenes, sound: await version.sound() } }))
+      dispatchEvent(new CustomEvent('code2video:ready', { detail: { board: next, symbols: version.symbols, scenes: version.scenes, sound: await version.sound(), ...voiceDetail(version) } }))
     } catch (error) {
       // Once the new video is on the screen its frames belong to it.
       if (!swapped) for (const frame of frames) frame.remove()

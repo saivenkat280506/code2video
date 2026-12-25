@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { LANGUAGES as SERVER } from '../src/languages.ts'
 import { LANGUAGES, codeOf } from '../web/languages.js'
-import { checkLine, pictureTime, relabel, reword, variantFile, variantOf } from '../web/versions.js'
+import { isExpressiveIn } from '../web/langs.js'
+import { checkLine, moodLine, pictureTime, relabel, reword, variantFile, variantOf, voiceDetail, voiceOf } from '../web/versions.js'
 
 const board = (language: string, title: string, items: string[][]) => ({
   title,
@@ -71,4 +72,38 @@ test('the script check line does not promise more than Prism said', () => {
   assert.equal(checkLine([check('Facts and sums', true)]), 'no problems found')
   assert.match(checkLine([check('Facts and sums', null)]), /not sure about facts and sums/)
   assert.match(checkLine([check('Facts and sums', false), check('Topic', null)]), /possible problem with facts and sums/)
+})
+
+const said = (b: any, delivery: any[]) => ({ ...b, scenes: b.scenes.map((x: any, i: number) => ({ ...x, delivery: delivery[i] })) })
+
+test('the moods of one language never stay on the words of another', () => {
+  const performed = said(from, [[{ mood: 'happy' }], [{ mood: 'sad' }]])
+  assert.ok(reword(performed, to).scenes.every((x: any) => !('delivery' in x)))
+  assert.deepEqual(reword(from, said(to, [[{ mood: 'fear' }], [{ mood: 'calm' }]])).scenes[0].delivery, [{ mood: 'fear' }])
+})
+
+test('an expressive version is saved without its code, and comes back with its moods', () => {
+  const original = { board: from, symbols: '', scenes: from.scenes.map(() => ({ words: [], length: 6, code: code('<b>Fan</b>'), log: [], note: '' })) }
+  const board = said(from, [[{ mood: 'happy', sound: 'laugh' }], [{ mood: 'whisper' }]])
+  const scenes = original.scenes.map((x, i) => ({ ...x, length: 8, pictureLength: 6, note: 'n', voice: i ? 'usual' : 'expressive' }))
+  const file = JSON.parse(JSON.stringify(variantFile({ board, scenes })))
+  assert.doesNotMatch(JSON.stringify(file), /tl\.from/)
+  const back = variantOf(original, file)
+  assert.deepEqual(back.board, board)
+  assert.deepEqual([back.scenes[0].code, back.scenes[0].pictureLength], [original.scenes[0].code, 6])
+  // Whoever saves it can see that one scene has the usual voice, and so can the page later.
+  assert.deepEqual(voiceDetail({ board, scenes }), { voice: 'expressive', usual: [2] })
+  assert.deepEqual(voiceDetail(back), { voice: 'expressive', usual: [2] })
+  assert.equal(voiceOf(original), 'natural')
+})
+
+test('moods are told in quiet words', () => {
+  assert.equal(moodLine([{ mood: 'happy' }, { mood: 'happy' }, { mood: 'whisper' }]), 'happy, then a whisper')
+  assert.equal(moodLine([{ mood: 'fear', sound: 'cough' }, { mood: 'calm' }]), 'afraid with a cough, then calm')
+})
+
+test('a sample has the expressive voice only in the languages it lists', () => {
+  assert.equal(isExpressiveIn({ expressive: ['en', 'or'] }, 'en-IN'), true)
+  assert.equal(isExpressiveIn({ expressive: ['en'] }, 'hi'), false)
+  assert.equal(isExpressiveIn({}, 'en'), false)
 })

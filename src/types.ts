@@ -33,6 +33,14 @@ export interface Prop {
   draw: string
 }
 
+export type Mood = 'calm' | 'happy' | 'sad' | 'angry' | 'fear' | 'confused' | 'whisper' | 'shout'
+export type Sound = 'laugh' | 'cry' | 'sigh' | 'cough'
+/** How the expressive voice says one sentence. */
+export interface Delivery {
+  mood: Mood
+  sound?: Sound
+}
+
 export interface Scene {
   id: string
   /** What the narrator says, in the video's language. */
@@ -43,6 +51,8 @@ export interface Scene {
   /** What to draw and how it moves, in English, for the Scene Coder. */
   visual: string
   layout: Layout
+  /** One entry for each sentence of the narration. Only in videos made for the expressive voice. */
+  delivery?: Delivery[]
 }
 
 export interface Storyboard {
@@ -91,6 +101,8 @@ export interface PlanRequest {
   language: Language
   /** One of ART_STYLES. Without it the Director chooses. */
   style?: ArtStyle
+  /** With 'expressive' every scene gets a `delivery`, if the server has that voice. */
+  voice?: 'natural' | 'expressive'
 }
 /** POST /api/art. Answers with the cast as SVG symbols; `drawn` lists the ones that came out right. */
 export interface ArtRequest {
@@ -103,10 +115,15 @@ export interface Art {
   /** The parts of each drawing that a label can point at, such as { boat: ['hull', 'sail'] }. */
   parts: Record<string, string[]>
 }
-/** POST /api/voice */
+/** POST /api/voice. With a `delivery` the reply also has `voice`: 'expressive', or 'usual' when that voice could not be used. */
 export interface VoiceRequest {
   text: string
   language: Language
+  delivery?: Delivery[]
+}
+/** POST /api/delivery. How to perform a finished script. Answers with one list for each scene; the public site adds a ticket for the voices. */
+export interface DeliveryRequest {
+  board: { title: string; language: Language; scenes: Pick<Scene, 'narration'>[] }
 }
 /** POST /api/scene. `previous` and `problems` are sent together when a scene needs a fix. */
 export interface SceneRequest {
@@ -127,7 +144,7 @@ export interface SceneRequest {
 export interface TranslatedBoard {
   title: string
   language: Language
-  scenes: Pick<Scene, 'narration' | 'heading' | 'items'>[]
+  scenes: Pick<Scene, 'narration' | 'heading' | 'items' | 'delivery'>[]
 }
 /** POST /api/translate. Answers with a TranslatedBoard; the public site adds a ticket for its voices. */
 export interface TranslateRequest {

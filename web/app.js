@@ -1,7 +1,7 @@
 import { plainScene, sceneDocument } from './scene.js'
 import { LANGUAGES, codeOf, fontCss } from './languages.js'
 import { join } from './sound.js'
-import { checkLine, pictureTime, relabel, reword, variantFile, variantOf } from './versions.js'
+import { checkLine, moodLine, pictureTime, relabel, reword, variantFile, variantOf, voiceDetail, voiceOf } from './versions.js'
 
 const $ = (id) => document.getElementById(id)
 const params = new URLSearchParams(location.search)
@@ -23,7 +23,7 @@ const TAIL = 0.45
 let run
 /** What is on the screen now. */
 let video
-/** The finished video in every language opened so far: { original, shown, wanted, versions, offered, listed, sample, busy, opening }. */
+/** The finished video in every language and voice opened so far: { original, voice, shown, wanted, versions, offered, listed, sample, busy, opening }. */
 let film
 
 /** Sarvam's rate limit passes in seconds, so a step waits for it. Scenes count their own tries (see makeScene). */
@@ -126,7 +126,7 @@ async function makeScene(scene, index, board, art, card, signal, ref) {
     card.note.textContent = text
   }
   say('Recording the narration')
-  const voice = await post('voice', { text: scene.narration, language: board.language, ticket: board.ticket, ref }, signal)
+  const voice = await post('voice', { text: scene.narration, language: board.language, delivery: scene.delivery, ticket: board.ticket, ref }, signal)
   const length = voice.duration + TAIL
   say('Waiting for the drawings')
   const { symbols, drawn, parts } = await art
@@ -213,9 +213,10 @@ function begin(message) {
   for (const { url } of film?.versions.values() ?? []) if (url) URL.revokeObjectURL(url)
   video = film = turning = poster = undefined
   editor?.update() // edit hook
-  $('languages').hidden = $('checks').hidden = true
+  $('languages').hidden = $('checks').hidden = $('voices').hidden = true
   showDownload?.()
   sayLanguage('')
+  sayVoice('')
   $('sound').removeAttribute('src')
   for (const id of ['frames', 'clips', 'scenes', 'caption', 'title']) $(id).replaceChildren()
   delete $('caption').dataset.key
@@ -247,10 +248,11 @@ function layOut(board) {
         element('i'),
       )
     clip.style.flex = '1'
-    const li = element('li', {}, element('p', { textContent: scene.narration }), note)
+    const mood = element('small', { className: 'mood', lang: 'en', textContent: scene.delivery ? `Voice: ${moodLine(scene.delivery)}` : '', hidden: !scene.delivery })
+    const li = element('li', {}, element('p', { textContent: scene.narration }), mood, note)
     $('scenes').append(li)
     $('clips').append(clip)
-    return { li, note, clip }
+    return { li, note, clip, mood }
   })
 }
 
@@ -269,7 +271,7 @@ async function mount({ board, symbols, scenes }, signal) {
 async function present(version) {
   const mine = film
   const url = silent.on ? undefined : (version.url ??= URL.createObjectURL(await version.sound()))
-  if (film !== mine || mine.wanted !== version.board.language) return false
+  if (film !== mine || mine.wanted !== keyOf(version.board.language, voiceOf(version))) return false
   const { board } = version
   const goes = playing()
   let place
@@ -284,8 +286,9 @@ async function present(version) {
   video = {
     turn: TURNS[board.look.style] ?? TURNS.glow,
     scenes: version.scenes.map((scene, i) => {
-      const { li, note, clip } = cards[i]
+      const { li, note, clip, mood } = cards[i]
       note.textContent = scene.note
+      if (scene.voice === 'usual') mood.textContent = 'Voice: the usual one'
       showCode(cards[i], scene.log, scene.code)
       const s = { ...scene, start, clip, li, lines: lines(scene.words) }
       start += scene.length
@@ -336,19 +339,25 @@ async function present(version) {
   if (url) await listen(url, at)
   else seek(at)
   if (film !== mine || mine.shown !== version) return false
+  const { usual } = voiceDetail(version)
+  sayVoice(usual.length ? `The expressive voice was not available for ${usual.length === version.scenes.length ? 'this video' : `scene ${usual.join(', ')}`}, so you hear the usual voice there.` : '')
   showLanguages()
   if (goes) await play()
   tell()
   return true
 }
 
-// ---------- One video, many languages ----------
+// ---------- One video, many languages and two voices ----------
+
+/** How a version is known in `film.versions`. */
+const keyOf = (language, voice) => `${language} ${voice}`
 
 /** Whether this page can make a new language. An app around it says so when it can pass the translation on. */
 const canTranslate = !demoMode && (!host || !!host.translates)
 
-function openFilm(original, { sample, listed = [] } = {}) {
-  const own = original.board.language
+function openFilm(original, { sample, listed = [], expressive = [] } = {}) {
+  const own = original.board.language,
+    voice = voiceOf(original)
   // Videos from before there were art directions have their words drawn into the picture.
   const makes = canTranslate && !!original.board.look.style
   const short = (code) => LANGUAGES[code].lang
@@ -356,8 +365,11 @@ function openFilm(original, { sample, listed = [] } = {}) {
     original,
     sample,
     listed,
-    wanted: own,
-    versions: new Map([[own, original]]),
+    /** Languages in which the sample also comes with the expressive voice, when it was not made for that voice. */
+    expressive: voice === 'natural' ? expressive : [],
+    voice,
+    wanted: keyOf(own, voice),
+    versions: new Map([[keyOf(own, voice), original]]),
     opening: new Map(),
     offered: Object.keys(LANGUAGES).filter((code) => code === own || listed.includes(short(code)) || makes),
   }
@@ -371,49 +383,86 @@ function openFilm(original, { sample, listed = [] } = {}) {
   )
 }
 
-const needsMaking = (code) => !film.versions.has(code) && !film.listed.includes(LANGUAGES[code].lang)
+/** Whether a version is here already, or came with the sample. */
+const exists = (mine, code, voice) => mine.versions.has(keyOf(code, voice)) || (voice === mine.voice ? mine.listed : mine.expressive).includes(LANGUAGES[code].lang)
+/** The voice to go on with in another language: the one that plays now, where there is one. */
+const voiceIn = (mine, code) => {
+  const now = mine.shown ? voiceOf(mine.shown) : mine.voice
+  return exists(mine, code, now) ? now : mine.voice
+}
+const needsMaking = (code) => !exists(film, code, voiceIn(film, code))
+
+/** Whether this server has the expressive voice (see ready.js). */
+const canPerform = () => !demoMode && !host && document.documentElement.dataset.expressive === 'true'
+/** The public site makes a voice only for scripts it has signed. A server on this computer does so for samples too. */
+const isSigned = ({ ticket, board }) => !!(ticket ?? board.ticket) || ['localhost', '127.0.0.1'].includes(location.hostname)
+
+function showVoices() {
+  const { shown } = film
+  const code = shown?.board.language
+  const both = !!shown && exists(film, code, 'natural') && exists(film, code, 'expressive')
+  $('voice-switch').hidden = !both
+  for (const button of $('voice-switch').children) button.ariaPressed = String(!!shown && voiceOf(shown) === button.dataset.voice)
+  $('hear').hidden = !shown || both || !canPerform() || voiceOf(shown) === 'expressive' || !!film.original.own || !isSigned(shown)
+  $('hear').disabled = !!film.busy
+  $('voices').hidden = $('voice-switch').hidden && $('hear').hidden && !$('voice-status').textContent
+}
+for (const button of $('voice-switch').children) button.onclick = () => film?.shown && watchIn(film.shown.board.language, button.dataset.voice)
+$('hear').onclick = () => film?.shown && watchIn(film.shown.board.language, 'expressive')
+addEventListener('code2video:expressive', () => film && showVoices())
 
 function showLanguages() {
   $('languages').hidden = film.offered.length < 2
   for (const button of $('language-list').children) {
     const { code } = button.dataset
     button.ariaPressed = String(film.shown?.board.language === code)
-    button.ariaBusy = String(film.opening.has(code))
+    button.ariaBusy = String(film.opening.has(keyOf(code, voiceIn(film, code))))
     // One new language at a time, because each one is recorded for the viewer. The finished ones can still be watched.
     button.ariaDisabled = String(!!film.busy && needsMaking(code))
   }
+  showVoices()
   editor?.update(film) // edit hook
+}
+function sayVoice(text, bad = false) {
+  $('voice-status').textContent = text
+  $('voice-status').classList.toggle('bad', bad)
 }
 function sayLanguage(text, bad = false) {
   $('language-status').textContent = text
   $('language-status').classList.toggle('bad', bad)
 }
 
-async function watchIn(language) {
+async function watchIn(language, voice = voiceIn(film, language)) {
   const mine = film,
     { signal } = run
-  const making = needsMaking(language)
+  const making = !exists(mine, language, voice)
   if (making && mine.busy) return
-  mine.wanted = language
+  const performs = voice !== mine.voice
+  const say = performs ? sayVoice : sayLanguage
+  mine.wanted = keyOf(language, voice)
   if (!mine.busy) sayLanguage('')
-  if (language === mine.shown?.board.language) return
+  if (mine.versions.get(mine.wanted) === mine.shown) return
   if (making) mine.busy = language
   let made
   try {
-    const version = versionIn(mine, language, signal)
+    const version = versionIn(mine, language, voice, signal)
     showLanguages()
     made = await version
     if (making) mine.busy = undefined
     if (film !== mine) return
+    // What present() says about the voice stays.
     if (await present(made)) sayLanguage('')
-    else if (film === mine && making) sayLanguage(`${LANGUAGES[language].name} is ready to watch.`)
+    else if (film === mine && making) say(`${performs ? `The expressive voice in ${LANGUAGES[language].name}` : LANGUAGES[language].name} is ready to watch.`)
   } catch (error) {
     if (film !== mine || signal.aborted) return
-    if (mine.wanted === language) mine.wanted = mine.shown.board.language
-    sayLanguage(error.message, true)
+    if (mine.wanted === keyOf(language, voice)) mine.wanted = keyOf(mine.shown.board.language, voiceOf(mine.shown))
+    say(error.message, true)
   } finally {
     if (making && mine.busy === language) mine.busy = undefined
-    if (film === mine) showLanguages()
+    if (film === mine) {
+      showLanguages()
+      tellVoice()
+    }
   }
 }
 
@@ -455,30 +504,38 @@ async function replace(version, number) {
 }
 
 /** A version with its scenes loaded: one from before, one that came with the sample, or a new one. */
-function versionIn(mine, language, signal) {
-  if (!mine.opening.has(language))
+function versionIn(mine, language, voice, signal) {
+  const key = keyOf(language, voice)
+  if (!mine.opening.has(key))
     mine.opening.set(
-      language,
+      key,
       (async () => {
-        let version = mine.versions.get(language)
-        const isNew = !version && !mine.listed.includes(LANGUAGES[language].lang)
-        version ??= isNew ? await translated(mine, language, signal) : await bundled(mine, language, signal)
+        let version = mine.versions.get(key)
+        const performs = voice !== mine.voice
+        const isNew = !exists(mine, language, voice)
+        version ??= !isNew ? await bundled(mine, language, voice, signal) : performs ? await performed(mine, language, signal) : await translated(mine, language, signal)
         await mount(version, signal)
-        mine.versions.set(language, version)
+        mine.versions.set(key, version)
         if (isNew) {
           for (const scene of version.scenes) {
             const flaw = scene.problems.find(serious)
             scene.log = [`${LANGUAGES[language].name}, same code: ${scene.problems.join('; ') || 'no problems found'}`]
-            scene.note = flaw ? `The same scene, with new words and a new voice. Self Review found a problem in it: ${flaw}.` : 'The same scene, with new words and a new voice.'
+            const what = performs ? 'The same pictures as with the natural voice.' : 'The same scene, with new words and a new voice.'
+            scene.note = flaw ? `${what} Self Review found a problem in it: ${flaw}.` : what
           }
           const { board, symbols, scenes } = version
-          const detail = { board, symbols, scenes, sound: await version.sound(), translatedFrom: mine.original.board.language, file: variantFile(version) }
+          const detail = {
+            board, symbols, scenes, sound: await version.sound(), file: variantFile(version), ...voiceDetail(version),
+            // The name to save it under, after the sample's: <id>.hi or <id>.x-hi.
+            variant: `${performs ? 'x-' : ''}${LANGUAGES[language].lang}`,
+            ...(performs ? {} : { translatedFrom: mine.original.board.language }),
+          }
           dispatchEvent(new CustomEvent('code2video:ready', { detail }))
         }
         return version
-      })().finally(() => mine.opening.delete(language)),
+      })().finally(() => mine.opening.delete(key)),
     )
-  return mine.opening.get(language)
+  return mine.opening.get(key)
 }
 
 async function translated({ original }, language, signal) {
@@ -493,36 +550,59 @@ async function translated({ original }, language, signal) {
       board: {
         title: board.title,
         language: board.language,
-        scenes: board.scenes.map(({ narration, heading, items }) => ({ narration, heading, items })),
+        scenes: board.scenes.map(({ narration, heading, items, delivery }) => ({ narration, heading, items, delivery })),
       },
       target: language,
     },
     signal,
   )
   const next = reword(board, words)
+  const say = (done) => sayLanguage(`Recording the narration in ${name}: ${done} of ${next.scenes.length}`)
+  const codes = original.scenes.map(({ code }, i) => relabel(code, board, next, i))
+  return { board: next, ticket, symbols: original.symbols, ...(await recorded(next, original.scenes, codes, { ticket, ref }, say, signal)) }
+}
+
+/** The same words and pictures in the expressive voice. Only the moods are new. */
+async function performed(mine, language, signal) {
+  const natural = await versionIn(mine, language, mine.voice, signal)
+  const { ticket: _, ...board } = natural.board
+  sayVoice('Choosing how to say each sentence')
+  const { delivery, ticket } = await post(
+    'delivery',
+    {
+      board: { title: board.title, language, scenes: board.scenes.map(({ narration }) => ({ narration })) },
+      ticket: natural.ticket ?? natural.board.ticket,
+    },
+    signal,
+  )
+  const next = { ...board, scenes: board.scenes.map((scene, i) => ({ ...scene, delivery: delivery[i] })) }
+  const say = (done) => sayVoice(`Recording the expressive voice: ${done} of ${next.scenes.length}`)
+  const codes = natural.scenes.map(({ code }) => code)
+  return { board: next, symbols: natural.symbols, ...(await recorded(next, natural.scenes, codes, { ticket }, say, signal)) }
+}
+
+/** Records every scene of a board again, for pictures that are finished. */
+async function recorded(board, pictures, codes, { ticket, ref }, say, signal) {
   let done = 0
-  const progress = () => sayLanguage(`Recording the narration in ${name}: ${done} of ${next.scenes.length}`)
-  progress()
+  say(done)
   const scenes = await Promise.all(
-    next.scenes.map(async (scene, i) => {
-      const record = () => post('voice', { text: scene.narration, language, ticket, ref }, signal)
+    board.scenes.map(async (scene, i) => {
+      const record = () => post('voice', { text: scene.narration, language: board.language, delivery: scene.delivery, ticket, ref }, signal)
       const voice = await record().catch((error) => {
         if (signal.aborted) throw error
         return record()
       })
-      done++
-      progress()
-      const { code, length } = original.scenes[i]
-      // The code was written to last as long as the old voice; pictureLength keeps that for the player.
-      return { ...voice, length: voice.duration + TAIL, pictureLength: length, code: relabel(code, board, next, i), log: [], note: '' }
+      say(++done)
+      // The code was written to last as long as the first voice; pictureLength keeps that for the player.
+      return { ...voice, length: voice.duration + TAIL, pictureLength: pictures[i].pictureLength, code: codes[i], log: [], note: '' }
     }),
   )
   const sound = join(scenes.map(({ audio, length }) => ({ audio, length })))
-  return { board: next, symbols: original.symbols, scenes, sound: async () => sound }
+  return { scenes, sound: async () => sound }
 }
 
-async function bundled({ original, sample }, language, signal) {
-  const name = `${sample}.${LANGUAGES[language].lang}`
+async function bundled({ original, sample, voice: usual }, language, voice, signal) {
+  const name = `${sample}.${voice === usual ? '' : 'x-'}${LANGUAGES[language].lang}`
   return { ...variantOf(original, await sampleJson(name, signal)), sound: sampleSound(name) }
 }
 
@@ -551,6 +631,14 @@ if (!demoMode && params.get('hero') !== '1' && !host)
     })
   })
 
+/** Your own voice always wins, and the form says so before a video is made. */
+function noteVoice() {
+  const both = $('form').elements.voice.value === 'expressive' && voiceInput?.currentVoice()
+  $('voice-note').textContent = both ? 'Your own voice is on, so it is used instead of the expressive one.' : ''
+}
+addEventListener('code2video:own-voice', noteVoice)
+for (const radio of $('form').elements.voice) radio.addEventListener('change', noteVoice)
+
 // download hook: a video file, made in this browser. Not in the picture on the home page or inside the harness app.
 let showDownload
 if (!hero && !host)
@@ -570,13 +658,14 @@ $('form').addEventListener('submit', async (event) => {
   if (demoMode) return
   const choice = new FormData(event.target)
   const ref = voiceInput?.currentVoice() // inputs hook: read once, so every scene has the same voice
+  const expressive = choice.get('voice') === 'expressive'
   const signal = begin('Writing the script'),
     started = performance.now()
   $('create').disabled = true
   try {
     const board = await post(
       'plan',
-      { topic: $('topic').value.trim(), language: choice.get('language'), style: choice.get('style') || undefined },
+      { topic: $('topic').value.trim(), language: choice.get('language'), style: choice.get('style') || undefined, voice: expressive && !ref ? 'expressive' : undefined },
       signal,
     )
     $('making').textContent = `Making ${count(board.scenes.length, 'scene')}`
@@ -593,8 +682,9 @@ $('form').addEventListener('submit', async (event) => {
     openFilm({ board, symbols, scenes, ref, own: !!ref, art: await art, sound: async () => sound })
     await present(film.original)
     signal.throwIfAborted()
-    status(`Ready in ${Math.round((performance.now() - started) / 1000)} seconds.`)
-    dispatchEvent(new CustomEvent('code2video:ready', { detail: { board, symbols, scenes, sound } }))
+    const instead = !expressive ? '' : ref ? ' It has your own voice, not the expressive one.' : voiceOf(film.original) === 'natural' ? ' The expressive voice is not available right now, so it has the natural one.' : ''
+    status(`Ready in ${Math.round((performance.now() - started) / 1000)} seconds.${instead}`)
+    dispatchEvent(new CustomEvent('code2video:ready', { detail: { board, symbols, scenes, sound, ...voiceDetail({ board, scenes }) } }))
   } catch (error) {
     failed(error, signal)
   } finally {
@@ -624,28 +714,32 @@ function sampleSound(name) {
 let list
 const samples = () => (list ??= fetch('samples/index.json').then((r) => (r.ok ? r.json() : [])).catch(() => []))
 
-/** `short` is a language such as hi. A sample that does not have it plays in its own. */
-async function playSample(id, short) {
+/** `short` is a language such as hi. A sample that does not have it plays in its own, and without the expressive voice in the natural one. */
+async function playSample(id, short, voice) {
   const signal = begin('Opening the sample')
   $('create').disabled = false
   try {
-    const { languages: listed = [] } = (await samples()).find((sample) => sample.id === id) ?? {}
+    const { languages: listed = [], expressive = [] } = (await samples()).find((sample) => sample.id === id) ?? {}
     const original = { ...(await sampleJson(id, signal)), sound: sampleSound(id) }
     for (const scene of original.scenes) scene.pictureLength ??= scene.length
     signal.throwIfAborted()
-    openFilm(original, { sample: id, listed })
+    openFilm(original, { sample: id, listed, expressive })
     const own = original.board.language
     const wanted = listed.includes(short) ? codeOf(short) : own
-    const open = async (language) => {
-      film.wanted = language
-      const version = await versionIn(film, language, signal)
-      signal.throwIfAborted()
-      await present(version)
-    }
-    await open(wanted).catch((error) => {
-      if (signal.aborted || wanted === own) throw error
-      return open(own)
-    })
+    const tries = [[wanted, film.voice]]
+    if (voice && voice !== film.voice && exists(film, wanted, voice)) tries.unshift([wanted, voice])
+    if (wanted !== own) tries.push([own, film.voice])
+    for (const [i, [language, voice]] of tries.entries())
+      try {
+        film.wanted = keyOf(language, voice)
+        const version = await versionIn(film, language, voice, signal)
+        signal.throwIfAborted()
+        await present(version)
+        break
+      } catch (error) {
+        if (signal.aborted || i === tries.length - 1) throw error
+      }
+    tellVoice()
   } catch (error) {
     failed(error, signal)
   }
@@ -657,7 +751,7 @@ if (demoMode) {
   $('samples').hidden = true
   const sample = params.get('sample')
   // Let the normal player setup below add its audio element before the sample starts.
-  if (sample && /^[a-z0-9-]+$/.test(sample)) queueMicrotask(() => (hero ? playHero(sample) : playSample(sample, params.get('lang'))))
+  if (sample && /^[a-z0-9-]+$/.test(sample)) queueMicrotask(() => (hero ? playHero(sample) : playDemo(sample)))
 } else if (!host) {
   samples()
     .then((list) => {
@@ -677,6 +771,24 @@ if (demoMode) {
       )
     })
     .catch(() => {})
+}
+
+/** Tells the demos page which voice plays, because a version may be missing. */
+function tellVoice() {
+  if (!demoMode || hero || !film?.shown || parent === window) return
+  parent.postMessage({ code2video: 'voice', sample: film.sample, voice: voiceOf(film.shown) }, location.origin)
+}
+/** The demos page switches the voice without loading the player again, so the scene stays. */
+function playDemo(sample) {
+  const opened = playSample(sample, params.get('lang'), params.get('voice'))
+  window.addEventListener('message', async ({ source, origin, data }) => {
+    if (source !== parent || parent === window || origin !== location.origin || data?.code2video !== 'voice') return
+    await opened
+    const code = film?.shown?.board.language
+    if (!code) return
+    if (['natural', 'expressive'].includes(data.voice) && exists(film, code, data.voice)) watchIn(code, data.voice)
+    else tellVoice()
+  })
 }
 
 function status(text, bad = false) {

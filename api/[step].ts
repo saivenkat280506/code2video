@@ -25,7 +25,11 @@ export function GET(request: Request) {
   if (new URL(request.url).pathname.split('/').filter(Boolean).at(-1) !== 'status') return reply(405, { error: 'Use POST for API requests.' })
   const store = (process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL) && (process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN)
   const making = !!process.env.SARVAM_API_KEY && !!(store || previewCounters)
-  return reply(200, { making, chat: making && !!process.env.CHATS_PER_VISITOR && !!process.env.CHATS_PER_DAY && !!process.env.CHATS_TOTAL })
+  return reply(200, {
+    making,
+    chat: making && !!process.env.CHATS_PER_VISITOR && !!process.env.CHATS_PER_DAY && !!process.env.CHATS_TOTAL,
+    ...(making && process.env.SARVAM_EXPRESSIVE_MODEL ? { expressive: true } : {}),
+  })
 }
 
 export async function POST(request: Request) {
@@ -95,7 +99,7 @@ export async function POST(request: Request) {
         host: request.headers.get('host') ?? undefined,
       },
       {
-        sarvam: createSarvam({ apiKey }),
+        sarvam: createSarvam({ apiKey, expressive: process.env.SARVAM_EXPRESSIVE_MODEL }),
         counters,
         secret: createHmac('sha256', apiKey).update('code2video-public-ticket-v1').digest(),
         limits: path === '/api/chat' ? chatLimits : limits,

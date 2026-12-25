@@ -56,6 +56,13 @@ if (query.get('demo') === '1' && query.get('hero') === '1') document.documentEle
         <label><input type="radio" name="style" value="glow"><span><i class="swatch glow" aria-hidden="true"></i>Night glow</span></label>
         <label><input type="radio" name="style" value="folk"><span><i class="swatch folk" aria-hidden="true"></i>Indian folk print</span></label>
       </fieldset>
+      <fieldset class="look voice" data-when-expressive hidden disabled>
+        <legend>Voice</legend>
+        <label><input type="radio" name="voice" value="natural" checked><span>Natural</span></label>
+        <label><input type="radio" name="voice" value="expressive" aria-describedby="voice-about"><span>Expressive</span></label>
+        <small id="voice-about">Early preview of Sarvam's latest TTS model</small>
+        <p id="voice-note" role="status"></p>
+      </fieldset>
       <button id="create">Create video</button>
     </div>
     <p id="status" role="status"></p>
@@ -76,6 +83,14 @@ if (query.get('demo') === '1' && query.get('hero') === '1') document.documentEle
       <div id="clips"></div>
       <output id="time">0:00</output>
     </div>
+    <section id="voices" hidden lang="en" aria-label="Voice of the video">
+      <div id="voice-switch" class="choices" role="group" aria-label="Voice of the video">
+        <button type="button" data-voice="natural">Natural voice</button>
+        <button type="button" data-voice="expressive">Expressive voice</button>
+      </div>
+      <div class="choices"><button id="hear" type="button">Hear it in the expressive voice</button></div>
+      <p id="voice-status" role="status"></p>
+    </section>
     <section id="languages" hidden lang="en" aria-labelledby="languages-title">
       <h3 id="languages-title">Watch in another language</h3>
       <div id="language-list"></div>
@@ -88,7 +103,7 @@ if (query.get('demo') === '1' && query.get('hero') === '1') document.documentEle
       <p>This finds some mistakes, not all of them.</p>
     </details>
     <ol id="scenes"></ol>
-    <p class="note">Written and narrated by AI, so check facts before you rely on them.</p>
+    <p class="note">Written by AI and spoken by an AI-generated voice, so check facts before you rely on them.</p>
   </section>
 </main>
 <script type="module" src="app.js"></script>
