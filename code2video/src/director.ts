@@ -1,7 +1,7 @@
 import { SarvamError } from './sarvam.ts'
 import { LANGUAGES, LANGUAGE_ERROR, isLanguage } from './languages.ts'
 import { ART_STYLES, LAYOUTS, PALETTES, layoutsFrom, lookFrom } from './looks.ts'
-import { checkScript } from './script-check.ts'
+import { checkScript, checkSums } from './script-check.ts'
 import type { ArtStyle, Language, Prop, Scene, Storyboard } from './types.ts'
 
 /** Ids that the page around a scene uses itself (web/scene.js, web/kit.js). A solar "panel" must not replace the page's. */
@@ -87,6 +87,8 @@ function normalise(raw: any, language: Language, strict = true, style?: ArtStyle
     }
   if (strict && speech.split(/\s+/).length < (LONG_WORDS.has(language) ? 32 : 45))
     throw new Error(`the narration is too short; write ${wordAim(language)} words in all the scenes together`)
+  const { right: sums, wrong } = checkSums(raw.sums)
+  if (wrong) throw new Error(`the sum ${wrong}. Correct every sentence that uses it`)
   const title = String(raw.title ?? '').trim()
   if (!title) throw new Error('Invalid title')
   const cast: Prop[] = []
@@ -95,7 +97,7 @@ function normalise(raw: any, language: Language, strict = true, style?: ArtStyle
       draw = String(prop?.draw ?? '').trim()
     if (id && draw && cast.length < 4 && !cast.some((x) => x.id === id)) cast.push({ id, draw: draw.slice(0, 300) })
   }
-  return { title: title.slice(0, 120), language, look: lookFrom(raw.art, title, style), cast, scenes }
+  return { title: title.slice(0, 120), language, look: lookFrom(raw.art, title, style), cast, scenes, ...(sums.length ? { sums } : {}) }
 }
 export async function plan(
   input: { topic: string; language: Language; style?: ArtStyle },
@@ -104,12 +106,13 @@ export async function plan(
   if (!isLanguage(input.language)) throw new Error(LANGUAGE_ERROR)
   const system = `You write the script and storyboard of a short explainer video. The whole video is in ${LANGUAGES[input.language].name}: title, narration, heading and items. Only "cast" and "visual" are in English.
 
-Reply with only JSON in this shape: {"title": str, "art": "style/colours", "cast": [{"id": str, "draw": str}], "scenes": [{"narration": str, "heading": str, "items": [str], "layout": str, "visual": str}]}
+Reply with only JSON in this shape: {"title": str, "art": "style/colours", "cast": [{"id": str, "draw": str}], "sums": [str], "scenes": [{"narration": str, "heading": str, "items": [str], "layout": str, "visual": str}]}
 
 SCRIPT
 - 4 or 5 scenes, about 30 seconds of speech: ${wordAim(input.language)} words in all the narrations together. Each narration is 1 or 2 short sentences, at most 22 words.
 - The first scene is a hook with a question or surprise. The last is one clear takeaway. Every scene adds something new.
-- Say only what you are sure is true and useful. Never invent numbers, dates, times of day, quotes or rules. If the topic gives numbers, calculate with them carefully, and check every sum again before you reply.
+- Say only what you are sure is true and useful. Never invent numbers, dates, times of day, quotes or rules. If the topic gives numbers, calculate with them carefully, and check every sum again before you reply. If the topic itself states a wrong result, use the right one.
+- sums: every calculation behind a number in the narration, worked out before you write the scenes, in digits: "10 * 30 = 300". Use only digits and + - * / ( ) =. An empty list when nothing is calculated. The narration says exactly these results.
 - ${LANGUAGES[input.language].style}
 - Never write a bare minus sign or a dash between numbers in narration. Only when a value is truly below zero, say it with the word for minus.
 - Read each sentence as a listener would. It must make sense when heard once, without seeing the screen.
@@ -149,6 +152,7 @@ ${Object.entries(LAYOUTS)
       )
       // After a slow script there is no time left for a second opinion.
       const { checks, fix } = Date.now() - began < 50_000 ? await checkScript(input.topic, board, sarvam) : { checks: [], fix: '' }
+      if (board.sums) checks.unshift({ name: 'Sums, worked out again', ok: true, confidence: 1 })
       if (checks.length) board.checks = checks
       const wrong = checks.filter(({ ok }) => ok === false).length
       if (doubted) return wrong < doubted.wrong || !checks.length ? board : doubted.board

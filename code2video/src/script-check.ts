@@ -1,12 +1,53 @@
 import { LANGUAGES } from './languages.ts'
 import type { ScriptCheck, Storyboard } from './types.ts'
 
+/** The value of plain arithmetic such as "10 * 30", or undefined for anything else. Never eval: the text is a model's. */
+function work(text: string): number | undefined {
+  const tokens = text.replace(/[,₹\s]/g, '').replace(/[×x]/g, '*').replace(/÷/g, '/').match(/\d+(?:\.\d+)?%?|[-+*/()]|./g) ?? []
+  let at = 0
+  const atom = (): number => {
+    const token = tokens[at++] ?? ''
+    if (token === '(') {
+      const value = sum()
+      return tokens[at++] === ')' ? value : NaN
+    }
+    if (token === '-') return -atom()
+    return /^\d/.test(token) ? (token.endsWith('%') ? parseFloat(token) / 100 : Number(token)) : NaN
+  }
+  const product = (): number => {
+    let value = atom()
+    while (tokens[at] === '*' || tokens[at] === '/') value = tokens[at++] === '*' ? value * atom() : value / atom()
+    return value
+  }
+  const sum = (): number => {
+    let value = product()
+    while (tokens[at] === '+' || tokens[at] === '-') value = tokens[at++] === '+' ? value + product() : value - product()
+    return value
+  }
+  const value = sum()
+  return at === tokens.length && Number.isFinite(value) ? value : undefined
+}
+/** The first sum that is wrong, with its right answer, and the sums that hold. A language model cannot be trusted with this. */
+export function checkSums(raw: unknown): { right: string[]; wrong?: string } {
+  const right: string[] = []
+  for (const text of (Array.isArray(raw) ? raw : []).slice(0, 8).map((x) => String(x).slice(0, 120))) {
+    const sides = text.split('=').map(work)
+    if (sides.length < 2 || sides.some((x) => x === undefined)) continue
+    const [first, last] = [sides[0]!, sides.at(-1)!]
+    // Scripts round, for example a third to 33.3.
+    if (Math.abs(first - last) > Math.max(0.01, Math.abs(first) * 0.005))
+      return { right, wrong: `"${text}" is wrong: ${text.split('=')[0].trim()} is ${Number(first.toFixed(2)).toLocaleString('en-IN')}` }
+    right.push(text)
+  }
+  return { right }
+}
+
 /** Yes or no questions about a script. `good` is the answer that a sound script gets. */
 const QUESTIONS = {
   facts: {
-    name: 'Facts and sums',
+    name: 'Facts',
     good: false,
-    ask: 'Is any fact, number or sum in the script clearly wrong?',
+    ask: 'Is any fact in the script clearly wrong, or does any amount in it disagree with the worked sums?',
     fix: 'a fact or a sum in it is wrong; check each one again and leave out what is not certain',
   },
   sense: {
@@ -46,6 +87,7 @@ export async function checkScript(topic: string, board: Storyboard, sarvam: Deci
         state: {
           topic,
           language: LANGUAGES[board.language].name,
+          worked_sums: board.sums ?? [],
           script: { title: board.title, scenes: board.scenes.map(({ heading, narration }) => ({ heading, narration })) },
         },
         questions: Object.fromEntries(Object.entries(QUESTIONS).map(([id, { ask }]) => [id, { type: 'noul', instructions: ask }])),

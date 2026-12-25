@@ -52,6 +52,8 @@ export interface Storyboard {
   cast: Prop[]
   scenes: Scene[]
   /** What Sarvam Prism thought of the script. Missing when it did not answer. */
+  /** Sums the script relies on, each worked out again by checkSums. */
+  sums?: string[]
   checks?: ScriptCheck[]
 }
 

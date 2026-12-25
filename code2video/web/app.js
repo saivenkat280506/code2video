@@ -291,7 +291,7 @@ async function present(version) {
   const { checks } = board
   $('checks').hidden = !checks?.length
   if (checks?.length) {
-    $('checks').querySelector('summary').textContent = `Script check by Sarvam Prism: ${checkLine(checks)}`
+    $('checks').querySelector('summary').textContent = `Script check: ${checkLine(checks)}`
     $('checks').querySelector('ul').replaceChildren(
       ...checks.map(({ name, ok, confidence }) =>
         element('li', { textContent: `${name}: ${ok ? 'fine' : ok === null ? 'not sure' : 'possible problem'} (${Math.round(confidence * 100)}% confident)` }),

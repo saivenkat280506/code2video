@@ -5,7 +5,7 @@ import { plan } from '../src/director.ts'
 import { memoryCounters } from '../src/limits.ts'
 import { handlePublic } from '../src/public.ts'
 import { SarvamError, createSarvam } from '../src/sarvam.ts'
-import { checkScript } from '../src/script-check.ts'
+import { checkScript, checkSums } from '../src/script-check.ts'
 import { ART_STYLES, PALETTES } from '../src/looks.ts'
 
 let next = 0
@@ -57,7 +57,7 @@ test('Prism is asked all questions at once, in the documented shape, and never t
   assert.equal(body.model, 'sarvam-prism')
   assert.equal(body.state.script.scenes.length, 4)
   for (const question of Object.values<any>(body.questions)) assert.deepEqual(Object.keys(question), ['type', 'instructions'])
-  assert.deepEqual(checks[0], { name: 'Facts and sums', ok: true, confidence: 0.99 })
+  assert.deepEqual(checks[0], { name: 'Facts', ok: true, confidence: 0.99 })
   assert.equal(checks.length, 4)
   status = 429
   assert.deepEqual((await checkScript('x', { ...script(), language: 'en-IN' } as any, sarvam)).checks, [])
@@ -126,4 +126,22 @@ test('an unknown look is refused before anything is called or counted', async ()
     assert.equal(reply.status, 400)
     assert.equal(sarvam.asked.length, 0)
   }
+})
+
+test('sums are worked out by code, not believed', () => {
+  assert.deepEqual(checkSums(['10 * 30 = 300', '₹100 × 365 = ₹36,500', '10000 * (1 + 10%) = 11,000', '100 / 3 = 33.33']).right.length, 4)
+  assert.match(checkSums(['10 * 30 = 500']).wrong!, /10 \* 30 is 300/)
+  assert.deepEqual(checkSums(['process.exit() = 1', 'many', 7, '2 + = 2']), { right: [] })
+  assert.deepEqual(checkSums(undefined), { right: [] })
+})
+
+test('a script with a wrong sum is sent back with the right answer', async () => {
+  const asked: string[] = []
+  const board = await plan(
+    { topic: 'x', language: 'en-IN' },
+    { chatJson: async ({ user }: any) => (asked.push(user), { ...script(), sums: [asked.length > 1 ? '10 * 30 = 300' : '10 * 30 = 500'] }) },
+  )
+  assert.match(asked[1], /10 \* 30 is 300/)
+  assert.deepEqual(board.sums, ['10 * 30 = 300'])
+  assert.equal(board.checks![0].name, 'Sums, worked out again')
 })
