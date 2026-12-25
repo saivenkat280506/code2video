@@ -1,13 +1,36 @@
 /** The contract between the server steps and the page. Every step is stateless: the page carries the data. */
 
-export type Language = 'te-IN' | 'hi-IN' | 'en-IN'
+export type Language =
+  | 'en-IN'
+  | 'hi-IN'
+  | 'te-IN'
+  | 'ta-IN'
+  | 'kn-IN'
+  | 'ml-IN'
+  | 'mr-IN'
+  | 'gu-IN'
+  | 'bn-IN'
+  | 'pa-IN'
+  | 'od-IN'
 
-/** Colours shared by every scene, as #rrggbb. Scenes read them as CSS variables. */
+export type ArtStyle = 'paper' | 'poster' | 'blueprint' | 'glow' | 'folk'
+export type Layout = 'left' | 'right' | 'top' | 'wide' | 'low'
+
+/** Shared by every scene: an art direction, and colours as #rrggbb that scenes read as CSS variables. */
 export interface Look {
+  style: ArtStyle
   bg: string
   ink: string
   accent: string
   soft: string
+  pop: string
+}
+
+/** An object the video shows more than once. It is drawn once, so it looks the same in every scene. */
+export interface Prop {
+  id: string
+  /** What it looks like, in English. */
+  draw: string
 }
 
 export interface Scene {
@@ -19,12 +42,14 @@ export interface Scene {
   items: string[]
   /** What to draw and how it moves, in English, for the Scene Coder. */
   visual: string
+  layout: Layout
 }
 
 export interface Storyboard {
   title: string
   language: Language
   look: Look
+  cast: Prop[]
   scenes: Scene[]
 }
 
@@ -53,6 +78,15 @@ export interface PlanRequest {
   topic: string
   language: Language
 }
+/** POST /api/art. Answers with the cast as SVG symbols; `drawn` lists the ones that came out right. */
+export interface ArtRequest {
+  cast: Prop[]
+  look: Look
+}
+export interface Art {
+  symbols: string
+  drawn: string[]
+}
 /** POST /api/voice */
 export interface VoiceRequest {
   text: string
@@ -64,6 +98,9 @@ export interface SceneRequest {
   look: Look
   language: Language
   duration: number
+  cast: Prop[]
+  /** When each word of the narration starts, in seconds. */
+  times?: number[]
   previous?: SceneCode
   problems?: string[]
 }

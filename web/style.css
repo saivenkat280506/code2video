@@ -11,6 +11,77 @@
   font-weight: 300 700;
   font-display: swap;
 }
+/* The letters of every language, for devices that lack some of them. Each file loads only when its letters are on the page. */
+@font-face {
+  font-family: Anek;
+  src: url('fonts/anek-latin-ext.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: Anek;
+  src: url('fonts/anek-devanagari.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+900-97F,U+200C-200D,U+25CC;
+}
+@font-face {
+  font-family: Anek;
+  src: url('fonts/anek-telugu.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+C00-C7F;
+}
+@font-face {
+  font-family: Anek;
+  src: url('fonts/anek-tamil.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+B82-BFA;
+}
+@font-face {
+  font-family: Anek;
+  src: url('fonts/anek-kannada.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+C80-CF3;
+}
+@font-face {
+  font-family: Anek;
+  src: url('fonts/anek-malayalam.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+D00-D7F;
+}
+@font-face {
+  font-family: Anek;
+  src: url('fonts/anek-gujarati.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+A80-AFF;
+}
+@font-face {
+  font-family: Anek;
+  src: url('fonts/anek-bangla.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+980-9FE;
+}
+@font-face {
+  font-family: Anek;
+  src: url('fonts/anek-gurmukhi.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+A01-A76;
+}
+@font-face {
+  font-family: Anek;
+  src: url('fonts/anek-odia.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+B01-B77;
+}
 :root {
   --paper: #ffffff;
   --card: #fafafa;
@@ -35,12 +106,9 @@ body {
   color: var(--ink);
   font:
     15px/1.5 'Figtree Variable',
+    Anek,
     system-ui,
     -apple-system,
-    'Noto Sans Telugu',
-    'Kohinoor Telugu',
-    'Noto Sans Devanagari',
-    'Kohinoor Devanagari',
     sans-serif;
 }
 header {
@@ -85,7 +153,7 @@ main {
 }
 h1,
 h2 {
-  font-family: 'Newsreader Variable', Georgia, 'Noto Serif Telugu', 'Noto Serif Devanagari', serif;
+  font-family: 'Newsreader Variable', Anek, Georgia, serif;
   font-weight: 500;
   letter-spacing: -0.01em;
 }
@@ -126,6 +194,9 @@ fieldset {
   border: 0;
   padding: 0;
   display: flex;
+  flex-wrap: wrap;
+  flex: 1 1 420px;
+  min-width: 0;
   gap: 8px;
 }
 legend {

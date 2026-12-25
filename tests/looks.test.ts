@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict'
+import { access, readFile } from 'node:fs/promises'
+import test from 'node:test'
+import { symbolFrom } from '../src/coder.ts'
+import { normaliseStoryboard } from '../src/director.ts'
+import { LANGUAGES, LANGUAGE_CODES } from '../src/languages.ts'
+import { LAYOUTS, PALETTES, layoutsFrom, lookFrom } from '../src/looks.ts'
+import { BOXES, kit } from '../web/kit.js'
+import { LANGUAGES as PAGE_LANGUAGES } from '../web/languages.js'
+
+const web = new URL('../web/', import.meta.url)
+const light = (hex: string) =>
+  hex
+    .slice(1)
+    .match(/../g)!
+    .map((x) => parseInt(x, 16) / 255)
+    .map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, x, i) => sum + x * [0.2126, 0.7152, 0.0722][i], 0)
+const contrast = (a: string, b: string) => {
+  const [low, high] = [light(a), light(b)].sort((x, y) => x - y)
+  return (high + 0.05) / (low + 0.05)
+}
+
+test('the server, the page and its buttons know the same eleven languages', async () => {
+  assert.equal(LANGUAGE_CODES.length, 11)
+  assert.deepEqual(Object.keys(PAGE_LANGUAGES), LANGUAGE_CODES)
+  const html = await readFile(new URL('video.html', web), 'utf8')
+  const buttons = [...html.matchAll(/value="([a-z]{2}-IN)"(?: checked)?><span lang="([a-z]{2})">([^<]+)</g)]
+  assert.deepEqual(buttons.map((x) => x[1]).sort(), [...LANGUAGE_CODES].sort())
+  for (const [, code, lang, name] of buttons) {
+    assert.equal(lang, PAGE_LANGUAGES[code as keyof typeof PAGE_LANGUAGES].lang)
+    assert.match(name, new RegExp(LANGUAGES[code as keyof typeof LANGUAGES].script.source, 'iu'))
+  }
+})
+test('every language has a speaker of that language and font files that exist', async () => {
+  for (const code of LANGUAGE_CODES) {
+    const tag = code === 'od-IN' ? 'or' : code.slice(0, 2)
+    assert.equal(LANGUAGES[code].speaker.split('_')[1], tag)
+    for (const [file] of PAGE_LANGUAGES[code].fonts) await access(new URL(`fonts/${file}.woff2`, web))
+  }
+})
+test('Marathi is not mistaken for Hindi, or the other way round', () => {
+  const board = (narration: string) => ({
+    title: 'T',
+    scenes: Array.from({ length: 4 }, () => ({ narration, heading: 'x', items: [], visual: 'v' })),
+  })
+  const hindi = 'यह पैसा बैंक में है और बढ़ रहा है।',
+    marathi = 'हे पैसे बँकेत आहेत आणि ते वाढत आहेत.'
+  assert.throws(() => normaliseStoryboard(board(hindi), 'mr-IN'), /Marathi/)
+  assert.throws(() => normaliseStoryboard(board(marathi), 'hi-IN'), /Hindi/)
+  assert.equal(normaliseStoryboard(board(marathi), 'mr-IN').scenes.length, 4)
+  assert.equal(normaliseStoryboard(board(hindi), 'hi-IN').scenes.length, 4)
+})
+test('every palette is easy to read, and every art direction can be drawn', () => {
+  for (const [style, set] of Object.entries(PALETTES))
+    for (const [name, look] of Object.entries(set)) {
+      assert.ok(contrast(look.bg, look.ink) >= 4.5, `${style}/${name} text`)
+      assert.ok(contrast(look.bg, look.accent) >= 2.4, `${style}/${name} accent`)
+      assert.deepEqual(lookFrom(`${style}/${name}`, 't'), { style, ...look })
+      assert.match(kit({ style }).css, /\.tag\{/)
+    }
+  assert.deepEqual(lookFrom('nonsense', 'same'), lookFrom(undefined, 'same'))
+})
+test('layouts never repeat side by side, and the page agrees on where the picture goes', () => {
+  for (const wanted of [['left', 'left', 'left', 'left', 'left'], ['x', undefined, 'top', 'top'], ['wide', 'wide', 'low', 'low']]) {
+    const got = layoutsFrom(wanted)
+    assert.equal(got.length, wanted.length)
+    got.forEach((x, i) => assert.notEqual(x, got[i - 1]))
+  }
+  for (const [name, { art }] of Object.entries(LAYOUTS)) assert.deepEqual(BOXES[name as keyof typeof BOXES].art, art)
+})
+test('a drawing may hold plain shapes only', () => {
+  const shape = '<path d="M20 230H380L330 340Q200 362 70 340Z" fill="var(--accent)"/>'.repeat(3)
+  assert.match(symbolFrom('boat', `<svg viewBox="0 0 1 1">${shape}</svg>`)!, /^<symbol id="boat" [^>]+><path/)
+  assert.doesNotMatch(symbolFrom('boat', shape.replace('<path', '<path id="x" class="y"'))!, /class=|id="x"/)
+  for (const bad of [
+    `${shape}<script>1</script>`,
+    `${shape}<foreignObject></foreignObject>`,
+    shape.replace('fill=', 'onclick="x" fill='),
+    shape.replace('var(--accent)', 'url(http://x.test/a)'),
+    `${shape}<use href="#other"/>`,
+    '<path d="M0 0"/>',
+    undefined,
+  ])
+    assert.equal(symbolFrom('boat', bad), undefined)
+})

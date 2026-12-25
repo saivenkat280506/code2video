@@ -2,11 +2,12 @@
 import { SarvamError } from './sarvam.ts'
 import { plan } from './director.ts'
 import { voiceover } from './voice.ts'
-import { codeScene } from './coder.ts'
+import { codeScene, drawCast } from './coder.ts'
 import { chat } from './chat.ts'
-import type { Language, Look, Scene, SceneCode, SceneRequest } from './types.ts'
+import { LANGUAGE_ERROR, isLanguage } from './languages.ts'
+import { ART_STYLES, isLayout } from './looks.ts'
+import type { Look, Prop, Scene, SceneCode, SceneRequest } from './types.ts'
 
-const languages: Language[] = ['te-IN', 'hi-IN', 'en-IN']
 const json = (status: number, body: unknown) => ({ status, body })
 const obj = (v: any): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v)
 function text(v: unknown, min: number, max: number, name: string) {
@@ -16,9 +17,17 @@ function text(v: unknown, min: number, max: number, name: string) {
 }
 function validLook(v: any): Look {
   if (!obj(v)) throw new Error('look must be an object.')
-  for (const k of ['bg', 'ink', 'accent', 'soft'])
-    if (typeof v[k] !== 'string' || v[k].length > 20) throw new Error('look has invalid colours.')
+  if (typeof v.style !== 'string' || !Object.hasOwn(ART_STYLES, v.style)) throw new Error('look has an unknown style.')
+  for (const k of ['bg', 'ink', 'accent', 'soft', 'pop'])
+    if (typeof v[k] !== 'string' || !/^#[0-9a-f]{6}$/i.test(v[k])) throw new Error('look has invalid colours.')
   return v as Look
+}
+function validCast(v: unknown): Prop[] {
+  if (!Array.isArray(v) || v.length > 4) throw new Error('cast must be a list of at most four objects.')
+  return v.map((prop) => {
+    if (!obj(prop) || !/^[a-z][a-z-]{0,19}$/.test(prop.id)) throw new Error('cast has an invalid name.')
+    return { id: prop.id, draw: text(prop.draw, 1, 300, 'cast drawing') }
+  })
 }
 function validCode(v: any): SceneCode {
   if (!obj(v)) throw new Error('previous must be an object.')
@@ -32,16 +41,21 @@ export async function handleApi(path: string, body: unknown, sarvam: any) {
     if (path === '/api/chat') return json(200, await chat({ messages: body.messages }, sarvam))
     if (path === '/api/plan') {
       const topic = text(body.topic, 3, 1500, 'topic')
-      if (!languages.includes(body.language)) throw new Error('language must be te-IN, hi-IN, or en-IN.')
+      if (!isLanguage(body.language)) throw new Error(LANGUAGE_ERROR)
       return json(200, await plan({ topic, language: body.language }, sarvam))
     }
     if (path === '/api/voice') {
       const value = text(body.text, 1, 600, 'text')
-      if (!languages.includes(body.language)) throw new Error('language must be te-IN, hi-IN, or en-IN.')
+      if (!isLanguage(body.language)) throw new Error(LANGUAGE_ERROR)
       return json(200, await voiceover({ text: value, language: body.language }, sarvam))
     }
+    if (path === '/api/art') {
+      const cast = validCast(body.cast)
+      if (!cast.length) throw new Error('cast must name at least one object.')
+      return json(200, await drawCast({ cast, look: validLook(body.look) }, sarvam))
+    }
     if (path === '/api/scene') {
-      if (!languages.includes(body.language)) throw new Error('language must be te-IN, hi-IN, or en-IN.')
+      if (!isLanguage(body.language)) throw new Error(LANGUAGE_ERROR)
       if (typeof body.duration !== 'number' || body.duration < 1 || body.duration > 30)
         throw new Error('duration must be from 1 to 30 seconds.')
       const s = body.scene
@@ -52,10 +66,17 @@ export async function handleApi(path: string, body: unknown, sarvam: any) {
         heading: text(s.heading, 1, 100, 'heading'),
         visual: text(s.visual, 1, 1000, 'visual'),
         items: Array.isArray(s.items) ? s.items.slice(0, 4).map((x: unknown) => text(x, 1, 100, 'item')) : [],
+        layout: s.layout,
       }
+      if (!isLayout(s.layout)) throw new Error('scene layout is unknown.')
       if (!Array.isArray(s.items) || s.items.length > 4) throw new Error('scene items must contain at most four items.')
       const look = validLook(body.look)
-      const req: SceneRequest = { scene, look, language: body.language, duration: body.duration }
+      const req: SceneRequest = { scene, look, language: body.language, duration: body.duration, cast: validCast(body.cast ?? []) }
+      if (body.times !== undefined) {
+        if (!Array.isArray(body.times) || body.times.length > 120 || !body.times.every((x: unknown) => typeof x === 'number' && x >= 0 && x <= 60))
+          throw new Error('scene times must be a short list of seconds.')
+        req.times = body.times
+      }
       if (body.previous !== undefined) req.previous = validCode(body.previous)
       if (body.problems !== undefined) {
         if (!Array.isArray(body.problems) || body.problems.length > 30) throw new Error('problems must be a short list.')
@@ -74,7 +95,7 @@ export async function handleApi(path: string, body: unknown, sarvam: any) {
     if (!known) console.error('Unexpected failure:', e)
     const message = known ? (e as Error).message : 'Something went wrong on the server. Try again.'
     const status =
-      /^message|^topic |^text |^language |^duration |^scene |^look |^previous |^problems |^heading |^visual |^narration |^item /.test(
+      /^message|^topic |^text |^language |^duration |^scene |^look |^cast |^previous |^problems |^heading |^visual |^narration |^item /.test(
         message,
       )
         ? 400

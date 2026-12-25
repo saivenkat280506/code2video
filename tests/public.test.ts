@@ -7,13 +7,15 @@ const secret = 'test-secret'
 const storyboard = {
   title: 'A small idea',
   language: 'en-IN',
-  look: { bg: '#10233f', ink: '#fff7e8', accent: '#ffb000', soft: '#5b86c5' },
+  art: 'paper/mango',
+  cast: [{ id: 'boat', draw: 'a small wooden boat' }],
   scenes: Array.from({ length: 4 }, (_, i) => ({
     id: `s${i + 1}`,
     narration: `Scene ${i + 1} explains one useful thing.`,
     heading: `Idea ${i + 1}`,
     items: ['one'],
     visual: 'A simple picture moves.',
+    layout: ['left', 'top', 'right', 'wide'][i],
   })),
 }
 function fake() {
@@ -122,8 +124,8 @@ test('ticket permits only matching scene and voice, enforces per-scene attempt c
     counters,
     secret,
   })
-  const ticket = (created.body as any).ticket
-  const sceneBody = { ticket, scene: storyboard.scenes[0], look: storyboard.look, language: 'en-IN', duration: 5 }
+  const { ticket, scenes, look, cast } = created.body as any
+  const sceneBody = { ticket, scene: scenes[0], look, cast, language: 'en-IN', duration: 5 }
   assert.equal((await handlePublic('/api/scene', sceneBody, context, { sarvam: f.sarvam, counters, secret })).status, 500)
   assert.equal(
     (
@@ -133,6 +135,14 @@ test('ticket permits only matching scene and voice, enforces per-scene attempt c
         secret,
       })
     ).status,
+    403,
+  )
+  const other = { ...sceneBody, cast: [{ id: 'boat', draw: 'something else' }] }
+  assert.equal((await handlePublic('/api/scene', other, context, { sarvam: f.sarvam, counters, secret })).status, 403)
+  const artBody = { ticket, look, cast }
+  assert.equal((await handlePublic('/api/art', artBody, context, { sarvam: f.sarvam, counters, secret })).status, 500)
+  assert.equal(
+    (await handlePublic('/api/art', { ...artBody, cast: other.cast }, context, { sarvam: f.sarvam, counters, secret })).status,
     403,
   )
   const voiceBody = { ticket, text: storyboard.scenes[0].narration, language: 'en-IN' }

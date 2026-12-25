@@ -1,4 +1,5 @@
 import { plainScene, sceneDocument } from './scene.js'
+import { LANGUAGES, fontCss } from './languages.js'
 import { join } from './sound.js'
 
 const $ = (id) => document.getElementById(id)
@@ -7,6 +8,11 @@ const demoMode = params.get('demo') === '1'
 /** Sarvam Harness sets this to run the page inside the app; on its own, the page talks to the local server. */
 const host = globalThis.code2videoHost
 const stageScript = host ? Promise.resolve(host.stageScript) : fetch('stage.js').then((r) => r.text())
+const loadFont = async (file) => {
+  const response = await fetch(host ? host.font(file) : `fonts/${file}.woff2`)
+  if (!response.ok) throw new Error('The font could not be loaded.')
+  return response.blob()
+}
 /** A short breath between scenes, in seconds. */
 const TAIL = 0.45
 
@@ -74,11 +80,13 @@ function reply(frame, type, signal, seconds = 8) {
 }
 
 /** Loads a scene and has it review itself. No answer means its code never finished. */
-async function load(code, look, duration, signal) {
+async function load(code, look, about, signal) {
+  const duration = about.length
   const frame = element('iframe', { title: 'Video scene', tabIndex: -1 })
   // Scripts only: the frame gets its own empty origin, so it cannot read this page or its storage.
   frame.setAttribute('sandbox', 'allow-scripts')
-  frame.srcdoc = sceneDocument(code, look, await stageScript)
+  const fonts = look.style ? await fontCss(about.language, loadFont) : ''
+  frame.srcdoc = sceneDocument(code, look, await stageScript, { ...about, fonts })
   const ready = reply(frame, 'ready', signal)
   $('frames').append(frame)
   if (!(await ready)) return { frame, problems: ['the scene did not load; its code may be stuck in a loop'] }
@@ -91,14 +99,25 @@ async function load(code, look, duration, signal) {
   return { frame, problems }
 }
 
-async function makeScene(scene, board, card, signal) {
+async function makeScene(scene, index, board, art, card, signal) {
   const say = (text) => {
     card.note.textContent = text
   }
   say('Recording the narration')
   const voice = await post('voice', { text: scene.narration, language: board.language, ticket: board.ticket }, signal)
   const length = voice.duration + TAIL
-  const request = { scene, look: board.look, language: board.language, duration: length, ticket: board.ticket }
+  say('Waiting for the drawings')
+  const { symbols, drawn } = await art
+  const about = { scene, language: board.language, symbols, length, index }
+  const request = {
+    scene,
+    look: board.look,
+    language: board.language,
+    duration: length,
+    cast: board.cast.filter(({ id }) => drawn.includes(id)),
+    times: voice.words.map((word) => word.start),
+    ticket: board.ticket,
+  }
   /** What Self Review said about each attempt, shown to the viewer. */
   const log = []
   let best
@@ -109,7 +128,7 @@ async function makeScene(scene, board, card, signal) {
     try {
       const code = await post('scene', best ? { ...request, previous: best.code, problems: best.problems } : request, signal)
       say('Self Review is watching the scene')
-      result = { code, ...(await load(code, board.look, length, signal)) }
+      result = { code, ...(await load(code, board.look, about, signal)) }
     } catch (error) {
       if (signal.aborted) throw error
       log.push(`Attempt ${attempt}: ${error.message}`)
@@ -122,8 +141,8 @@ async function makeScene(scene, board, card, signal) {
   }
   if (!best || best.problems.some(serious)) {
     best?.frame.remove()
-    const code = plainScene(scene, length)
-    best = { code, ...(await load(code, board.look, length, signal)) }
+    const code = plainScene(scene, length, drawn)
+    best = { code, ...(await load(code, board.look, about, signal)) }
     log.push('Used a ready-made layout instead')
     say('Self Review rejected the code, so this scene uses a ready-made layout.')
   } else if (best.problems.length) say(`Self Review kept this with a small flaw: ${best.problems[0]}.`)
@@ -147,9 +166,9 @@ function showCode(card, log, code) {
 
 const ATTEMPTS = 3
 /** No new attempt starts after this, so one slow scene cannot hold up the video. */
-const BUDGET_MS = 24_000
+const BUDGET_MS = 40_000
 /** Problems a viewer would notice at once; anything else is a small flaw. */
-const serious = (problem) => /blank|failed|did not|could not|matches it|leaves the stage|overlap|hidden behind/.test(problem)
+const serious = (problem) => /blank|failed|did not|could not|matches it|leaves the stage|overlap|hidden behind|points at/.test(problem)
 const score = (problems) => problems.length + 10 * problems.filter(serious).length
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 
@@ -178,10 +197,12 @@ function begin(message) {
   return run.signal
 }
 
+const NO_ART = { symbols: '', drawn: [] }
+
 /** Shows the script and one empty clip per scene. */
 function layOut(board) {
   $('title').textContent = board.title
-  $('studio').lang = board.language.slice(0, 2)
+  $('studio').lang = LANGUAGES[board.language].lang
   return board.scenes.map((scene, i) => {
     const note = element('small', { lang: 'en' }),
       clip = element(
@@ -197,9 +218,10 @@ function layOut(board) {
   })
 }
 
-function ready(scenes, cards, sound) {
+function ready(scenes, cards, sound, look) {
   let start = 0
   video = {
+    turn: TURNS[look.style] ?? TURNS.glow,
     scenes: scenes.map((scene, i) => {
       const s = { ...scene, start, clip: cards[i].clip, lines: lines(scene.words) }
       start += scene.length
@@ -247,11 +269,17 @@ $('form').addEventListener('submit', async (event) => {
     )
     $('making').textContent = `Making ${count(board.scenes.length, 'scene')}`
     const cards = layOut(board)
-    const scenes = await Promise.all(board.scenes.map((scene, i) => makeScene(scene, board, cards[i], signal)))
+    // The objects are drawn once, while the voice is being recorded. Without them, scenes draw their own.
+    const art = board.cast.length
+      ? post('art', { cast: board.cast, look: board.look, ticket: board.ticket }, signal)
+          .catch(() => post('art', { cast: board.cast, look: board.look, ticket: board.ticket }, signal))
+          .catch(() => NO_ART)
+      : Promise.resolve(NO_ART)
+    const scenes = await Promise.all(board.scenes.map((scene, i) => makeScene(scene, i, board, art, cards[i], signal)))
     const sound = join(scenes.map((s) => ({ audio: s.audio, length: s.length })))
-    ready(scenes, cards, sound)
+    ready(scenes, cards, sound, board.look)
     status(`Ready in ${Math.round((performance.now() - started) / 1000)} seconds.`)
-    dispatchEvent(new CustomEvent('code2video:ready', { detail: { board, scenes, sound } }))
+    dispatchEvent(new CustomEvent('code2video:ready', { detail: { board, symbols: (await art).symbols, scenes, sound } }))
   } catch (error) {
     failed(error, signal)
   } finally {
@@ -267,7 +295,7 @@ async function playSample(id) {
   try {
     const response = await fetch(`samples/${id}.json`, { signal })
     if (!response.ok) throw new Error('This sample could not be opened. Try another one.')
-    const [{ board, scenes }, sound] = await Promise.all([
+    const [{ board, symbols, scenes }, sound] = await Promise.all([
       response.json(),
       fetch(`samples/${id}.mp3`, { signal }).then((r) => r.blob()),
     ])
@@ -276,10 +304,11 @@ async function playSample(id) {
       scenes.map(async (scene, i) => {
         cards[i].note.textContent = scene.note
         showCode(cards[i], scene.log, scene.code)
-        return { ...scene, ...(await load(scene.code, board.look, scene.length, signal)) }
+        const about = { scene: board.scenes[i], language: board.language, symbols, length: scene.length, index: i }
+        return { ...scene, ...(await load(scene.code, board.look, about, signal)) }
       }),
     )
-    ready(loaded, cards, sound)
+    ready(loaded, cards, sound, board.look)
   } catch (error) {
     failed(error, signal)
   }
@@ -337,6 +366,17 @@ function lines(words) {
 
 // ---------- Playing it ----------
 
+/** How long one scene takes to replace another, in seconds, and how it does so in each art direction. */
+const TURN = 0.5
+const percent = (n) => `${(n * 100).toFixed(2)}%`
+const TURNS = {
+  paper: (p) => ({ clipPath: `inset(${percent(1 - p)} 0 0 0)` }),
+  poster: (p) => ({ clipPath: `polygon(0 0, ${percent(p * 1.3)} 0, ${percent(p * 1.3 - 0.3)} 100%, 0 100%)` }),
+  blueprint: (p) => ({ clipPath: `inset(0 ${percent(1 - p)} 0 0)` }),
+  glow: (p) => ({ opacity: p }),
+  folk: (p) => ({ clipPath: `circle(${percent(p * 0.8)} at 50% 46%)` }),
+}
+
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 function draw(at = $('sound').currentTime) {
@@ -344,9 +384,18 @@ function draw(at = $('sound').currentTime) {
   const t = Math.min(at, video.length - 0.01)
   const scene = video.scenes.findLast((s) => s.start <= t) ?? video.scenes[0],
     local = t - scene.start
+  // The new scene comes in over the last picture of the one before it.
+  const before = local < TURN ? video.scenes[video.scenes.indexOf(scene) - 1] : undefined
   for (const s of video.scenes) {
-    s.frame.classList.toggle('on', s === scene)
+    s.frame.classList.toggle('on', s === scene || s === before)
+    s.frame.style.zIndex = s === scene ? 1 : 0
+    s.frame.style.clipPath = s.frame.style.opacity = ''
     s.clip.firstChild.style.transform = `scaleX(${Math.min(1, Math.max(0, (t - s.start) / s.length))})`
+  }
+  if (before) {
+    ask(before.frame, { type: 'seek', t: before.length })
+    const p = local / TURN
+    Object.assign(scene.frame.style, video.turn(1 - (1 - p) ** 3))
   }
   ask(scene.frame, { type: 'seek', t: local })
   const line = scene.lines.findLast((l) => l[0].start <= local + 0.05) ?? scene.lines[0]
@@ -400,6 +449,7 @@ $('sound').addEventListener('pause', () => {
   $('strip').classList.remove('playing')
   $('play').ariaLabel = 'Play'
 })
+$('sound').addEventListener('seeked', () => draw())
 $('sound').addEventListener('ended', () => {
   $('big-play').hidden = false
 })

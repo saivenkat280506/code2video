@@ -1,3 +1,4 @@
+import { LANGUAGES } from './languages.ts'
 import type { Language, Word } from './types.ts'
 
 export class SarvamError extends Error {
@@ -17,12 +18,6 @@ type Options = {
   delay?: (ms: number) => Promise<void>
   voice?: { model?: string; speakers?: Partial<Record<Language, string>> }
 }
-const defaultSpeakers: Record<Language, string> = {
-  'te-IN': 'kavitha_te_conversation',
-  'hi-IN': 'ishita_hi_social',
-  'en-IN': 'simran_en_conversation',
-}
-
 export function createSarvam(options: Options) {
   const fetcher = options.fetch ?? fetch
   const delay = options.delay ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)))
@@ -71,6 +66,7 @@ export function createSarvam(options: Options) {
     schema?: unknown
     maxTokens: number
     reasoningEffort?: string
+    timeout?: number
   }): Promise<Record<string, unknown>> {
     const response = await completion(
       {
@@ -83,7 +79,7 @@ export function createSarvam(options: Options) {
         reasoning_effort: input.reasoningEffort,
         response_format: { type: 'json_object' },
       },
-      20_000,
+      input.timeout ?? 20_000,
     )
     let data: any
     try {
@@ -142,7 +138,7 @@ export function createSarvam(options: Options) {
       body: JSON.stringify({
         text: input.text,
         language_code: input.language,
-        speaker: options.voice?.speakers?.[input.language] ?? defaultSpeakers[input.language],
+        speaker: options.voice?.speakers?.[input.language] ?? LANGUAGES[input.language].speaker,
         model: options.voice?.model ?? 'bulbul:v4-flash',
       }),
     })

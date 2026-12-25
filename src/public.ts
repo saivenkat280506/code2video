@@ -1,8 +1,9 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { handleApi } from './api.ts'
 import { validateMessages } from './chat.ts'
+import { isLanguage } from './languages.ts'
 import type { Counters } from './limits.ts'
-import type { Language, Look, Scene, Storyboard } from './types.ts'
+import type { Storyboard } from './types.ts'
 
 type Context = { ip?: string; origin?: string; host?: string }
 type Options = {
@@ -15,7 +16,6 @@ type Options = {
 const json = (status: number, body: unknown) => ({ status, body })
 const expired = 'This video has expired. Create it again.'
 const paused = 'Video making is paused right now. The samples below still play.'
-const validLang = (x: unknown): x is Language => x === 'te-IN' || x === 'hi-IN' || x === 'en-IN'
 type QuotaResult = { acquired: string[] } | { response: ReturnType<typeof json> }
 function canonical(value: any): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`
@@ -71,7 +71,8 @@ function readTicket(ticket: unknown, secret: string | Buffer, now: number): any 
       !Number.isFinite(data.exp) ||
       data.exp <= now ||
       !Array.isArray(data.voices) ||
-      !Array.isArray(data.scenes)
+      !Array.isArray(data.scenes) ||
+      typeof data.art !== 'string'
     )
       return null
     return data
@@ -161,7 +162,7 @@ export async function handlePublic(path: string, body: any, context: Context, op
       typeof body.topic !== 'string' ||
       body.topic.trim().length < 3 ||
       body.topic.length > 1500 ||
-      !validLang(body.language)
+      !isLanguage(body.language)
     )
       return await handleApi(path, body, options.sarvam)
     const quota = await reserveQuota(options, now, context, {
@@ -186,25 +187,33 @@ export async function handlePublic(path: string, body: any, context: Context, op
         exp: now + 20 * 60 * 1000,
         voices: storyboard.scenes.map((scene) => digest({ text: scene.narration, language: storyboard.language })),
         scenes: storyboard.scenes.map((scene) => digest({ scene, look: storyboard.look, language: storyboard.language })),
+        props: storyboard.cast.map((prop) => digest(prop)),
+        art: digest({ cast: storyboard.cast, look: storyboard.look }),
       },
       options.secret,
     )
     return json(200, { ...storyboard, ticket })
   }
-  if (path !== '/api/voice' && path !== '/api/scene') return await handleApi(path, body, options.sarvam)
+  if (path !== '/api/voice' && path !== '/api/scene' && path !== '/api/art') return await handleApi(path, body, options.sarvam)
   const ticket = readTicket(body?.ticket, options.secret, now)
   if (!ticket) return json(401, { error: expired })
   let index = -1
-  if (path === '/api/voice' && typeof body.text === 'string' && validLang(body.language))
+  if (path === '/api/voice' && typeof body.text === 'string' && isLanguage(body.language))
     index = ticket.voices.findIndex((hash: string) => hash === digest({ text: body.text.trim(), language: body.language }))
-  if (path === '/api/scene' && body.scene && body.look && validLang(body.language))
+  if (path === '/api/scene' && body.scene && body.look && isLanguage(body.language))
     index = ticket.scenes.findIndex(
       (hash: string) => hash === digest({ scene: body.scene, look: body.look, language: body.language }),
     )
+  if (path === '/api/art' && digest({ cast: body.cast, look: body.look }) === ticket.art) index = 0
+  // The scene's cast is not part of its own hash, because a drawing that failed is left out. It may only be shorter.
+  if (path === '/api/scene' && index >= 0) {
+    const cast = Array.isArray(body.cast) ? body.cast : []
+    if (!cast.every((prop: unknown) => ticket.props?.includes(digest(prop)))) index = -1
+  }
   if (index < 0) return json(403, { error: 'This request is not part of this video.' })
   const key = `public:ticket:${ticket.id}:${path.slice(5)}:${index}`
   try {
-    if (!(await options.counters.take(key, path === '/api/voice' ? 2 : 3, 1800)))
+    if (!(await options.counters.take(key, path === '/api/scene' ? 3 : 2, 1800)))
       return json(429, { error: 'This step has been used too many times. Create the video again.', limited: true })
   } catch {
     return json(503, { error: paused })
