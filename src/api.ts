@@ -2,7 +2,7 @@
 import { SarvamError } from './sarvam.ts'
 import { plan } from './director.ts'
 import { voiceover } from './voice.ts'
-import { codeScene, drawCast } from './coder.ts'
+import { PART, codeScene, drawCast } from './coder.ts'
 import { chat } from './chat.ts'
 import { LANGUAGE_ERROR, isLanguage } from './languages.ts'
 import { ART_STYLES, isLayout } from './looks.ts'
@@ -21,6 +21,13 @@ function validLook(v: any): Look {
   for (const k of ['bg', 'ink', 'accent', 'soft', 'pop'])
     if (typeof v[k] !== 'string' || !/^#[0-9a-f]{6}$/i.test(v[k])) throw new Error('look has invalid colours.')
   return v as Look
+}
+function validParts(v: unknown): Record<string, string[]> {
+  const ok = obj(v) && Object.entries(v).length <= 4 && Object.entries(v).every(
+    ([id, names]) => PART.test(id) && Array.isArray(names) && names.length <= 8 && names.every((x) => typeof x === 'string' && PART.test(x)),
+  )
+  if (!ok) throw new Error('cast has an invalid part.')
+  return v as Record<string, string[]>
 }
 function validCast(v: unknown): Prop[] {
   if (!Array.isArray(v) || v.length > 4) throw new Error('cast must be a list of at most four objects.')
@@ -72,6 +79,7 @@ export async function handleApi(path: string, body: unknown, sarvam: any) {
       if (!Array.isArray(s.items) || s.items.length > 4) throw new Error('scene items must contain at most four items.')
       const look = validLook(body.look)
       const req: SceneRequest = { scene, look, language: body.language, duration: body.duration, cast: validCast(body.cast ?? []) }
+      if (body.parts !== undefined) req.parts = validParts(body.parts)
       if (body.times !== undefined) {
         if (!Array.isArray(body.times) || body.times.length > 120 || !body.times.every((x: unknown) => typeof x === 'number' && x >= 0 && x <= 60))
           throw new Error('scene times must be a short list of seconds.')

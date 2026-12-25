@@ -62,7 +62,7 @@ function cues(narration: string, times?: number[]) {
 
 export async function codeScene(request: SceneRequest, sarvam: Coder): Promise<SceneCode> {
   const { scene, look, cast, duration } = request
-  const system = `${stageGuide(look, scene.layout, cast)}
+  const system = `${stageGuide(look, scene.layout, cast, request.parts)}
 
 REPLY
 Only a JSON object with three strings of source code:
@@ -99,6 +99,13 @@ Only a JSON object with three strings of source code:
 }
 
 const SHAPES = /^(?:g|path|circle|ellipse|rect|line|polyline|polygon)$/
+/** What a part of a drawing may be called. */
+export const PART = /^[a-z][a-z-]{0,19}$/
+/** The parts that a drawing names, in order. */
+export function partsOf(id: string, symbol: string) {
+  const names = [...symbol.matchAll(/ class="([a-z-]+)"/g)].map((x) => x[1].slice(id.length + 1))
+  return [...new Set(names)].slice(0, 8)
+}
 /** One prop's drawing as a symbol, or nothing when it holds anything but plain shapes. */
 export function symbolFrom(id: string, svg: unknown): string | undefined {
   if (typeof svg !== 'string') return
@@ -107,6 +114,11 @@ export function symbolFrom(id: string, svg: unknown): string | undefined {
     .replace(/^\s*<(svg|symbol)\b[^>]*>/i, '')
     .replace(/<\/(svg|symbol)>\s*$/i, '')
     .replace(/\s+(?:id|class)\s*=\s*("[^"]*"|'[^']*')/gi, '')
+    // A named part becomes a class, so that labels and motion can reach it: .boat-hull
+    .replace(/\s+data-part\s*=\s*(?:"([^"]*)"|'([^']*)')/gi, (_, a, b) => {
+      const part = String(a ?? b).trim().toLowerCase().replace(/[\s_]+/g, '-')
+      return PART.test(part) ? ` class="${id}-${part}"` : ''
+    })
     .trim()
   if (inner.length < 150 || inner.length > 9000) return
   const tags = [...inner.matchAll(/<\s*\/?\s*([a-z][\w:-]*)/gi)].map((x) => x[1])
@@ -128,5 +140,5 @@ export async function drawCast({ cast, look }: ArtRequest, sarvam: Coder): Promi
     return symbol ? [{ id, symbol }] : []
   })
   if (!symbols.length) throw new Error('The drawings did not come out right.')
-  return { symbols: symbols.map((x) => x.symbol).join(''), drawn: symbols.map((x) => x.id) }
+  return { symbols: symbols.map((x) => x.symbol).join(''), drawn: symbols.map((x) => x.id), parts: Object.fromEntries(symbols.map((x) => [x.id, partsOf(x.id, x.symbol)])) }
 }

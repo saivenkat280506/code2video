@@ -21,21 +21,22 @@ EACH OBJECT
 - Coordinates run from 0 to 400 both ways. Fill that space: the object is 320 to 390 units in its longer direction, and centred.
 - Somebody must know what it is at a glance. Get the silhouette and the proportions right first, then the parts that make it that thing.
 - 12 to 35 shapes, back to front: main body, a darker shade shape on the right and bottom, a light shape on the top left, then details such as seams, windows, handles, leaves or grain. Use smooth curves (C, Q, S and A in paths), not only boxes and circles.
+- Put the shapes of each part that somebody could point at in one group with a plain English name: <g data-part="hull">...</g>. Name 3 to 6 parts, all those in the description first, such as hull, sail, wheel, leaf or handle. Give each part its own shade and detail shapes inside its group. No transform on these groups.
 - Only g, path, circle, ellipse, rect, line, polyline and polygon, with fill and stroke attributes. No text, id, class, style, defs, scripts, links or background.
 
 EXAMPLE of the finish wanted, a clay water pot:
-<ellipse cx="200" cy="376" rx="112" ry="14" fill="var(--ink)" fill-opacity="0.18"/><path d="M142 92C60 128 34 214 66 292C88 346 140 372 200 372S312 346 334 292C366 214 340 128 258 92Z" fill="var(--accent)"/><path d="M258 92C340 128 366 214 334 292C312 346 260 372 200 372C268 340 296 250 276 168C270 138 264 112 258 92Z" fill="var(--accent-dark)"/><path d="M104 158C82 200 80 244 94 278" fill="none" stroke="var(--accent-light)" stroke-width="14" stroke-linecap="round"/><path d="M52 214Q200 262 348 214L346 240Q200 290 54 240Z" fill="var(--soft)"/><path d="M84 236l14 16 14-12 16 20 16-14 18 18 18-14 20 16 20-16 18 14 18-18 16 14 16-20 14 12 14-16" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/><path d="M150 60H250L262 96Q200 114 138 96Z" fill="var(--accent-dark)"/><ellipse cx="200" cy="56" rx="72" ry="20" fill="var(--accent-light)"/><ellipse cx="200" cy="58" rx="52" ry="12" fill="var(--ink)"/>
+<ellipse cx="200" cy="376" rx="112" ry="14" fill="var(--ink)" fill-opacity="0.18"/><g data-part="body"><path d="M142 92C60 128 34 214 66 292C88 346 140 372 200 372S312 346 334 292C366 214 340 128 258 92Z" fill="var(--accent)"/><path d="M258 92C340 128 366 214 334 292C312 346 260 372 200 372C268 340 296 250 276 168C270 138 264 112 258 92Z" fill="var(--accent-dark)"/><path d="M104 158C82 200 80 244 94 278" fill="none" stroke="var(--accent-light)" stroke-width="14" stroke-linecap="round"/><path d="M52 214Q200 262 348 214L346 240Q200 290 54 240Z" fill="var(--soft)"/><path d="M84 236l14 16 14-12 16 20 16-14 18 18 18-14 20 16 20-16 18 14 18-18 16 14 16-20 14 12 14-16" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/></g><g data-part="neck"><path d="M150 60H250L262 96Q200 114 138 96Z" fill="var(--accent-dark)"/></g><g data-part="mouth"><ellipse cx="200" cy="56" rx="72" ry="20" fill="var(--accent-light)"/><ellipse cx="200" cy="58" rx="52" ry="12" fill="var(--ink)"/></g>
 
 REPLY
 Only a JSON object with one string for each object: {"<id>": "<the shapes>"}.`
 }
 
-const EXAMPLE = `EXAMPLE of the finish wanted (picture box 720 x 624, seconds 6.4, cast "kite"):
-html: <svg viewBox="0 0 720 624" width="720" height="624"><g data-depth="0.4"><path d="M-40 480C140 410 260 450 390 420S600 390 760 440V734H-40Z" fill="var(--soft-light)"/></g><g data-depth="1"><path d="M-40 530C160 480 330 540 480 500S650 490 760 510V734H-40Z" fill="var(--soft)"/></g><path id="string" d="M150 520C250 490 350 400 418 272" fill="none" stroke="var(--ink)" stroke-width="4"/><g class="wind"><path d="M60 150h150M100 196h150M60 242h120" stroke="var(--pop)" stroke-width="10" stroke-linecap="round" fill="none"/></g><g class="fly"><use href="#kite" x="250" y="40" width="340" height="340"/></g><g class="hand"><circle cx="150" cy="520" r="20" fill="var(--accent-dark)"/></g></svg><div class="tag" data-for=".fly" style="left:560px;top:400px">Lift</div><div class="tag" data-for=".wind" style="left:70px;top:300px">Wind</div>
+const EXAMPLE = `EXAMPLE of the finish wanted (picture box 720 x 624, seconds 6.4, cast "kite" with the part tail):
+html: <svg viewBox="0 0 720 624" width="720" height="624"><g data-depth="0.4"><path d="M-40 480C140 410 260 450 390 420S600 390 760 440V734H-40Z" fill="var(--soft-light)"/></g><g data-depth="1"><path d="M-40 530C160 480 330 540 480 500S650 490 760 510V734H-40Z" fill="var(--soft)"/></g><path id="string" d="M150 520C250 490 350 400 418 272" fill="none" stroke="var(--ink)" stroke-width="4"/><g class="wind"><path d="M60 150h150M100 196h150M60 242h120" stroke="var(--pop)" stroke-width="10" stroke-linecap="round" fill="none"/></g><g class="fly"><use href="#kite" x="250" y="40" width="340" height="340"/></g><g class="hand"><circle cx="150" cy="520" r="20" fill="var(--accent-dark)"/></g></svg><div class="tag" data-for=".kite-tail" data-means="tail" style="left:560px;top:400px">Tail</div><div class="tag" data-for=".wind" data-means="wind" style="left:70px;top:300px">Wind</div>
 js: tl.from('.fly',{y:260,x:-160,rotation:-24,scale:.6,duration:1.4,ease:'back.out'},0.3);tl.draw('#string',{duration:1.2},0.5);tl.sway('.fly',{y:10,rotation:4,period:2.6});tl.from('.wind path',{x:-260,opacity:0,duration:.8,stagger:.15},1.9);tl.to('.fly',{x:30,y:-24,rotation:6,duration:1.4,ease:'sine.inOut'},2.6);tl.from('.tag',{scale:0,opacity:0,duration:.5,ease:'back.out',stagger:1.1},2.4)`
 
 /** What the Scene Coder is told about the stage. Keep in step with web/stage.js and web/kit.js, which implement it. */
-export function stageGuide(look: Look, layout: Layout, cast: Prop[]) {
+export function stageGuide(look: Look, layout: Layout, cast: Prop[], parts: Record<string, string[]> = {}) {
   const [, , w, h] = LAYOUTS[layout].art
   const toEdge = layout === 'top' || layout === 'low' ? '' : `\n- Your box is a panel that reaches the edges of the screen, on a colour of its own. Give the picture a place: ground, water, sky or floor, drawn from x -40 to ${w + 40} and down to y ${h + 110}, so that no edge of it shows.`
   return `You write one scene of an animated explainer as code. It must look like the work of a good motion studio.
@@ -54,13 +55,13 @@ ${
   cast.length
     ? `
 CAST, already drawn in this style. Use them instead of drawing your own version:
-${cast.map(({ id, draw }) => `- <use href="#${id}" x="0" y="0" width="300" height="300"/> (always square): ${draw}`).join('\n')}
-To move one, put the <use> inside a <g class="..."> and animate the <g>. Draw everything else yourself as SVG, with the same care.
+${cast.map(({ id, draw }) => `- <use href="#${id}" x="0" y="0" width="300" height="300"/> (always square): ${draw}${parts[id]?.length ? ` Its parts: ${parts[id].map((x) => `.${id}-${x}`).join(', ')}` : ''}`).join('\n')}
+The parts are ready-made selectors: a label can point at one, and tl can move or spin one. To move a whole object, put the <use> inside a <g class="..."> and animate the <g>. Draw everything else yourself as SVG, with the same care.
 `
     : ''
 }
 LABELS
-- Only the labels you are given, word for word, plus short numbers that the narration says. Each one is <div class="tag" data-for="SELECTOR" style="left:..px;top:..px">text</div> after the svg. The page styles it (about 50px high, 34px type) and draws a line from it to the part that data-for names, so data-for must be a selector for exactly the thing the label talks about, and that thing must be visible when the label is.
+- Only the labels you are given, word for word, plus short numbers that the narration says. Each one is <div class="tag" data-for="SELECTOR" data-means="ENGLISH WORD" style="left:..px;top:..px">text</div> after the svg. The page styles it (about 50px high, 34px type) and draws a line from it to the part that data-for names, so data-for must be a selector for exactly the thing the label talks about, and that thing must be visible when the label is. data-means is the label in plain English. When a label names one part of a cast object, use the part, never the whole object: data-for=".boat-hull" data-means="hull".
 - Put a label beside its part, on empty space, never on top of the main object or another label. Leave out a label that has nothing to point at.
 - For one large number use <div class="figure" style="left:..px;top:..px">, and tl.count.
 - No other text.
