@@ -427,7 +427,14 @@
       right = Math.min(rest(W - 40), box.right - side('l-right'))
     // A label too big for the area keeps its start.
     const move = (from, to, low, high) => Math.max(low, Math.min(from, high - (to - from))) - from
-    for (const { tag } of tags) {
+    // A large number is widest once it has finished counting, so it is made to fit then.
+    const figures = [...art.querySelectorAll('.figure')]
+    for (const figure of figures) {
+      const room = (right - left) / (1 + ZOOM),
+        wide = figure.offsetWidth
+      if (wide > room) figure.style.fontSize = `${Math.floor((parseFloat(getComputedStyle(figure).fontSize) * room) / wide)}px`
+    }
+    for (const tag of [...tags.map((entry) => entry.tag), ...figures]) {
       let at = tag.getBoundingClientRect()
       if (!at.width) continue
       // Another language can make a label longer than its area, so it takes a second line.

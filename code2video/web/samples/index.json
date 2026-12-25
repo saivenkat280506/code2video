@@ -5,7 +5,17 @@
     "detail": "English, 31 seconds",
     "lang": "en",
     "languages": [
-      "en"
+      "en",
+      "hi",
+      "te",
+      "ta",
+      "kn",
+      "ml",
+      "mr",
+      "gu",
+      "bn",
+      "pa",
+      "or"
     ],
     "look": {
       "style": "poster",
@@ -15,6 +25,33 @@
       "soft": "#ffdf8a",
       "pop": "#1d4e89"
     }
+  },
+  {
+    "id": "bees",
+    "title": "How Bees Make Honey",
+    "detail": "English, 27 seconds",
+    "lang": "en",
+    "look": {
+      "style": "paper",
+      "bg": "#eef3df",
+      "ink": "#203322",
+      "accent": "#3f8f4f",
+      "soft": "#b5d196",
+      "pop": "#e9724c"
+    },
+    "languages": [
+      "en",
+      "hi",
+      "te",
+      "ta",
+      "kn",
+      "ml",
+      "mr",
+      "gu",
+      "bn",
+      "pa",
+      "or"
+    ]
   },
   {
     "id": "upi-hindi",
@@ -68,6 +105,23 @@
     }
   },
   {
+    "id": "solar",
+    "title": "Solar Power at Home",
+    "detail": "English, 20 seconds",
+    "lang": "en",
+    "languages": [
+      "en"
+    ],
+    "look": {
+      "style": "blueprint",
+      "bg": "#123a7a",
+      "ink": "#f1f7ff",
+      "accent": "#ffd166",
+      "soft": "#6b9ae0",
+      "pop": "#7fe0d0"
+    }
+  },
+  {
     "id": "seed",
     "title": "విత్తనం చెట్టుగా ఎలా మారుతుంది?",
     "detail": "Telugu, 36 seconds",
@@ -93,23 +147,6 @@
       "ink": "#1a1a2e",
       "accent": "#e91e63",
       "soft": "#bdbdbd"
-    }
-  },
-  {
-    "id": "solar",
-    "title": "Solar Power at Home",
-    "detail": "English, 20 seconds",
-    "lang": "en",
-    "languages": [
-      "en"
-    ],
-    "look": {
-      "style": "blueprint",
-      "bg": "#123a7a",
-      "ink": "#f1f7ff",
-      "accent": "#ffd166",
-      "soft": "#6b9ae0",
-      "pop": "#7fe0d0"
     }
   }
 ]

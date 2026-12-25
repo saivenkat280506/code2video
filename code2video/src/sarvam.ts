@@ -171,6 +171,8 @@ export function createSarvam(options: Options) {
           // Sarvam Translate knows only the formal way of speaking.
           mode: input.model === 'mayura:v1' ? 'classic-colloquial' : 'formal',
           numerals_format: 'international',
+          // Words that people say in English are still written in the letters of the language.
+          ...(input.model === 'mayura:v1' && input.to !== 'en-IN' ? { output_script: 'fully-native' } : {}),
         }),
       },
       12_000,

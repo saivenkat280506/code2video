@@ -78,41 +78,58 @@ export function faults(source: string, result: string, from: Language, to: Langu
   return score
 }
 
+const NUMBER_WORD = /\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|one hundred|one thousand)\b/i
 /** English words left in English letters. Capitals such as UPI are meant to be. */
 const leftOver = (text: string, to: Language) => (to === 'en-IN' ? [] : (text.match(/(?<!\p{L})[A-Za-z]*[a-z][A-Za-z]*(?!\p{L})/gu) ?? []))
 
 /**
- * Sarvam 105B reads the whole draft at once, which a translator of single lines cannot do, and makes it sound like
- * one person talking. A line is only taken when it is no worse than the draft, so this step can fail without harm.
+ * Sarvam 105B reads the whole script at once. A translator of single lines cannot do that: it turned a bee's "Hive" into
+ * the skin rash of that name. A text is only taken when it is no worse than the draft, so this step can fail without harm.
  */
-async function polish(pairs: { source: string; draft: string; spoken: boolean }[], from: Language, to: Language, chatJson: NonNullable<Translator['chatJson']>) {
-  let lines = pairs.map(({ draft }) => draft)
-  const cost = (i: number, text: string) => faults(pairs[i].source, text, from, to, pairs[i].spoken) * 10 + leftOver(text, to).length
+async function polish(board: TranslateRequest['board'], draft: (text: string) => string, to: Language, chatJson: NonNullable<Translator['chatJson']>) {
+  const kept = new Map<string, string>()
+  const now = (text: string) => kept.get(text) ?? draft(text)
+  const cost = (source: string, text: string, spoken: boolean) => faults(source, text, board.language, to, spoken) * 10 + leftOver(text, to).length
+  const take = (source: string, next: unknown, spoken: boolean) => {
+    if (typeof next !== 'string' || universal(source)) return
+    const text = plainDigits(next).replace(/\s+/g, ' ').trim()
+    const room = spoken || text.length <= Math.max(28, now(source).length * 1.6)
+    // A number may only come from the original, in digits or in words. One example in a prompt was enough to put a number of flowers in a script about bees. So the prompt has no examples.
+    const had = numbers(source)
+    if (!NUMBER_WORD.test(source) && numbers(text).some((n) => !had.includes(n))) return
+    // Letters of another Indian script mean that a word was copied from another language.
+    if (text.replace(LANGUAGES[to].script, '').match(/(?!\p{Script=Latin})\p{L}/u)) return
+    if (text && room && cost(source, text, spoken) <= cost(source, now(source), spoken)) kept.set(source, text)
+  }
   const { name, style } = LANGUAGES[to]
   for (let attempt = 0; attempt < 2; attempt++) {
-    const left = [...new Set(lines.flatMap((line) => leftOver(line, to)))].slice(0, 20)
+    const texts = board.scenes.flatMap(({ narration, heading, items }) => [narration, heading, ...items]).concat(board.title)
+    const left = [...new Set(texts.flatMap((text) => (universal(text) ? [] : leftOver(now(text), to))))].slice(0, 20)
     if (attempt && !left.length) break
-    const reply = await chatJson({
+    const reply: any = await chatJson({
       model: 'sarvam-105b-conversations',
       maxTokens: 3000,
-      system: `You edit the script of a short video. You get its original lines and a draft translation into ${name}. Rewrite each draft line so that it says exactly what the original line says, sounds the way people talk every day, and is easy to follow when heard once. ${style}
-- Write only in that script. Everyday English words are written in that script too; only capitals such as UPI stay.
-- Keep every number of the original, in digits such as 36,500.
-- Lines marked "label" are 1 to 5 words on the screen: keep them as short as the draft.
-Reply with only JSON: {"lines": [str]}, one line for each line you get, in the same order.`,
-      user: JSON.stringify({
-        lines: pairs.map(({ source, spoken }, i) => ({ kind: spoken ? 'spoken' : 'label', original: source, draft: lines[i] })),
-        ...(left.length ? { still_in_english_letters: left } : {}),
-      }),
+      system: `You are the ${name.split(',')[0]} editor of a short explainer video. A machine translated the script line by line without seeing the rest, so some words have the wrong meaning and some lines sound stiff. Write the final script in ${name}.
+- Every text says exactly what the original says. Choose the meaning that fits this video: check each item and heading against the narration, and use the same word for the same thing everywhere.
+- ${style}
+- Use the ordinary word of the language wherever people have one, for things and for actions. Use an English word only when that is what people really say, and write it in the script of the language; only capitals such as UPI stay.
+- Write the numbers of the original in digits, also where it has them in words. Never change a number and never add one: "thousands" stays a word.
+- Items are labels of 1 to 3 words, and headings have 2 to 5 words.
+Reply with only JSON in this shape, with the same scenes and the same number of items: {"title": str, "scenes": [{"heading": str, "narration": str, "items": [str]}]}`,
+      user: `ORIGINAL\n${JSON.stringify({ title: board.title, scenes: board.scenes })}\n\nMACHINE TRANSLATION\n${JSON.stringify({
+        title: now(board.title),
+        scenes: board.scenes.map(({ heading, narration, items }) => ({ heading: now(heading), narration: now(narration), items: items.map(now) })),
+      })}${left.length ? `\n\nThese words are still in English letters, so write them in ${name}: ${left.join(', ')}` : ''}`,
     })
-    const edited = Array.isArray(reply.lines) && reply.lines.length === pairs.length ? reply.lines : []
-    lines = lines.map((line, i) => {
-      const next = typeof edited[i] === 'string' ? plainDigits(edited[i]).replace(/\s+/g, ' ').trim() : ''
-      const fits = pairs[i].spoken || next.length <= Math.max(28, line.length * 1.6)
-      return next && fits && cost(i, next) <= cost(i, line) ? next : line
+    if (!Array.isArray(reply?.scenes) || reply.scenes.length !== board.scenes.length) continue
+    take(board.title, reply.title, false)
+    board.scenes.forEach((scene, i) => {
+      take(scene.narration, reply.scenes[i]?.narration, true)
+      take(scene.heading, reply.scenes[i]?.heading, false)
+      if (reply.scenes[i]?.items?.length === scene.items.length) scene.items.forEach((item, n) => take(item, reply.scenes[i].items[n], false))
     })
   }
-  return lines
+  return kept
 }
 
 async function inTurn<T>(jobs: (() => Promise<T>)[]): Promise<T[]> {
@@ -207,9 +224,9 @@ export async function translateBoard({ board, target }: TranslateRequest, sarvam
     ])
     await inTurn(extra)
     if (!sarvam.chatJson) return
-    const all = [...done].map(([source, draft]) => ({ source, draft, spoken: narrations.includes(source) }))
-    const lines = await polish(all, from, target, sarvam.chatJson).catch(() => undefined)
-    lines?.forEach((line, i) => done.set(all[i].source, line))
+    // After a rate limit or an odd answer the draft is still a translation.
+    const kept = await polish(board, (text) => done.get(text) ?? text, target, sarvam.chatJson).catch(() => undefined)
+    kept?.forEach((text, source) => done.set(source, text))
   }
   let timer: ReturnType<typeof setTimeout> | undefined
   try {

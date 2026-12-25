@@ -53,7 +53,7 @@ function card(sample) {
   return item
 }
 
-const FEATURED = ['save100', 'upi-hindi', 'rain-kannada', 'rocket-tamil', 'solar', 'seed']
+const FEATURED = ['save100', 'bees', 'upi-hindi', 'rain-kannada', 'rocket-tamil', 'solar']
 
 fetch('/samples/index.json')
   .then((response) => {
