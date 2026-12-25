@@ -220,3 +220,5 @@ footer a:hover { color: var(--orange); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+/* A phone has no room for this link. The home page leads there too. */
+@media (max-width: 600px) { .nav-link[href="/simulations"]:not([aria-current]) { display: none; } }

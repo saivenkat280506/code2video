@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulation Lab: water, waves and birds that hear the voice</title>
+<meta name="description" content="Real simulations in your browser, stirred by your finger and by a voice that whispers and shouts.">
+<meta name="theme-color" content="#f5f5f5">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Simulation Lab: water, waves and birds that hear the voice">
+<meta property="og:description" content="Real simulations in your browser, stirred by your finger and by a voice that whispers and shouts.">
+<meta property="og:url" content="https://code2video-inky.vercel.app/simulations">
+<meta property="og:image" content="https://code2video-inky.vercel.app/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23161616'/%3E%3Cpath d='M12 10 7 16l5 6M20 10l5 6-5 6' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/anek-devanagari.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/demo.css">
+<link rel="stylesheet" href="/simulations.css">
+<link rel="stylesheet" href="/sarvam-theme.css">
+</head>
+<body class="sims">
+<header class="topbar">
+  <a class="brand" href="/" aria-label="Code2Video home"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Code2Video</span></a>
+  <nav aria-label="Main">
+    <a class="nav-link" href="/demo">Demos</a>
+    <a class="nav-link" href="/voices">Voice Lab</a>
+    <a class="nav-link" href="/simulations" aria-current="page">Simulations</a>
+    <a class="make-own" href="/video.html">Make a video</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Simulations that hear the voice</h1>
+  <p class="lede">These are not videos. Your browser works them out as you watch. Move your finger through them, or let a voice do it.</p>
+  <div id="kinds" class="langs" role="group" aria-label="Simulation">
+    <button type="button" data-kind="fluid" aria-pressed="true">Fluid</button>
+    <button type="button" data-kind="waves" aria-pressed="false">Waves</button>
+    <button type="button" data-kind="flock" aria-pressed="false">Birds</button>
+  </div>
+
+  <div class="bench">
+    <div class="tank">
+      <div id="screen" class="screen"></div>
+      <p id="say" class="say" hidden></p>
+      <button id="start" class="all" type="button" hidden>Start the simulation</button>
+    </div>
+    <div class="desk">
+      <h2 id="name"></h2>
+      <p id="about" class="about"></p>
+      <label class="slide"><span id="slide-name"></span><input id="slide" type="range" min="0" max="1" step="0.01"></label>
+      <h3>Let a voice move it</h3>
+      <div id="languages" class="langs small" role="group" aria-label="Language of the voice"></div>
+      <div id="moods" class="langs" role="group" aria-label="Feeling of the voice"></div>
+      <div class="meters" aria-hidden="true"><span>Loudness</span><i id="loud"></i><span>Pitch</span><i id="tone"></i></div>
+      <div class="tools"><button id="record" type="button">Record a clip</button><button id="reset" type="button">Clear</button></div>
+      <p id="status" class="status" role="status"></p>
+    </div>
+  </div>
+
+  <section class="part two" aria-label="How it works">
+    <div>
+      <h2>What the voice does</h2>
+      <p>Each clip is measured 25 times a second: how loud it is, how high it is, and whether there is any tone at all. Those numbers push the simulation. A shout is loud and high, so it bursts. A whisper has breath but no tone, so it drifts.</p>
+      <p>The clips come from the <a href="/voices">Voice Lab</a>: one line, eight feelings, eleven languages, acted by Sarvam's latest TTS model.</p>
+    </div>
+    <div>
+      <h2>What is real here</h2>
+      <p id="science"></p>
+      <p class="limits">These are simplified models for seeing an idea, not tools for engineering. They run on the graphics chip of your own device. No video model is used, and nothing is sent to a server.</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <span>Made with Code2Video. All voices here are AI-generated.</span>
+  <a href="https://github.com/saivenkat280506/code2video">View the source on GitHub <span aria-hidden="true">↗</span></a>
+</footer>
+<script type="module" src="/simulations.js"></script>
+</body>
+</html>

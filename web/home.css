@@ -132,3 +132,10 @@ html { scroll-behavior: smooth; }
 .feel-title { margin: 0; font-size: 17px; }
 .feel-links { display: flex; flex-wrap: wrap; gap: 10px 26px; }
 @media (max-width: 800px) { .acting { grid-template-columns: minmax(0, 1fr); gap: 22px; } }
+
+.beyond { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 40px; align-items: center; }
+.beyond .band-copy { margin-bottom: 24px; }
+.beyond .make-own { display: inline-block; }
+.beyond-picture img { display: block; width: 100%; height: auto; border-radius: 16px; }
+@media (max-width: 800px) { .beyond { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+@media (max-width: 500px) { .home .topbar nav { gap: 8px; } .home .topbar .nav-link { font-size: 11.5px; } }

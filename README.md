@@ -25,6 +25,7 @@ Code2Video writes a narrated video as code, and your browser plays it. No video 
 - **Real listeners judge it:** in the Voice Lab's [listening game](https://code2video-inky.vercel.app/voices#game) you hear a clip and choose the feeling. The answers are counted, so the page can show how often people hear a whisper as a whisper, and what they mistake it for.
 - **A picture that feels the voice:** with the expressive voice, the page measures the recording and moves the picture with it. A frightened line dims it and moves in, a shout shakes it. Each language has its own recording, so each one moves in its own way. The download has it too, and it stays still for people who ask for less motion.
 - **It listens to its own acting:** a whisper or a shout that does not measure like one is recorded once more, and the better take stays.
+- **Beyond video:** the [Simulation Lab](https://code2video-inky.vercel.app/simulations) has a fluid, a ripple tank and a flock of birds, worked out live on the viewer's own device. A finger moves them, or a voice clip does: its loudness, pitch and breath are the numbers that push them. A clip can be recorded with its sound.
 - **Your look, your voice:** five art directions, and narration in your own voice if you agree to it.
 
 ## Nine Sarvam products, each with a job
@@ -69,6 +70,7 @@ Self Review looks for blank scenes, broken code, tiny or overlapping text, text 
 |---|---|
 | [`src`](src) | Every step above, and the local server |
 | [`feel.js`](web/feel.js) | Measures the voice, moves the picture with it, and tells when a take missed its feeling |
+| [`simulations.js`](web/simulations.js), [`sim-fluid.js`](web/sim-fluid.js), [`sim-waves.js`](web/sim-waves.js), [`sim-flock.js`](web/sim-flock.js) | The Simulation Lab, written without a library |
 | [`guesses.ts`](src/guesses.ts), [`guess.js`](web/guess.js) | The listening game and its counts |
 | [`edit.ts`](src/edit.ts) | Changes one or two scenes of a finished video |
 | [`api`](api), [`public.ts`](src/public.ts) | The public site's function, with its limits and signed tickets |
