@@ -1,9 +1,10 @@
 /** The expressive voice: performs a narration, listens to it, and gives way to the usual voice when it cannot. */
-import { tagged } from './delivery.ts'
+import { fitDelivery, tagged } from './delivery.ts'
 import { base64, cutWav, lastWord, plain } from './inputs.ts'
 import { SarvamError } from './sarvam.ts'
 import { voiceover, wavDuration } from './voice.ts'
 import type { Delivery, Language, Voiceover, Word } from './types.ts'
+import { missed } from '../web/feel.js'
 
 /** The longest text the model takes, tags included. */
 const TEXT_MAX = 500
@@ -56,6 +57,28 @@ export function judge(text: string, heard: Word[], duration: number, endsInSound
   }
 }
 
+/** The sound of a 16-bit WAV with one channel. Undefined for any other kind. */
+function samplesOf(bytes: Uint8Array): { samples: Float32Array; rate: number } | undefined {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  let rate = 0
+  for (let at = 12; at + 8 <= bytes.length; ) {
+    const id = String.fromCharCode(...bytes.subarray(at, at + 4))
+    const size = view.getUint32(at + 4, true)
+    if (id === 'fmt ') {
+      if (view.getUint16(at + 10, true) !== 1 || view.getUint16(at + 22, true) !== 16) return
+      rate = view.getUint32(at + 12, true)
+    }
+    if (id === 'data' && rate) {
+      // Streamed files leave the size empty or too large.
+      const end = size === 0 ? bytes.length : Math.min(bytes.length, at + 8 + size)
+      const samples = new Float32Array((end - at - 8) >> 1)
+      for (let i = 0; i < samples.length; i++) samples[i] = view.getInt16(at + 8 + i * 2, true) / 32768
+      return { samples, rate }
+    }
+    at += 8 + size + (size % 2)
+  }
+}
+
 /** Gives up on a job after `ms`, also when only the body of a reply is slow. */
 function within<T>(job: () => Promise<T>, ms: number): Promise<T> {
   const late = () => new SarvamError('Sarvam took too long to answer.', undefined, true)
@@ -64,12 +87,15 @@ function within<T>(job: () => Promise<T>, ms: number): Promise<T> {
   return Promise.race([job(), new Promise<never>((_, reject) => (timer = setTimeout(() => reject(late()), ms)))]).finally(() => clearTimeout(timer))
 }
 
-/** `voice` says which voice is in the reply. It is 'usual' when the expressive one was refused, too slow or not there. */
+/**
+ * `voice` says which voice is in the reply. It is 'usual' when the expressive one was refused, too slow or not there.
+ * `again` is there when the first take missed its feeling and the second one is in the reply.
+ */
 export async function expressiveVoice(
   { text, language, delivery }: { text: string; language: Language; delivery: Delivery[] },
   sarvam: Sarvam,
   deadline = DEADLINE_MS,
-): Promise<Voiceover & { voice: 'expressive' | 'usual' }> {
+): Promise<Voiceover & { voice: 'expressive' | 'usual'; again?: true }> {
   const ends = Date.now() + deadline
   const left = () => ends - Date.now()
   /** Seconds of the usual deadline, as a part of this one. */
@@ -87,27 +113,32 @@ export async function expressiveVoice(
     if (duration < 0.2) throw new Error('Sarvam returned no audio.')
     // When nothing was heard, listening failed. That says nothing against the recording.
     const { wrong, words, cut } = judge(text, await listen(bytes), duration, endsInSound)
-    return { wrong, words, bytes: cut === undefined ? bytes : cutWav(bytes, cut) }
+    const kept = cut === undefined ? bytes : cutWav(bytes, cut)
+    const made = await voiceover({ text, language }, { speak: async () => ({ audios: [base64(kept)] }), words: async () => words })
+    const heard = words.length ? samplesOf(kept) : undefined
+    return { wrong, made, flat: heard ? missed(heard.samples, heard.rate, made.words, fitDelivery(text, delivery)) : 0 }
   }
+  let again = false
   let best: Awaited<ReturnType<typeof perform>> | undefined
   if (sarvam.perform && script.length <= TEXT_MAX)
     try {
       // Time is kept for the usual voice.
       best = await perform(seconds(25))
       // A good answer comes in a second or two, so a second take is short and leaves time for the usual voice.
-      if (best.wrong > OFF && left() > seconds(30)) {
-        const again = await perform(seconds(8))
-        if (again.wrong < best.wrong) best = again
+      // It is worth it for wrong words, and for a whisper or a shout that does not sound like one.
+      if ((best.wrong > OFF || best.flat) && left() > seconds(30)) {
+        const next = await perform(seconds(8))
+        if (best.wrong > OFF ? next.wrong < best.wrong : next.wrong <= OFF && next.flat < best.flat) {
+          again = best.wrong <= OFF
+          best = next
+        }
       }
     } catch (error) {
       // The status is enough to see that access has ended. The message is left out.
       console.error('Expressive voice failed:', (error as SarvamError)?.status ?? (error as Error)?.name)
     }
   // Wrong words are worse than a flat voice.
-  if (best && best.wrong <= OFF) {
-    const { bytes, words } = best
-    return { ...(await voiceover({ text, language }, { speak: async () => ({ audios: [base64(bytes)] }), words: async () => words })), voice: 'expressive' }
-  }
+  if (best && best.wrong <= OFF) return { ...best.made, voice: 'expressive', ...(again ? { again: true as const } : {}) }
   const usual = {
     speak: () => within(() => sarvam.speak({ text, language, rate: RATE }, seconds(15)), left() - seconds(4)),
     words: ({ wav }: { wav: Blob }) => within(() => sarvam.words({ wav, language }, left(), false), left()),

@@ -23,6 +23,8 @@ Code2Video writes a narrated video as code, and your browser plays it. No video 
 - **Take it with you:** download the video as an MP4 with voice and captions. Your own browser makes the file.
 - **A voice that acts:** with the expressive voice, a video can be happy, sad, whispered or shouted, sentence by sentence. This is an early preview of Sarvam's latest TTS model, so it shows only where the server has access to it.
 - **A voice that acts:** the Director marks how each sentence should feel, and Sarvam's latest TTS model (early preview) acts it. Our [Voice Lab](https://code2video-inky.vercel.app/voices) plays one line in 8 feelings and 11 languages, with measurements.
+- **A picture that feels the voice:** with the expressive voice, the page measures the recording and moves the picture with it. A frightened line dims it and moves in, a shout shakes it. Each language has its own recording, so each one moves in its own way. The download has it too, and it stays still for people who ask for less motion.
+- **It listens to its own acting:** a whisper or a shout that does not measure like one is recorded once more, and the better take stays.
 - **Your look, your voice:** five art directions, and narration in your own voice if you agree to it.
 
 ## Nine Sarvam products, each with a job
@@ -84,11 +86,15 @@ npm start              # then open http://localhost:4848
 
 Tests, which need no key: `npm test`.
 
+## Related work
+
+Making videos by writing code is not a new idea, and neither is the name. **[Code2Video](https://github.com/showlab/Code2Video)** by Show Lab ([paper](https://arxiv.org/abs/2510.01174), ICML 2026) makes teaching videos with a planner, a coder and a critic that write Manim, a Python animation library. This project is separate and is not connected to it. What this one works on is Indian languages and voice: scenes that play in the browser, one video that changes language while it plays, and narration that acts.
+
 ## Also by me: Sarvam Harness
 
 **[Sarvam Harness](https://github.com/saivenkat280506/Sarvam-harness)** is an AI agent app for desktop and web, centred on Sarvam's models. I made it before the hackathon, on top of [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (MIT). It is not part of this entry.
 
-All the code in this repository was written from 25 December 2026. On the first day it also held a copy of Sarvam Harness, which was removed that evening and is still in the history.
+The code in this repository was written from 25 December 2026, with one exception: the site's colours, card shapes and flower ([`sarvam-theme.css`](web/sarvam-theme.css), [`flower.svg`](web/images/flower.svg)) come from Sarvam Harness. On the first day it also held a copy of Sarvam Harness, which was removed that evening and is still in the history.
 
 ## Safety
 

@@ -2,6 +2,7 @@ import { guestHeaders } from './guest.js'
 import { plainScene, sceneDocument } from './scene.js'
 import { LANGUAGES, codeOf, fontCss } from './languages.js'
 import { join } from './sound.js'
+import { feelOf, filterOf, poseAt, transformOf } from './feel.js'
 import { checkLine, moodLine, pictureTime, relabel, reword, variantFile, variantOf, voiceDetail, voiceOf } from './versions.js'
 
 const $ = (id) => document.getElementById(id)
@@ -268,10 +269,20 @@ async function mount({ board, symbols, scenes }, signal) {
   scenes.forEach((scene, i) => Object.assign(scene, loaded[i]))
 }
 
+/** Listens to an expressive narration, so that the picture can follow it. */
+async function feel({ sound, scenes, board }) {
+  const context = new OfflineAudioContext(1, 1, 16000)
+  const heard = await context.decodeAudioData(await (await sound()).arrayBuffer())
+  let start = 0
+  const placed = scenes.map(({ words, length }) => ({ words, start: (start += length) - length }))
+  return feelOf(heard.getChannelData(0), heard.sampleRate, placed, board.scenes.map(({ delivery }) => delivery))
+}
+
 /** Puts a version on the screen, at the moment that was there. Answers false when the viewer has chosen another one meanwhile. */
 async function present(version) {
   const mine = film
   const url = silent.on ? undefined : (version.url ??= URL.createObjectURL(await version.sound()))
+  if (url && voiceOf(version) === 'expressive') version.feel ??= await feel(version).catch(() => undefined)
   if (film !== mine || mine.wanted !== keyOf(version.board.language, voiceOf(version))) return false
   const { board } = version
   const goes = playing()
@@ -287,11 +298,13 @@ async function present(version) {
   const cards = layOut(board)
   let start = 0
   video = {
+    feel: version.feel,
     turn: TURNS[board.look.style] ?? TURNS.glow,
     scenes: version.scenes.map((scene, i) => {
       const { li, note, clip, mood } = cards[i]
       note.textContent = scene.note
       if (scene.voice === 'usual') mood.textContent = 'Voice: the usual one'
+      else if (scene.again) mood.textContent += '. The first take did not sound like that, so it was recorded again'
       showCode(cards[i], scene.log, scene.code)
       const s = { ...scene, start, clip, li, lines: lines(scene.words) }
       start += scene.length
@@ -656,7 +669,7 @@ if (!hero && !host)
     showDownload = setupDownload({
       title: $('title'),
       current: () =>
-        video && film?.shown && { board: film.shown.board, symbols: film.shown.symbols, sound: film.shown.sound, scenes: video.scenes, length: video.length, turn: video.turn, signal: run.signal },
+        video && film?.shown && { board: film.shown.board, symbols: film.shown.symbols, sound: film.shown.sound, feel: calm.matches ? undefined : video.feel, scenes: video.scenes, length: video.length, turn: video.turn, signal: run.signal },
       stageScript,
       loadFont,
       turn: TURN,
@@ -890,6 +903,7 @@ function draw() {
     const p = Math.min(1, (turning ? turned : local) / TURN)
     Object.assign(scene.frame.style, video.turn(1 - (1 - p) ** 3))
   }
+  pose(t)
   // The code may have been written for a voice of another length. Captions follow the voice.
   ask(scene.frame, { type: 'seek', t: pictureTime(scene, local) })
   const line = scene.lines.findLast((l) => l[0].start <= local + 0.05) ?? scene.lines[0]
@@ -1057,7 +1071,18 @@ $('sound').addEventListener('ended', () => {
 })
 $('play').onclick = $('big-play').onclick = toggle
 
+let size = 1
 function fit() {
-  $('frames').style.transform = `scale(${$('screen').clientWidth / 1280})`
+  size = $('screen').clientWidth / 1280
+  if (video) pose(sceneAt(poster ?? now()).t)
+  else $('frames').style.transform = `scale(${size})`
+}
+/** Moves, dims and colours the picture with the voice. It stays still for viewers who asked for less motion. */
+function pose(t) {
+  const { style } = $('frames')
+  const at = video.feel && !calm.matches ? poseAt(video.feel, t) : undefined
+  style.transform = `scale(${size})${at ? ` ${transformOf(at)}` : ''}`
+  style.filter = at ? filterOf(at) : ''
+  $('caption').style.transform = at ? `scale(${at.caption})` : ''
 }
 new ResizeObserver(fit).observe($('screen'))

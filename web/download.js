@@ -2,6 +2,7 @@ import { sceneDocument } from './scene.js'
 import { LANGUAGES, fontCss } from './languages.js'
 import { pictureTime } from './versions.js'
 import { captionAt, cut, fileName, momentAt, pictures, wrap } from './frame.js'
+import { filterOf, poseAt } from './feel.js'
 import { mp4, webm } from './mux.js'
 
 /**
@@ -145,11 +146,28 @@ function comeIn(pen, image, style) {
   pen.restore()
 }
 
+/** Moves, dims and colours the picture with the voice, as pose() does in app.js. */
+function drawPicture(pen, picture, pose) {
+  if (!pose) return pen.drawImage(picture, 0, 0)
+  pen.save()
+  pen.filter = filterOf(pose)
+  pen.translate(WIDTH / 2 + pose.x, HEIGHT / 2 + pose.y)
+  pen.rotate((pose.tilt * Math.PI) / 180)
+  pen.scale(1 + pose.zoom, 1 + pose.zoom)
+  pen.drawImage(picture, -WIDTH / 2, -HEIGHT / 2)
+  pen.restore()
+}
+
 /** The sizes of #caption in style.css, on a screen 1280 wide. */
 const EM = WIDTH * 0.031
 const captionFont = () => `650 ${EM}px ${getComputedStyle(document.getElementById('caption')).fontFamily}`
-function drawCaption(pen, caption) {
+function drawCaption(pen, caption, size = 1) {
   if (!caption) return
+  pen.save()
+  // From the middle of its lower edge, like transform-origin in style.css.
+  pen.translate(WIDTH / 2, HEIGHT * (1 - 0.032))
+  pen.scale(size, size)
+  pen.translate(-WIDTH / 2, -HEIGHT * (1 - 0.032))
   const line = EM * 1.35
   const rows = wrap(caption.words, WIDTH * 0.92 - EM * 1.4, (text) => pen.measureText(text).width)
   const width = Math.max(...rows.map((row) => row.width)) + EM * 1.4,
@@ -167,6 +185,7 @@ function drawCaption(pen, caption) {
       pen.fillText(text, (WIDTH - row.width) / 2 + x, y)
     }
   })
+  pen.restore()
 }
 
 // ---------- The file ----------
@@ -229,6 +248,9 @@ async function make(film, kind, { script, loadFont, turn }, signal, progress) {
   const { lang } = LANGUAGES[film.board.language]
   const canvas = Object.assign(document.createElement('canvas'), { width: WIDTH, height: HEIGHT })
   const pen = canvas.getContext('2d', { alpha: false })
+  // The picture is put together here first, so that a pose moves all of it at once.
+  const whole = Object.assign(document.createElement('canvas'), { width: WIDTH, height: HEIGHT })
+  const brush = whole.getContext('2d', { alpha: false })
   pen.font = captionFont()
   if ('lang' in pen) pen.lang = lang
   const said = film.scenes.flatMap(({ lines }) => lines.flat().map((word) => word.text)).join(' ')
@@ -256,12 +278,14 @@ async function make(film, kind, { script, loadFont, turn }, signal, progress) {
         shown = { index: moment.index, ...(await openScene(film, moment.index, room, script, fonts, signal)) }
       }
       const image = await shown.at(pictureTime(scene, moment.local))
-      if (moment.before === undefined) pen.drawImage(image, 0, 0)
+      if (moment.before === undefined) brush.drawImage(image, 0, 0)
       else {
-        pen.drawImage(before, 0, 0)
-        comeIn(pen, image, film.turn(moment.part))
+        brush.drawImage(before, 0, 0)
+        comeIn(brush, image, film.turn(moment.part))
       }
-      drawCaption(pen, captionAt(scene.lines, moment.local))
+      const pose = film.feel && poseAt(film.feel, scene.start + moment.local)
+      drawPicture(pen, whole, pose)
+      drawCaption(pen, captionAt(scene.lines, moment.local), pose?.caption)
       const picture = new VideoFrame(canvas, { timestamp: Math.round((n / FPS) * 1e6), duration: Math.round(1e6 / FPS) })
       await video.add(picture, { keyFrame: n % (FPS * 2) === 0 })
       progress((n + 1) / total)
