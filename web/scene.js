@@ -7,6 +7,9 @@ const POLICY = `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsaf
 
 const closeTag = (text, name) => text.replace(new RegExp(`</(?=${name})`, 'gi'), '<\\/')
 
+/** Parsing first (scripts do not run here) means stray closing tags cannot end the stage early. */
+const balanced = (html) => new DOMParser().parseFromString(html, 'text/html').body.innerHTML
+
 export function sceneDocument(code, look, stageScript) {
   const vars = Object.entries(look)
     .map(([name, value]) => `--${name}:${value}`)
@@ -15,7 +18,7 @@ export function sceneDocument(code, look, stageScript) {
 <style>:root{${vars}}*{box-sizing:border-box;margin:0}html,body{width:1280px;height:720px;overflow:hidden;background:var(--bg)}
 #stage{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:${FONTS};line-height:1.3}</style>
 <style>${closeTag(code.style, 'style')}</style><script>${closeTag(stageScript, 'script')}</script></head>
-<body><div id="stage">${code.stage}</div><script>scene(() => {\n${closeTag(code.animation, 'script')}\n})</script></body></html>`
+<body><div id="stage">${balanced(code.stage)}</div><script>scene(() => {\n${closeTag(code.animation, 'script')}\n})</script></body></html>`
 }
 
 const escape = (text) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)

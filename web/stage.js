@@ -212,6 +212,7 @@
           suffix: '',
           decimals: 0,
           ...options,
+          decimals: Math.min(4, Math.max(0, Math.round(options.decimals) || 0)),
           ease: ease(options.ease),
         })
       lastStart = start
@@ -290,6 +291,25 @@
     }
     return found
   }
+  const paints = (el) => {
+    const style = getComputedStyle(el)
+    const fill = el instanceof SVGGeometryElement ? style.fill : style.backgroundColor
+    if (style.backgroundImage !== 'none') return shown(el) > 0.5
+    if (fill === 'none') return false
+    return colour(fill)[3] * shown(el) > 0.5
+  }
+  /** Whether a shape drawn on top hides part of a line of text. */
+  function covered({ box, parent }) {
+    const stage = document.getElementById('stage')
+    const hidden = [0.06, 0.3, 0.5, 0.7, 0.94].filter((f) => {
+      for (const el of document.elementsFromPoint(box.left + box.width * f, box.top + box.height / 2)) {
+        if (el === parent || el.contains(parent) || el === stage) return false
+        if (!parent.contains(el) && paints(el)) return true
+      }
+      return false
+    })
+    return hidden.length > 0
+  }
   function review(duration) {
     const found = new Set(problems)
     const times = [0.25, 0.5, 0.75].map((f) => duration * f).concat(Math.max(0, duration - 0.3))
@@ -305,11 +325,13 @@
         return box.width * box.height > 400 && box.right > 0 && box.left < W && box.bottom > 0 && box.top < H && shown(el) > 0.35
       })
       if (!words.length && shapes.length < 2) blank++
-      for (const { words: text, box, size } of words) {
+      for (const line of words) {
+        const { words: text, box, size } = line
         if (box.left < -6 || box.top < -6 || box.right > W + 6 || box.bottom > H + 6)
           found.add(`the text "${text}" leaves the stage ${at}`)
         else if (box.top + box.height / 2 > H - CAPTIONS)
           found.add(`the text "${text}" is in the caption area ${at}; keep the bottom ${CAPTIONS}px empty`)
+        if (covered(line)) found.add(`the text "${text}" is hidden behind a shape ${at}; move one of them`)
         if (size < 22) found.add(`the text "${text}" is too small; use at least 34px`)
       }
       for (let i = 0; i < words.length; i++)

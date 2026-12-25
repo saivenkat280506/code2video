@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { resolve, extname, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { createSarvam } from './sarvam.ts'
+import { createSarvam, SarvamError } from './sarvam.ts'
 import { plan } from './director.ts'
 import { voiceover } from './voice.ts'
 import { codeScene, checkCode } from './coder.ts'
@@ -70,7 +70,10 @@ export async function handleApi(path: string, body: unknown, sarvam: any) {
     }
     return json(404, { error: 'API endpoint not found.' })
   } catch (e) {
-    const message = e instanceof Error ? e.message : 'Request failed.'
+    // Our own errors are plain Error or SarvamError and are worded for people. Anything else is a fault: log it, do not show it.
+    const known = e instanceof SarvamError || (e instanceof Error && e.constructor === Error)
+    if (!known) console.error('Unexpected failure:', e)
+    const message = known ? (e as Error).message : 'Something went wrong on the server. Try again.'
     const status =
       /^topic |^text |^language |^duration |^scene |^look |^previous |^problems |^heading |^visual |^narration |^item /.test(
         message,

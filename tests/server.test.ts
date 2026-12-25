@@ -86,7 +86,7 @@ test('code safety catches dangerous code and accepts innocent CSS words', () => 
 })
 test('plan normalisation clamps counts and replaces low contrast look', () => {
   const scenes = Array.from({ length: 6 }, (_, i) => ({
-    narration: 'Short narration here.',
+    narration: 'ఇది చిన్న మాట.',
     heading: 'One two three four five six',
     items: ['one two three four five', 'two'],
     visual: 'A thing moves.',
@@ -105,4 +105,54 @@ test('server rejects hostile Host and Origin', () => {
   assert.equal(requestOriginAllowed('evil.test:4848', undefined, '4848'), false)
   assert.equal(requestOriginAllowed('127.0.0.1:4848', 'https://evil.test:4848', '4848'), false)
   assert.equal(requestOriginAllowed('localhost:4848', 'http://localhost:4848', '4848'), true)
+})
+
+test('a script in the wrong language is rejected', () => {
+  const scenes = Array.from({ length: 4 }, () => ({
+    narration: 'ఇది చిన్న మాట.',
+    heading: 'మాట',
+    items: [],
+    visual: 'A thing moves.',
+  }))
+  assert.throws(() => normaliseStoryboard({ title: 'T', look: {}, scenes }, 'hi-IN'), /Hindi/)
+  assert.equal(normaliseStoryboard({ title: 'T', look: {}, scenes }, 'te-IN').scenes.length, 4)
+})
+test('scene code may not loop, but forEach and ordinary words are fine', () => {
+  const code = (animation: string) => ({ style: '.a{top:0}', stage: '<b class="a">x</b>', animation })
+  assert.match(checkCode(code("tl.to('.a',{x:1},0); while(true){}")).join(), /loops/)
+  assert.match(checkCode(code("for(let i=0;i<9;i++) tl.to('.a',{x:i},i)")).join(), /loops/)
+  assert.deepEqual(checkCode(code("['.a'].forEach((s,i)=>tl.from(s,{x:1,transformOrigin:'top'},i))")), [])
+  assert.deepEqual(checkCode(code("tl.from('.top',{y:1},0).from('.for-parent',{x:1},1)")), [])
+})
+test('unexpected faults are not shown to the caller', async () => {
+  const sarvam = {
+    chatJson: async () => {
+      throw new TypeError('secret detail')
+    },
+    speak: async () => {
+      throw new TypeError('secret detail')
+    },
+  }
+  const reply = await handleApi('/api/voice', { text: 'hello', language: 'en-IN' }, sarvam)
+  assert.equal(reply.status, 500)
+  assert.doesNotMatch(JSON.stringify(reply.body), /secret/)
+})
+
+test('a call that is too slow is not repeated', async () => {
+  let calls = 0
+  const slow = (async (_: string, init: RequestInit) => {
+    calls++
+    return new Promise((_resolve, reject) => init.signal!.addEventListener('abort', () => reject(new Error('aborted'))))
+  }) as unknown as typeof fetch
+  const realTimer = globalThis.setTimeout
+  globalThis.setTimeout = ((run: () => void) => realTimer(run, 1)) as typeof setTimeout
+  try {
+    await assert.rejects(
+      createSarvam({ apiKey: 'k', fetch: slow }).chatJson({ model: 'm', system: 's', user: 'u', maxTokens: 9 }),
+      /too long/,
+    )
+  } finally {
+    globalThis.setTimeout = realTimer
+  }
+  assert.equal(calls, 1)
 })

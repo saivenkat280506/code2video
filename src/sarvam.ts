@@ -26,10 +26,10 @@ const defaultSpeakers: Record<Language, string> = {
 export function createSarvam(options: Options) {
   const fetcher = options.fetch ?? fetch
   const delay = options.delay ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)))
-  async function call(path: string, init: RequestInit): Promise<Response> {
+  async function call(path: string, init: RequestInit, timeout = 60_000): Promise<Response> {
     for (let attempt = 0; ; attempt++) {
       const controller = new AbortController()
-      const timer = setTimeout(() => controller.abort(), 60_000)
+      const timer = setTimeout(() => controller.abort(), timeout)
       try {
         const response = await fetcher(`https://api.sarvam.ai${path}`, {
           ...init,
@@ -52,6 +52,8 @@ export function createSarvam(options: Options) {
         return response
       } catch (error) {
         if (error instanceof SarvamError) throw error
+        // Repeating a call that is already too slow only makes the viewer wait longer.
+        if (controller.signal.aborted) throw new SarvamError('Sarvam took too long to answer.', undefined, true)
         if (attempt < 2) {
           await delay(250 * 2 ** attempt)
           continue
@@ -70,20 +72,24 @@ export function createSarvam(options: Options) {
     maxTokens: number
     reasoningEffort?: string
   }): Promise<Record<string, unknown>> {
-    const response = await call('/v2/chat/completions', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        model: input.model,
-        messages: [
-          { role: 'system', content: input.system },
-          { role: 'user', content: input.user },
-        ],
-        max_tokens: input.maxTokens,
-        reasoning_effort: input.reasoningEffort,
-        response_format: { type: 'json_object' },
-      }),
-    })
+    const response = await call(
+      '/v2/chat/completions',
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          model: input.model,
+          messages: [
+            { role: 'system', content: input.system },
+            { role: 'user', content: input.user },
+          ],
+          max_tokens: input.maxTokens,
+          reasoning_effort: input.reasoningEffort,
+          response_format: { type: 'json_object' },
+        }),
+      },
+      20_000,
+    )
     let data: any
     try {
       data = await response.json()

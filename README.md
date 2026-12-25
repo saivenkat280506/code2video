@@ -10,7 +10,7 @@ Built for the Sarvam Year-End Hackathon (25-30 December 2026) on Sarvam's models
 
 | Part | What it does | Runs on |
 |---|---|---|
-| Director | Script and storyboard in everyday Telugu, Hindi or English | Sarvam 105B |
+| Director | Script and storyboard in simple English, Hindi or Telugu | Sarvam 105B Conversations |
 | Voice | Narration | Bulbul |
 | Smart Captions | Word timings | Saaras |
 | Scene Coder | Writes each scene as HTML, CSS and SVG | GLM 5.3 Flash on Sarvam Token Factory |

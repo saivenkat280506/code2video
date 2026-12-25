@@ -92,7 +92,8 @@ async function makeScene(scene, board, card, signal) {
   /** What Self Review said about each attempt, shown to the viewer. */
   const log = []
   let best
-  for (let attempt = 1; attempt <= ATTEMPTS && best?.problems.length !== 0; attempt++) {
+  const began = performance.now()
+  for (let attempt = 1; attempt <= ATTEMPTS && best?.problems.length !== 0 && performance.now() - began < BUDGET_MS; attempt++) {
     say(best ? `Self Review found ${count(best.problems.length, 'problem')}. Fixing the code` : 'Writing the scene as code')
     let result
     try {
@@ -131,8 +132,10 @@ async function makeScene(scene, board, card, signal) {
 }
 
 const ATTEMPTS = 3
+/** No new attempt starts after this, so one slow scene cannot hold up the video. */
+const BUDGET_MS = 24_000
 /** Problems a viewer would notice at once; anything else is a small flaw. */
-const serious = (problem) => /blank|failed|did not|could not|matches it|leaves the stage|overlap/.test(problem)
+const serious = (problem) => /blank|failed|did not|could not|matches it|leaves the stage|overlap|hidden behind/.test(problem)
 const score = (problems) => problems.length + 10 * problems.filter(serious).length
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 

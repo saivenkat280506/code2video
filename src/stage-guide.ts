@@ -8,7 +8,7 @@ STAGE
 - Keep the bottom 96 pixels empty: captions go there.
 
 MOTION
-A timeline named tl exists. Do not create one, and do not use GSAP, CSS animation, transitions, timers or requestAnimationFrame.
+A timeline named tl exists. Do not create one, and do not use GSAP, CSS animation, transitions, timers, loops (for, while) or requestAnimationFrame.
 - tl.from(selector, {props, duration, ease, stagger}, at)    animates from props to the element's normal state
 - tl.to(selector, {props, duration, ease, stagger}, at)      animates to props
 - tl.fromTo(selector, {from}, {to, duration, ease, stagger}, at)

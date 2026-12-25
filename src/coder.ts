@@ -45,6 +45,8 @@ export function checkCode(code: SceneCode): string[] {
   for (const name of forbidden)
     if (new RegExp(`(^|[^\\w$])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w$])(?!\\s*:)`).test(anim))
       problems.push(`Remove ${name} from animation.`)
+  // A frame cannot be stopped once it is stuck in a loop, so the code may only use tl calls and array methods.
+  if (/(^|[^\w$.])(while|for|do)\s*[({]/.test(anim)) problems.push('Remove loops from js; write the tl calls out or use forEach.')
   if (/\bdocument\s*\.\s*write\b/.test(anim)) problems.push('Remove document.write from animation.')
   if (!/\btl\s*\.\s*(?:from|to|fromTo|draw|count)\s*\(/.test(anim)) problems.push('Animation must use the tl timeline.')
   return problems

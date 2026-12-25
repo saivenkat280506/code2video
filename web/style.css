@@ -371,7 +371,8 @@ pre {
     width: 100%;
   }
   #caption {
-    font-size: 4.2cqw;
+    font-size: 3.5cqw;
+    bottom: 1.5%;
   }
   #time {
     min-width: 40px;
