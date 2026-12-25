@@ -24,7 +24,47 @@
       "accent": "#d1381f",
       "soft": "#ffdf8a",
       "pop": "#1d4e89"
-    }
+    },
+    "expressive": [
+      "en",
+      "hi",
+      "te",
+      "ta",
+      "kn",
+      "ml",
+      "mr",
+      "gu",
+      "bn",
+      "pa",
+      "or"
+    ]
+  },
+  {
+    "id": "seed-story",
+    "title": "The Little Seed and the Dark",
+    "detail": "English, 34 seconds",
+    "lang": "en",
+    "look": {
+      "style": "folk",
+      "bg": "#7b3524",
+      "ink": "#fff3e2",
+      "accent": "#f7c873",
+      "soft": "#a85c42",
+      "pop": "#a9d8c8"
+    },
+    "languages": [
+      "en",
+      "hi",
+      "te",
+      "ta",
+      "kn",
+      "ml",
+      "mr",
+      "gu",
+      "bn",
+      "pa",
+      "or"
+    ]
   },
   {
     "id": "bees",
