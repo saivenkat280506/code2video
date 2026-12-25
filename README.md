@@ -2,7 +2,7 @@
 
 **No video model. No GPU. Just code.**
 
-**[Try Code2Video in your browser](https://code2video-inky.vercel.app)**. The sample videos play at once. Making new ones is limited, to protect the project's credits.
+**[Open the web version](https://code2video-inky.vercel.app)**: chat and Code2Video, nothing to install. The sample videos play at once. New videos and chat messages are limited, to protect the project's credits.
 
 Sarvam Harness is an AI agent app for desktop and web, built on Sarvam's models. **Code2Video is its new video generator.** A video model generates pixels. Code2Video writes the video as code, and your browser plays it, with narration and captions.
 
@@ -64,7 +64,7 @@ cp .env.example .env   # then add your key
 npm start
 ```
 
-Open http://127.0.0.1:4848.
+Open http://127.0.0.1:4848. You get the same chat and Code2Video as the website, without limits.
 
 **The whole harness**, with Code2Video in the sidebar. This also needs [pnpm](https://pnpm.io) 11:
 
@@ -86,11 +86,13 @@ Tests: `npm test` inside `code2video/code2video`.
 - Topics and scripts are sent to Sarvam.
 - The harness can run commands on your computer. Use an ask-first permission mode, and do not put it on the public internet.
 
-## The public site
+## The web version
+
+It has the harness's look, a chat and Code2Video. It has no coding agent, because the full harness can run commands and must not be put on a public server.
 
 Strangers must not be able to spend the project's Sarvam credits, so the server checks every request:
 
-- 3 videos per visitor and 40 in total per day, and 300 overall. Each number is a setting.
+- 3 videos and 20 chat messages per visitor per day, 40 videos and 400 messages in total per day, and 300 videos and 3,000 messages overall. Each number is a setting.
 - Each script comes with a signed ticket. The server only voices and codes the scenes it wrote for that ticket.
 - Visitor addresses are never stored, only a code that changes every day.
 - If the limits cannot be checked, no video is made.

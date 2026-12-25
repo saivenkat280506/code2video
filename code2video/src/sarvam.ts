@@ -72,21 +72,16 @@ export function createSarvam(options: Options) {
     maxTokens: number
     reasoningEffort?: string
   }): Promise<Record<string, unknown>> {
-    const response = await call(
-      '/v2/chat/completions',
+    const response = await completion(
       {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          model: input.model,
-          messages: [
-            { role: 'system', content: input.system },
-            { role: 'user', content: input.user },
-          ],
-          max_tokens: input.maxTokens,
-          reasoning_effort: input.reasoningEffort,
-          response_format: { type: 'json_object' },
-        }),
+        model: input.model,
+        messages: [
+          { role: 'system', content: input.system },
+          { role: 'user', content: input.user },
+        ],
+        max_tokens: input.maxTokens,
+        reasoning_effort: input.reasoningEffort,
+        response_format: { type: 'json_object' },
       },
       20_000,
     )
@@ -111,6 +106,34 @@ export function createSarvam(options: Options) {
     } catch {
       throw new SarvamError('Sarvam returned invalid JSON.', undefined, true)
     }
+  }
+  async function completion(body: Record<string, unknown>, timeout: number) {
+    return call(
+      '/v2/chat/completions',
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      },
+      timeout,
+    )
+  }
+  async function chatText(input: {
+    model: string
+    messages: { role: 'system' | 'user' | 'assistant'; content: string }[]
+    maxTokens: number
+  }): Promise<string> {
+    const response = await completion({ model: input.model, messages: input.messages, max_tokens: input.maxTokens }, 25_000)
+    let data: any
+    try {
+      data = await response.json()
+    } catch {
+      throw new SarvamError('Sarvam returned an invalid reply.', undefined, true)
+    }
+    const content = data?.choices?.[0]?.message?.content
+    if (typeof content !== 'string' || !content.trim())
+      throw new SarvamError('Sarvam returned an empty reply. Please try again.', undefined, true)
+    return content.trim()
   }
   async function speak(input: { text: string; language: Language }): Promise<{ audios: string[] }> {
     const response = await call('/text-to-speech', {
@@ -137,5 +160,5 @@ export function createSarvam(options: Options) {
     const value: any = await response.json()
     return Array.isArray(value?.words) ? value.words : []
   }
-  return { chatJson, speak, words }
+  return { chatJson, chatText, speak, words }
 }

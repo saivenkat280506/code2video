@@ -17,6 +17,10 @@ function positive(name: string, fallback: number) {
 }
 
 export async function POST(request: Request) {
+  const last = new URL(request.url).pathname.split('/').filter(Boolean).at(-1) ?? ''
+  const path = `/api/${last}`
+  if (path === '/api/chat' && (!process.env.CHATS_PER_VISITOR || !process.env.CHATS_PER_DAY || !process.env.CHATS_TOTAL))
+    return reply(503, { error: 'Chat is not switched on yet.' })
   const apiKey = process.env.SARVAM_API_KEY
   const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL
   const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN
@@ -56,14 +60,17 @@ export async function POST(request: Request) {
   } catch {
     return reply(400, { error: 'Request body must be valid JSON.' })
   }
-  const last = new URL(request.url).pathname.split('/').filter(Boolean).at(-1) ?? ''
-  const path = `/api/${last}`
   const ip =
     request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip')?.trim() || undefined
   const limits = {
     visitor: positive('VIDEOS_PER_VISITOR', 3),
     daily: positive('VIDEOS_PER_DAY', 40),
     total: positive('VIDEOS_TOTAL', 300),
+  }
+  const chatLimits = {
+    visitor: positive('CHATS_PER_VISITOR', 20),
+    daily: positive('CHATS_PER_DAY', 400),
+    total: positive('CHATS_TOTAL', 3000),
   }
   try {
     const result = await handlePublic(
@@ -78,7 +85,7 @@ export async function POST(request: Request) {
         sarvam: createSarvam({ apiKey }),
         counters: createCounters({ url, token }),
         secret: createHmac('sha256', apiKey).update('code2video-public-ticket-v1').digest(),
-        limits,
+        limits: path === '/api/chat' ? chatLimits : limits,
       },
     )
     return reply(result.status, result.body)

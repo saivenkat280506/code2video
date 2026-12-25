@@ -2,10 +2,10 @@
  * Code2Video inside Sarvam Harness. The engine and the page are the ones in the repository's code2video folder;
  * this file only gives them the harness's authenticated Sarvam routes, so the key never reaches the browser.
  */
-import page from '../../../../../code2video/web/index.html?raw'
+import page from '../../../../../code2video/web/video.html?raw'
 import stageScript from '../../../../../code2video/web/stage.js?raw'
 import '../../../../../code2video/web/style.css'
-import './embedded.css'
+import '../../../../../code2video/web/embedded.css'
 import { handleApi } from '../../../../../code2video/src/api.ts'
 import { createSarvam } from '../../../../../code2video/src/sarvam.ts'
 

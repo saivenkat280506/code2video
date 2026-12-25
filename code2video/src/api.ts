@@ -3,6 +3,7 @@ import { SarvamError } from './sarvam.ts'
 import { plan } from './director.ts'
 import { voiceover } from './voice.ts'
 import { codeScene } from './coder.ts'
+import { chat } from './chat.ts'
 import type { Language, Look, Scene, SceneCode, SceneRequest } from './types.ts'
 
 const languages: Language[] = ['te-IN', 'hi-IN', 'en-IN']
@@ -28,6 +29,7 @@ function validCode(v: any): SceneCode {
 export async function handleApi(path: string, body: unknown, sarvam: any) {
   try {
     if (!obj(body)) return json(400, { error: 'Request body must be a JSON object.' })
+    if (path === '/api/chat') return json(200, await chat({ messages: body.messages }, sarvam))
     if (path === '/api/plan') {
       const topic = text(body.topic, 3, 1500, 'topic')
       if (!languages.includes(body.language)) throw new Error('language must be te-IN, hi-IN, or en-IN.')
@@ -72,7 +74,7 @@ export async function handleApi(path: string, body: unknown, sarvam: any) {
     if (!known) console.error('Unexpected failure:', e)
     const message = known ? (e as Error).message : 'Something went wrong on the server. Try again.'
     const status =
-      /^topic |^text |^language |^duration |^scene |^look |^previous |^problems |^heading |^visual |^narration |^item /.test(
+      /^message|^topic |^text |^language |^duration |^scene |^look |^previous |^problems |^heading |^visual |^narration |^item /.test(
         message,
       )
         ? 400
