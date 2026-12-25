@@ -1,17 +1,24 @@
+import { languageButtons, languagesOf, short } from '/langs.js'
+
 const $ = (id) => document.getElementById(id)
 const player = $('demo-player')
 const panel = $('player-panel')
 const empty = $('empty-player')
 let samples = []
+/** The language chosen for the videos, as a short code. Empty means each video's own. */
+let lang = ''
 
-function shareUrl(id) {
+const languageFor = (sample) => (languagesOf(sample).includes(lang) ? lang : '')
+
+function shareUrl(sample) {
   const url = new URL('/demo', location.origin)
-  url.searchParams.set('video', id)
+  url.searchParams.set('video', sample.id)
+  if (languageFor(sample)) url.searchParams.set('lang', lang)
   return url
 }
 
 function choose(sample, { writeHistory = true, scroll = false } = {}) {
-  const url = shareUrl(sample.id)
+  const url = shareUrl(sample)
   if (writeHistory) history.pushState({ video: sample.id }, '', `${url.pathname}${url.search}`)
   for (const card of document.querySelectorAll('.demo-card')) {
     const selected = card.dataset.video === sample.id
@@ -23,12 +30,33 @@ function choose(sample, { writeHistory = true, scroll = false } = {}) {
   panel.hidden = false
   empty.hidden = true
   player.title = `Playing ${sample.title}`
-  player.src = `/video.html?demo=1&sample=${encodeURIComponent(sample.id)}`
-  if (scroll) panel.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const code = languageFor(sample)
+  player.src = `/video.html?demo=1&sample=${encodeURIComponent(sample.id)}${code ? `&lang=${code}` : ''}`
+  const codes = languagesOf(sample)
+  const row = $('player-languages')
+  row.hidden = codes.length < 2
+  row.replaceChildren(...languageButtons(codes, code || short(sample.lang), (next) => chooseLanguage(sample, next)))
+  updateLinks()
+  if (scroll) panel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
 }
 
-async function copyLink(id, button) {
-  const url = shareUrl(id).href
+function chooseLanguage(sample, code) {
+  lang = code
+  const url = shareUrl(sample)
+  history.replaceState({ video: sample.id }, '', `${url.pathname}${url.search}`)
+  choose(sample, { writeHistory: false })
+  $('player-languages').querySelector(`[data-lang="${code}"]`)?.focus()
+}
+
+function updateLinks() {
+  for (const card of document.querySelectorAll('.demo-card')) {
+    const url = shareUrl(samples.find((item) => item.id === card.dataset.video))
+    card.querySelector('.card-actions a').href = `${url.pathname}${url.search}`
+  }
+}
+
+async function copyLink(sample, button) {
+  const url = shareUrl(sample).href
   try {
     await navigator.clipboard.writeText(url)
     button.textContent = 'Copied'
@@ -71,7 +99,8 @@ function card(sample) {
   const title = document.createElement('strong')
   title.textContent = sample.title
   const meta = document.createElement('small')
-  meta.textContent = `${language} · ${length}`
+  const count = languagesOf(sample).length
+  meta.textContent = `${count > 1 ? `${count} languages` : language} · ${length}`
   if (sample.lang) title.lang = sample.lang
   main.append(title, meta)
   main.addEventListener('click', () => choose(sample, { scroll: true }))
@@ -79,7 +108,7 @@ function card(sample) {
   const actions = document.createElement('div')
   actions.className = 'card-actions'
   const link = document.createElement('a')
-  const url = shareUrl(sample.id)
+  const url = shareUrl(sample)
   link.href = `${url.pathname}${url.search}`
   link.textContent = 'Share'
   link.setAttribute('aria-label', `Open share link for ${sample.title}`)
@@ -88,20 +117,22 @@ function card(sample) {
   copy.className = 'copy-link'
   copy.textContent = 'Copy link'
   copy.setAttribute('aria-label', `Copy share link for ${sample.title}`)
-  copy.addEventListener('click', () => copyLink(sample.id, copy))
+  copy.addEventListener('click', () => copyLink(sample, copy))
   actions.append(link, copy)
   article.append(play, main, actions)
   return article
 }
 
 function showFromUrl() {
-  const id = new URLSearchParams(location.search).get('video')
-  const sample = samples.find((item) => item.id === id)
+  const params = new URLSearchParams(location.search)
+  const sample = samples.find((item) => item.id === params.get('video'))
+  lang = short(params.get('lang'))
   if (sample) choose(sample, { writeHistory: false })
   else {
     panel.hidden = true
     empty.hidden = false
     for (const card of document.querySelectorAll('.demo-card')) card.setAttribute('aria-current', 'false')
+    updateLinks()
   }
 }
 

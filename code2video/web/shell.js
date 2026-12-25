@@ -8,7 +8,7 @@ const welcome = $('welcome')
 
 const PAGES = ['chat', 'video', 'desktop']
 function show() {
-  const page = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'video'
+  const page = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'chat'
   for (const id of PAGES) $(id).hidden = id !== page
   for (const link of document.querySelectorAll('.item')) {
     if (link.hash === `#${page}`) link.setAttribute('aria-current', 'page')
