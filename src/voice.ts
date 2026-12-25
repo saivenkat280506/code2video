@@ -58,7 +58,7 @@ export async function voiceover(
   const result = await sarvam.speak(input)
   const audio = result.audios?.[0]
   if (!audio) throw new Error('Sarvam returned no audio.')
-  let bytes: Uint8Array
+  let bytes: Uint8Array<ArrayBuffer>
   try {
     bytes = Uint8Array.from(atob(audio), (c) => c.charCodeAt(0))
   } catch {

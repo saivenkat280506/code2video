@@ -70,7 +70,7 @@ function normalise(raw: any, language: Language): Storyboard {
     throw new Error(`the narration must be in ${LANGUAGES[language].name}`)
   const l = raw.look ?? {}
   const colors = ['bg', 'ink', 'accent', 'soft'] as const
-  const candidate: Look = Object.fromEntries(colors.map((k) => [k, typeof l[k] === 'string' ? l[k].toLowerCase() : ''])) as Look
+  const candidate = Object.fromEntries(colors.map((k) => [k, typeof l[k] === 'string' ? l[k].toLowerCase() : ''])) as unknown as Look
   const good = colors.every((k) => /^#[0-9a-f]{6}$/.test(candidate[k])) && contrast(candidate.bg, candidate.ink) >= 4.5
   const title = String(raw.title ?? '').trim()
   if (!title) throw new Error('Invalid title')
