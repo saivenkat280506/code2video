@@ -121,6 +121,7 @@ header {
 }
 /* Framed in the website, the page sits beside the website's own menu. */
 .framed header,
+.demo #languages,
 .demo #form,
 .demo #samples {
   display: none;

@@ -79,6 +79,7 @@ A timeline named tl exists. Do not create one, and do not use GSAP, CSS animatio
 props: x, y, scale, scaleX, scaleY, rotation, opacity, width, height, left, top, color, backgroundColor, fill, stroke, transformOrigin.
 ease: linear, power1-4 .in .out .inOut, back.out, elastic.out, bounce.out, expo.out, sine.inOut. "at" is seconds from the scene start, always a number.
 - data-depth="0.3" to "2" on a <g> makes it drift with the camera: small numbers for far things, large for near ones. Use 2 or 3 layers.
+- A glow or flash goes behind its object and is see-through, with an opacity of at most 0.35. Nothing may cover the main object.
 - Never animate an element that has a transform attribute. Wrap it in a <g> and animate that.
 - "words" gives the second at which each word is spoken. Make each part appear or change on the word that names it.
 - The main object is on screen within 0.6 seconds. Something new happens at least every 1.5 seconds, and it shows the idea: things flow, grow, fill, open, rise or change colour, and do not only fade in. Finish 0.8 seconds before the end.

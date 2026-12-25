@@ -225,7 +225,8 @@ function begin(message) {
   status('')
   $('making').textContent = message
   // Inside another page's frame this would scroll that page.
-  if (!hero) $('studio').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' })
+  // Inside another page this would scroll that page too.
+  if (!hero && !demoMode) $('studio').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' })
   return run.signal
 }
 
