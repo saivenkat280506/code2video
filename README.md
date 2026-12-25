@@ -25,15 +25,15 @@ Code2Video writes a narrated video as code, and your browser plays it. No video 
 
 | Sarvam product | Its job here | Code |
 |---|---|---|
-| **Sarvam 105B** | Writes the script and storyboard, and polishes translations | [`director.ts`](code2video/src/director.ts), [`translate.ts`](code2video/src/translate.ts) |
-| **Token Factory** (GLM 5.3 Flash) | Draws the objects and writes each scene as code | [`coder.ts`](code2video/src/coder.ts) |
-| **Bulbul v4 Flash** | Narrates with a speaker of that language | [`voice.ts`](code2video/src/voice.ts) |
-| **Saaras v4** | Times every word for the captions, and checks a cloned voice | [`voice.ts`](code2video/src/voice.ts), [`inputs.ts`](code2video/src/inputs.ts) |
-| **Mayura** | Translates a finished video | [`translate.ts`](code2video/src/translate.ts) |
-| **Sarvam Prism** | Looks for wrong facts and contradictions in the script | [`script-check.ts`](code2video/src/script-check.ts) |
-| **Dictate** | Turns a spoken topic into a clean sentence | [`inputs.ts`](code2video/src/inputs.ts) |
-| **Document AI** | Reads a photo or PDF page | [`inputs.ts`](code2video/src/inputs.ts) |
-| **Content Studio** (instant voice cloning) | Narrates in your own voice. The clip is not saved as a voice | [`inputs.ts`](code2video/src/inputs.ts) |
+| **Sarvam 105B** | Writes the script and storyboard, and polishes translations | [`director.ts`](src/director.ts), [`translate.ts`](src/translate.ts) |
+| **Token Factory** (GLM 5.3 Flash) | Draws the objects and writes each scene as code | [`coder.ts`](src/coder.ts) |
+| **Bulbul v4 Flash** | Narrates with a speaker of that language | [`voice.ts`](src/voice.ts) |
+| **Saaras v4** | Times every word for the captions, and checks a cloned voice | [`voice.ts`](src/voice.ts), [`inputs.ts`](src/inputs.ts) |
+| **Mayura** | Translates a finished video | [`translate.ts`](src/translate.ts) |
+| **Sarvam Prism** | Looks for wrong facts and contradictions in the script | [`script-check.ts`](src/script-check.ts) |
+| **Dictate** | Turns a spoken topic into a clean sentence | [`inputs.ts`](src/inputs.ts) |
+| **Document AI** | Reads a photo or PDF page | [`inputs.ts`](src/inputs.ts) |
+| **Content Studio** (instant voice cloning) | Narrates in your own voice. The clip is not saved as a voice | [`inputs.ts`](src/inputs.ts) |
 
 ## How it works
 
@@ -59,44 +59,28 @@ Self Review looks for blank scenes, broken code, tiny or overlapping text, text 
 
 | Path | What is there |
 |---|---|
-| [`code2video/src`](code2video/src) | Every step above, and the local server |
-| [`code2video/api`](code2video/api), [`public.ts`](code2video/src/public.ts) | The public site's function, with its limits and signed tickets |
-| [`code2video/web`](code2video/web) | The page, the timeline and Self Review ([`stage.js`](code2video/web/stage.js)) |
-| [`sarvam-harness/apps/web/sarvam/code2video`](sarvam-harness/apps/web/sarvam/code2video) | Code2Video inside the harness |
-
-## Built before the hackathon: Sarvam Harness
-
-Code2Video also runs inside Sarvam Harness, an AI agent app for desktop and web that I made before 25 December 2026. It has coding and general agents, voice mode, file editing with change review, a terminal, and Sarvam's speech, translation and document tools.
-
-[EARLIER-WORK.md](EARLIER-WORK.md) lists exactly what is old, what is new and what it builds on.
-
-![Sarvam Harness home](docs/screenshots/01-home.png)
+| [`src`](src) | Every step above, and the local server |
+| [`api`](api), [`public.ts`](src/public.ts) | The public site's function, with its limits and signed tickets |
+| [`web`](web) | The page, the timeline and Self Review ([`stage.js`](web/stage.js)) |
 
 ## Run it
 
-You need Node.js 24 and a [Sarvam API key](https://indus.sarvam.ai).
-
-**Code2Video on its own.** Nothing to install:
+You need Node.js 24 and a [Sarvam API key](https://indus.sarvam.ai). There is nothing to install.
 
 ```bash
 git clone https://github.com/saivenkat280506/code2video.git
-cd code2video/code2video
-cp .env.example .env   # then add your key
-npm start
-```
-
-**The whole harness**, with Code2Video in the sidebar. This also needs [pnpm](https://pnpm.io) 11:
-
-```bash
 cd code2video
 cp .env.example .env   # then add your key
-cd sarvam-harness
-pnpm install
-pnpm run build
-node --env-file-if-exists=../.env --import tsx/esm apps/cli/src/bin.ts web
+npm start              # opens on http://localhost:4848
 ```
 
-Tests: `npm test` inside `code2video/code2video`.
+Tests, which need no key: `npm test`.
+
+## Also by me: Sarvam Harness
+
+**[Sarvam Harness](https://github.com/saivenkat280506/Sarvam-harness)** is an AI agent app for desktop and web, centred on Sarvam's models. I made it before the hackathon, on top of [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (MIT). It is not part of this entry.
+
+All the code in this repository was written from 25 December 2026. On the first day it also held a copy of Sarvam Harness, which was removed that evening and is still in the history.
 
 ## Safety
 
@@ -104,11 +88,10 @@ Tests: `npm test` inside `code2video/code2video`.
 - Your Sarvam key stays on the server side and is never sent to the browser.
 - Topics, scripts, recordings and pages are sent to Sarvam. Document AI keeps an uploaded page for up to 8 days.
 - Your own voice is used only after you tick a box to agree. The clip stays in your browser tab and is sent with each scene; no voice is saved.
-- The harness can run commands on your computer. Use an ask-first permission mode, and do not put it on the public internet.
 
 ## The web version
 
-The site has Code2Video, its demos and a small chat from Sarvam Harness. It has no coding agent, because the full harness can run commands and must not be put on a public server.
+The site has Code2Video, its demos and a small chat.
 
 Strangers must not be able to spend the project's Sarvam credits, so the server checks every request:
 
@@ -117,7 +100,7 @@ Strangers must not be able to spend the project's Sarvam credits, so the server 
 - Visitor addresses are never stored, only a code that changes every day.
 - If the limits cannot be checked, no video is made.
 
-To run your own copy, deploy the inner `code2video` folder to Vercel, add an Upstash Redis store, and set `SARVAM_API_KEY`.
+To run your own copy, deploy this repository to Vercel, add an Upstash Redis store, and set `SARVAM_API_KEY`.
 
 ## Known limits
 
@@ -128,4 +111,4 @@ To run your own copy, deploy the inner `code2video` folder to Vercel, add an Ups
 
 ## Licence and credits
 
-Code2Video is [MIT](LICENSE). Its letters are [Anek](https://github.com/EkType/Anek) by Ek Type, under the [SIL Open Font License](code2video/web/fonts/ANEK-LICENSE.txt). Sarvam Harness is built on DeepSeek Harness, used under its [MIT licence](sarvam-harness/LICENSE).
+Code2Video is [MIT](LICENSE). Its letters are [Anek](https://github.com/EkType/Anek) by Ek Type, under the [SIL Open Font License](web/fonts/ANEK-LICENSE.txt).
