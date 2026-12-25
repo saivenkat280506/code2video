@@ -357,7 +357,24 @@
     }
     for (const use of art.querySelectorAll('use')) {
       const id = (use.getAttribute('href') ?? use.getAttribute('xlink:href') ?? '').slice(1)
-      if (!document.getElementById(id)) problems.add(`<use href="#${id}"> could not be drawn, because the cast has no "${id}"`)
+      const symbol = document.getElementById(id)
+      if (!symbol) {
+        problems.add(`<use href="#${id}"> could not be drawn, because the cast has no "${id}"`)
+        continue
+      }
+      if (symbol.localName !== 'symbol') continue
+      // A copy in place of the reference, because labels and motion cannot reach inside a <use>.
+      const group = document.createElementNS('http://www.w3.org/2000/svg', 'g'),
+        copy = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+      for (const { name, value } of [...use.attributes])
+        if (/^(x|y|width|height)$/.test(name)) copy.setAttribute(name, value)
+        else if (!/href$/.test(name)) group.setAttribute(name, value)
+      copy.setAttribute('viewBox', symbol.getAttribute('viewBox'))
+      copy.setAttribute('overflow', 'visible')
+      copy.dataset.cast = id
+      copy.append(...[...symbol.childNodes].map((node) => node.cloneNode(true)))
+      group.append(copy)
+      use.replaceWith(group)
     }
     leaders = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
     leaders.id = 'leaders'
@@ -369,6 +386,14 @@
       try {
         part = tag.dataset.for && [...art.querySelectorAll(tag.dataset.for)].find((el) => el !== tag && !el.contains(tag))
       } catch {}
+      // A label that means a named part points at that part, also when the code chose the whole object.
+      const means = (tag.dataset.means ?? '').trim().toLowerCase().replace(/[\s_]+/g, '-')
+      if (means) {
+        const inside = [...(part ?? art).querySelectorAll('[data-cast] [class]')].find((el) =>
+          el.classList.contains(`${el.closest('[data-cast]').dataset.cast}-${means}`),
+        )
+        if (inside) part = inside
+      }
       tags.push({ tag, part })
       const line = document.createElementNS('http://www.w3.org/2000/svg', 'g')
       line.innerHTML = `<path fill="none" stroke="var(--bg)" stroke-width="10" stroke-opacity=".55" stroke-linecap="round"/><path fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><circle r="8" fill="var(--ink)" stroke="var(--bg)" stroke-width="3"/>`
@@ -390,7 +415,8 @@
     return [between(x, cx - box.width * 0.2, cx + box.width * 0.2), between(y, cy - box.height * 0.2, cy + box.height * 0.2)]
   }
   /**
-   * Finds where each line should end: painted ground inside the part, not the empty corner of its box. Kept as a
+   * Finds where each line should end: painted ground inside the part, not the empty corner of its box, and on the
+   * body of a thing rather than on a small detail of it, such as a window. Kept as a
    * share of the part's box, so it follows the part. Measured at the end of the scene, when everything is in place.
    */
   function aim() {
@@ -400,19 +426,25 @@
       const from = tag.getBoundingClientRect(),
         box = part.getBoundingClientRect()
       const [cx, cy] = [from.left + from.width / 2, from.top + from.height / 2]
+      const area = (el) => {
+        const { width, height } = el.getBoundingClientRect()
+        return width * height
+      }
+      const top = (px, py) => {
+        const el = document.elementsFromPoint(px, py).find((e) => art.contains(e) && !e.closest('.tag'))
+        return el && part.contains(el) ? el : undefined
+      }
+      const largest = Math.max(1, ...[part, ...part.querySelectorAll('*')].filter((el) => el instanceof SVGGeometryElement).map(area))
       let best = Infinity
       for (let i = 1; i < 10; i++)
         for (let j = 1; j < 10; j++) {
           const x = box.left + (box.width * i) / 10,
             y = box.top + (box.height * j) / 10
-          const on = (px, py) => {
-            const el = document.elementsFromPoint(px, py).find((e) => art.contains(e) && !e.closest('.tag'))
-            return el && part.contains(el)
-          }
-          if (!on(x, y)) continue
+          const hit = top(x, y)
+          if (!hit) continue
           // A point well inside the part reads better than one on its rim.
-          const inside = [[-14, 0], [14, 0], [0, -14], [0, 14]].filter(([dx, dy]) => on(x + dx, y + dy)).length
-          const far = Math.hypot(x - cx, y - cy) + (4 - inside) * 60
+          const inside = [[-14, 0], [14, 0], [0, -14], [0, 14]].filter(([dx, dy]) => top(x + dx, y + dy)).length
+          const far = Math.hypot(x - cx, y - cy) + (4 - inside) * 60 + (1 - Math.min(1, area(hit) / largest)) * 320
           if (far < best) {
             best = far
             entry.at = [i / 10, j / 10]
@@ -531,7 +563,7 @@
         break
       }
     }
-    for (const { tag, part } of tags) {
+    for (const { tag, part, at } of tags) {
       const text = tag.textContent.trim().slice(0, 40)
       if (shown(tag) < 0.35) continue
       const edge = tag.getBoundingClientRect()
@@ -539,6 +571,8 @@
         found.add(`the label "${text}" is too close to the edge of the screen; move it inwards`)
       if (!part) found.add(`the label "${text}" points at nothing; set data-for to a selector for the part it names`)
       else if (shown(part) < 0.3) found.add(`the label "${text}" points at something that is hidden`)
+      else if (!at && !(part instanceof SVGGeometryElement && getComputedStyle(part).fill === 'none'))
+        found.add(`the label "${text}" points at something that is covered by other shapes at the end; point it at a part that can be seen`)
       else {
         const a = tag.getBoundingClientRect(),
           b = part.getBoundingClientRect()

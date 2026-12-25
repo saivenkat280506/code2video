@@ -86,6 +86,8 @@ export interface ArtRequest {
 export interface Art {
   symbols: string
   drawn: string[]
+  /** The parts of each drawing that a label can point at, such as { boat: ['hull', 'sail'] }. */
+  parts: Record<string, string[]>
 }
 /** POST /api/voice */
 export interface VoiceRequest {
@@ -99,6 +101,8 @@ export interface SceneRequest {
   language: Language
   duration: number
   cast: Prop[]
+  /** The named parts of each drawing, as /api/art gave them. */
+  parts?: Record<string, string[]>
   /** When each word of the narration starts, in seconds. */
   times?: number[]
   previous?: SceneCode

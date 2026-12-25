@@ -56,7 +56,7 @@ const STYLES = {
   poster: {
     css: `.lift{filter:drop-shadow(9px 9px 0 color-mix(in srgb,#000 34%,transparent))}
 #head h1{text-transform:uppercase;letter-spacing:-.02em}#head i{height:18px}
-#panel{--edge:9%}.l-left #panel,.l-right #panel{background:var(--soft)}.l-left #panel{clip-path:polygon(var(--edge) 0,100% 0,100% 100%,0 100%)}.l-right #panel{clip-path:polygon(0 0,100% 0,calc(100% - var(--edge)) 100%,0 100%)}
+#panel{--edge:9%}.l-left #panel,.l-right #panel{background:color-mix(in oklab,var(--soft) 45%,var(--bg))}.l-left #panel{clip-path:polygon(var(--edge) 0,100% 0,100% 100%,0 100%)}.l-right #panel{clip-path:polygon(0 0,100% 0,calc(100% - var(--edge)) 100%,0 100%)}
 .tag{background:var(--ink);color:var(--bg);font-weight:750;box-shadow:6px 6px 0 color-mix(in srgb,#000 30%,transparent)}`,
     back: `<svg width="1280" height="720"><defs><pattern id="k-dots" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="11" cy="11" r="5" fill="var(--soft)"/></pattern><linearGradient id="k-fade" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="k-mask"><rect x="-60" y="380" width="1400" height="380" fill="url(#k-fade)"/></mask></defs>
 <g data-depth=".3" fill="var(--soft)" fill-opacity=".34">${Array.from({ length: 12 }, (_, i) => `<path d="M640 330L${640 + 1100 * Math.cos((i * Math.PI) / 6)} ${330 + 1100 * Math.sin((i * Math.PI) / 6)}L${640 + 1100 * Math.cos((i * Math.PI) / 6 + 0.26)} ${330 + 1100 * Math.sin((i * Math.PI) / 6 + 0.26)}Z"/>`).join('')}</g>

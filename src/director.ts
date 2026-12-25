@@ -81,7 +81,7 @@ SCREEN
 ${Object.entries(ART_STYLES)
   .map(([style, { when }]) => `  ${style} (${when}): ${Object.keys(PALETTES[style as keyof typeof PALETTES]).map((x) => `"${style}/${x}"`).join(', ')}`)
   .join('\n')}
-- cast: 2 to 4 objects that the video needs, the main one first. An illustrator draws each one once and every scene reuses it, so the main object must appear in at least 3 scenes. id is one English word, such as "boat". draw says exactly what it looks like: its parts, the side it is seen from and what makes it Indian where that fits. One object each, no scenery, no text.
+- cast: 2 to 4 objects that the video needs, the main one first. An illustrator draws each one once and every scene reuses it, so the main object must appear in at least 3 scenes. id is one English word, such as "boat". draw says exactly what it looks like: its parts (with every part that an item will name), the side it is seen from and what makes it Indian where that fits. One object each, no scenery, no text.
 - layout: where the picture goes. Never the same one twice in a row.
 ${Object.entries(LAYOUTS)
   .map(([name, { heading, use }]) => `  "${name}": heading ${heading}; for ${use}`)

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { access, readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { symbolFrom } from '../src/coder.ts'
+import { stageGuide } from '../src/stage-guide.ts'
+import { partsOf, symbolFrom } from '../src/coder.ts'
 import { normaliseStoryboard } from '../src/director.ts'
 import { LANGUAGES, LANGUAGE_CODES } from '../src/languages.ts'
 import { LAYOUTS, PALETTES, layoutsFrom, lookFrom } from '../src/looks.ts'
@@ -83,4 +84,13 @@ test('a drawing may hold plain shapes only', () => {
     undefined,
   ])
     assert.equal(symbolFrom('boat', bad), undefined)
+})
+test('a drawing keeps the names of its parts, so that a label can point at one', () => {
+  const shape = '<path d="M20 230H380L330 340Q200 362 70 340Z" fill="var(--accent)"/>'
+  const drawing = symbolFrom('boat', `<g data-part="Hull" class="x">${shape}${shape}</g><g data-part='main sail'>${shape}</g><g data-part="a&quot;b">${shape}</g>`)!
+  assert.match(drawing, /<g class="boat-hull">/)
+  assert.doesNotMatch(drawing, /data-part|class="x"/)
+  assert.deepEqual(partsOf('boat', drawing), ['hull', 'main-sail'])
+  const guide = stageGuide(lookFrom('paper/mango', 't'), 'left', [{ id: 'boat', draw: 'a boat' }], { boat: ['hull', 'main-sail'] })
+  assert.match(guide, /Its parts: \.boat-hull, \.boat-main-sail/)
 })
