@@ -1,0 +1,158 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createSarvam } from '../src/sarvam.ts'
+import { handleApi, requestOriginAllowed } from '../src/server.ts'
+import { wavDuration, mapCaptionWords } from '../src/voice.ts'
+import { checkCode } from '../src/coder.ts'
+import { normaliseStoryboard } from '../src/director.ts'
+import { once } from 'node:events'
+
+test('API validates inputs before calling providers', async () => {
+  const r = await handleApi('/api/plan', { topic: 'no', language: 'te-IN' }, {})
+  assert.equal(r.status, 400)
+  const v = await handleApi('/api/voice', { text: 'hello', language: 'xx' }, {})
+  assert.equal(v.status, 400)
+})
+test('Sarvam retries rate limits and hides upstream body and key', async () => {
+  let calls = 0
+  const s = createSarvam({
+    apiKey: 'SECRET',
+    delay: async () => {},
+    fetch: async () => {
+      calls++
+      return calls < 3
+        ? new Response('SECRET upstream detail', { status: 429 })
+        : new Response(
+            JSON.stringify({
+              choices: [{ finish_reason: 'stop', message: { content: 'extra ```json\n{"ok":true}\n``` tail' } }],
+            }),
+            { status: 200 },
+          )
+    },
+  })
+  assert.deepEqual(await s.chatJson({ model: 'x', system: 's', user: 'u', maxTokens: 2 }), { ok: true })
+  assert.equal(calls, 3)
+  const bad = createSarvam({ apiKey: 'SECRET', fetch: async () => new Response('SECRET private body', { status: 402 }) })
+  await assert.rejects(
+    () => bad.chatJson({ model: 'x', system: '', user: '', maxTokens: 2 }),
+    (e) => e.message === 'Sarvam credits have run out.' && !e.message.includes('SECRET'),
+  )
+})
+test('WAV chunk walk reads byte rate and data size', () => {
+  const b = new Uint8Array(12 + 8 + 16 + 8 + 8)
+  const v = new DataView(b.buffer)
+  const put = (at, s) => [...s].forEach((c, i) => (b[at + i] = c.charCodeAt(0)))
+  put(0, 'RIFF')
+  put(8, 'WAVE')
+  put(12, 'fmt ')
+  v.setUint32(16, 16, true)
+  v.setUint16(20, 1, true)
+  v.setUint16(22, 1, true)
+  v.setUint32(24, 8000, true)
+  v.setUint32(28, 8, true)
+  v.setUint16(32, 1, true)
+  v.setUint16(34, 8, true)
+  put(36, 'data')
+  v.setUint32(40, 0, true)
+  assert.equal(wavDuration(b), 1)
+})
+test('captions keep script spelling and map mismatched word counts', () => {
+  assert.deepEqual(
+    mapCaptionWords(
+      'My own text',
+      [
+        { text: 'mine', start: 1, end: 2 },
+        { text: 'text', start: 2, end: 4 },
+      ],
+      5,
+    ).map((x) => x.text),
+    ['My', 'own', 'text'],
+  )
+  assert.deepEqual(
+    mapCaptionWords(
+      'My spelling',
+      [
+        { text: 'my', start: 0.5, end: 1 },
+        { text: 'spelling', start: 1, end: 2 },
+      ],
+      3,
+    ).map((x) => x.text),
+    ['My', 'spelling'],
+  )
+})
+test('code safety catches dangerous code and accepts innocent CSS words', () => {
+  assert.ok(checkCode({ style: 'a{top:10px}', stage: '<div>ok</div>', animation: 'tl.to(".x", {top: 10}, 0)' }).length === 0)
+  assert.ok(checkCode({ style: 'a{color:red}', stage: '<img src="x">', animation: 'console.log("hi")' }).length >= 2)
+})
+test('plan normalisation clamps counts and replaces low contrast look', () => {
+  const scenes = Array.from({ length: 6 }, (_, i) => ({
+    narration: 'ఇది చిన్న మాట.',
+    heading: 'One two three four five six',
+    items: ['one two three four five', 'two'],
+    visual: 'A thing moves.',
+  }))
+  const p = normaliseStoryboard(
+    { title: 'Title', look: { bg: '#ffffff', ink: '#ffffff', accent: 'bad', soft: '#000000' }, scenes },
+    'te-IN',
+  )
+  assert.equal(p.scenes.length, 5)
+  assert.equal(p.scenes[0].id, 's1')
+  assert.equal(p.scenes[0].heading.split(' ').length, 5)
+  assert.equal(p.look.bg, '#10233f')
+})
+test('server rejects hostile Host and Origin', () => {
+  assert.equal(requestOriginAllowed('127.0.0.1:4848', undefined, '4848'), true)
+  assert.equal(requestOriginAllowed('evil.test:4848', undefined, '4848'), false)
+  assert.equal(requestOriginAllowed('127.0.0.1:4848', 'https://evil.test:4848', '4848'), false)
+  assert.equal(requestOriginAllowed('localhost:4848', 'http://localhost:4848', '4848'), true)
+})
+
+test('a script in the wrong language is rejected', () => {
+  const scenes = Array.from({ length: 4 }, () => ({
+    narration: 'ఇది చిన్న మాట.',
+    heading: 'మాట',
+    items: [],
+    visual: 'A thing moves.',
+  }))
+  assert.throws(() => normaliseStoryboard({ title: 'T', look: {}, scenes }, 'hi-IN'), /Hindi/)
+  assert.equal(normaliseStoryboard({ title: 'T', look: {}, scenes }, 'te-IN').scenes.length, 4)
+})
+test('scene code may not loop, but forEach and ordinary words are fine', () => {
+  const code = (animation: string) => ({ style: '.a{top:0}', stage: '<b class="a">x</b>', animation })
+  assert.match(checkCode(code("tl.to('.a',{x:1},0); while(true){}")).join(), /loops/)
+  assert.match(checkCode(code("for(let i=0;i<9;i++) tl.to('.a',{x:i},i)")).join(), /loops/)
+  assert.deepEqual(checkCode(code("['.a'].forEach((s,i)=>tl.from(s,{x:1,transformOrigin:'top'},i))")), [])
+  assert.deepEqual(checkCode(code("tl.from('.top',{y:1},0).from('.for-parent',{x:1},1)")), [])
+})
+test('unexpected faults are not shown to the caller', async () => {
+  const sarvam = {
+    chatJson: async () => {
+      throw new TypeError('secret detail')
+    },
+    speak: async () => {
+      throw new TypeError('secret detail')
+    },
+  }
+  const reply = await handleApi('/api/voice', { text: 'hello', language: 'en-IN' }, sarvam)
+  assert.equal(reply.status, 500)
+  assert.doesNotMatch(JSON.stringify(reply.body), /secret/)
+})
+
+test('a call that is too slow is not repeated', async () => {
+  let calls = 0
+  const slow = (async (_: string, init: RequestInit) => {
+    calls++
+    return new Promise((_resolve, reject) => init.signal!.addEventListener('abort', () => reject(new Error('aborted'))))
+  }) as unknown as typeof fetch
+  const realTimer = globalThis.setTimeout
+  globalThis.setTimeout = ((run: () => void) => realTimer(run, 1)) as typeof setTimeout
+  try {
+    await assert.rejects(
+      createSarvam({ apiKey: 'k', fetch: slow }).chatJson({ model: 'm', system: 's', user: 'u', maxTokens: 9 }),
+      /too long/,
+    )
+  } finally {
+    globalThis.setTimeout = realTimer
+  }
+  assert.equal(calls, 1)
+})

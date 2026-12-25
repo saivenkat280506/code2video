@@ -1,0 +1,385 @@
+:root {
+  --paper: #f3f5ef;
+  --ink: #10233f;
+  --quiet: #56657b;
+  --line: #cfd6d3;
+  --blue: #1f43d8;
+  --amber: #ffb000;
+  --red: #b3261e;
+  --card: #fff;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    17px/1.5 system-ui,
+    -apple-system,
+    'Noto Sans Telugu',
+    'Kohinoor Telugu',
+    'Noto Sans Devanagari',
+    'Kohinoor Devanagari',
+    sans-serif;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px clamp(16px, 4vw, 48px);
+}
+.brand {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.brand span {
+  font-weight: 500;
+  color: var(--quiet);
+  margin-left: 6px;
+}
+a {
+  color: inherit;
+}
+a:hover {
+  color: var(--blue);
+}
+main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: clamp(12px, 4vw, 40px) 16px 80px;
+}
+h1 {
+  font-size: clamp(38px, 7.4vw, 82px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-weight: 850;
+  margin-bottom: 36px;
+  text-wrap: balance;
+}
+label[for] {
+  display: block;
+  font-weight: 650;
+  margin-bottom: 8px;
+}
+textarea {
+  width: 100%;
+  padding: 16px 18px;
+  font: inherit;
+  font-size: 20px;
+  color: inherit;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  resize: vertical;
+}
+textarea::placeholder {
+  color: #6b788a;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+}
+legend {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+fieldset label {
+  cursor: pointer;
+}
+fieldset input {
+  position: absolute;
+  opacity: 0;
+}
+fieldset span {
+  display: block;
+  padding: 10px 18px;
+  border-radius: 99px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+}
+fieldset input:checked + span {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+#create {
+  background: var(--blue);
+  color: #fff;
+  font-weight: 700;
+  padding: 14px 28px;
+  border-radius: 12px;
+}
+#create:hover:enabled {
+  background: #1734ae;
+}
+:focus-visible,
+fieldset input:focus-visible + span {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+}
+#status {
+  min-height: 26px;
+  margin-top: 14px;
+  color: var(--quiet);
+}
+#status.bad {
+  color: var(--red);
+  font-weight: 600;
+}
+#studio {
+  margin-top: 28px;
+}
+#screen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--ink);
+  overflow: hidden;
+  border-radius: 14px 14px 0 0;
+  container-type: inline-size;
+}
+#frames {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 720px;
+  transform-origin: 0 0;
+}
+#frames iframe {
+  position: absolute;
+  inset: 0;
+  width: 1280px;
+  height: 720px;
+  border: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#frames iframe.on {
+  visibility: visible;
+}
+#caption {
+  position: absolute;
+  inset: auto 4% 3.2%;
+  text-align: center;
+  font-size: 3.1cqw;
+  font-weight: 650;
+  line-height: 1.35;
+  color: #fff;
+  pointer-events: none;
+}
+#caption span {
+  display: inline-block;
+  background: rgb(8 16 30 / 0.86);
+  padding: 0.25em 0.7em;
+  border-radius: 0.4em;
+}
+#caption b {
+  color: var(--amber);
+  font-weight: inherit;
+}
+#making {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 6%;
+  color: #dfe6f1;
+  font-size: clamp(18px, 3cqw, 30px);
+  font-weight: 650;
+}
+#making:empty {
+  display: none;
+}
+#big-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: var(--amber);
+  display: grid;
+  place-items: center;
+}
+#big-play[hidden] {
+  display: none;
+}
+#big-play svg {
+  width: 48px;
+  fill: var(--ink);
+}
+#strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #0a182e;
+  color: #fff;
+  border-radius: 0 0 14px 14px;
+}
+#play {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #1d3154;
+  display: grid;
+  place-items: center;
+}
+#play svg {
+  width: 24px;
+  fill: #fff;
+}
+.i-pause,
+.playing .i-play {
+  display: none;
+}
+.playing .i-pause {
+  display: block;
+}
+#clips {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  position: relative;
+}
+.clip {
+  position: relative;
+  height: 44px;
+  min-width: 0;
+  padding: 0;
+  border-radius: 6px;
+  background: #1d3154;
+  overflow: hidden;
+}
+.clip i {
+  position: absolute;
+  inset: 0;
+  background: var(--amber);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.clip.busy::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.22), transparent);
+  animation: pass 1.4s linear infinite;
+}
+@keyframes pass {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+#time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  min-width: 88px;
+  text-align: right;
+}
+h2 {
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin: 28px 0 14px;
+}
+#scenes {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+#scenes li {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+#scenes small {
+  display: block;
+  margin-top: 8px;
+  color: var(--quiet);
+  font-size: 15px;
+}
+#scenes ul {
+  margin: 8px 0 0 18px;
+  padding: 0;
+  font-size: 15px;
+}
+#scenes ul li {
+  background: none;
+  border: 0;
+  padding: 2px 0;
+}
+details {
+  margin-top: 8px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 15px;
+}
+pre {
+  margin-top: 10px;
+  max-height: 320px;
+  overflow: auto;
+  background: #0a182e;
+  color: #dfe6f1;
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.note {
+  margin-top: 18px;
+  color: var(--quiet);
+  font-size: 15px;
+}
+@media (max-width: 560px) {
+  #create {
+    width: 100%;
+  }
+  #caption {
+    font-size: 3.5cqw;
+    bottom: 1.5%;
+  }
+  #time {
+    min-width: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clip.busy::after {
+    animation: none;
+  }
+}
