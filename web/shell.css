@@ -396,15 +396,17 @@ figcaption {
   }
   nav p,
   .brand span,
-  .item svg {
+  .item svg,
+  .item.make-own {
     display: none;
   }
   .brand {
     margin: 0 auto 0 0;
   }
   .item {
-    padding: 9px 12px;
-    font-size: 14.5px;
+    padding: 9px clamp(6px, 2.4vw, 12px);
+    font-size: clamp(13px, 3.6vw, 14.5px);
+    white-space: nowrap;
   }
   main {
     border: 0;

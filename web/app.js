@@ -6,7 +6,6 @@ const params = new URLSearchParams(location.search)
 const demoMode = params.get('demo') === '1'
 /** Sarvam Harness sets this to run the page inside the app; on its own, the page talks to the local server. */
 const host = globalThis.code2videoHost
-if (window.parent !== window) document.body.classList.add('embedded')
 const stageScript = host ? Promise.resolve(host.stageScript) : fetch('stage.js').then((r) => r.text())
 /** A short breath between scenes, in seconds. */
 const TAIL = 0.45

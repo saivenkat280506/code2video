@@ -1,12 +1,29 @@
+/* One design for the page: opened on its own, framed in the website, and inside the harness, which sets the colours from its theme. */
+@font-face {
+  font-family: 'Figtree Variable';
+  src: url('fonts/figtree-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader Variable';
+  src: url('fonts/newsreader-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
 :root {
-  --paper: #f3f5ef;
-  --ink: #10233f;
-  --quiet: #56657b;
-  --line: #cfd6d3;
-  --blue: #1f43d8;
+  --paper: #ffffff;
+  --card: #fafafa;
+  --ink: #141414;
+  --quiet: #666666;
+  --line: #e5e5e5;
+  --line-strong: #d6d6d6;
+  --solid: #141414;
+  --on-solid: #ffffff;
+  --accent: #e6651b;
+  --accent-soft: #feede6;
   --amber: #ffb000;
   --red: #b3261e;
-  --card: #fff;
   color-scheme: light;
 }
 * {
@@ -17,7 +34,8 @@ body {
   background: var(--paper);
   color: var(--ink);
   font:
-    17px/1.5 system-ui,
+    15px/1.5 'Figtree Variable',
+    system-ui,
     -apple-system,
     'Noto Sans Telugu',
     'Kohinoor Telugu',
@@ -29,7 +47,21 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px clamp(16px, 4vw, 48px);
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px 28px 0;
+}
+/* Framed in the website, the page sits beside the website's own menu. */
+.framed header,
+.demo #form,
+.demo #samples {
+  display: none;
+}
+.demo main {
+  padding-top: 0;
+}
+.demo #studio {
+  margin-top: 4px;
 }
 .brand {
   font-weight: 800;
@@ -44,19 +76,23 @@ a {
   color: inherit;
 }
 a:hover {
-  color: var(--blue);
+  color: var(--accent);
 }
 main {
-  max-width: 1040px;
+  max-width: 900px;
   margin: 0 auto;
-  padding: clamp(12px, 4vw, 40px) 16px 80px;
+  padding: 48px 28px 80px;
+}
+h1,
+h2 {
+  font-family: 'Newsreader Variable', Georgia, 'Noto Serif Telugu', 'Noto Serif Devanagari', serif;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 h1 {
-  font-size: clamp(38px, 7.4vw, 82px);
-  line-height: 1;
-  letter-spacing: -0.045em;
-  font-weight: 850;
-  margin-bottom: 36px;
+  font-size: clamp(32px, 4.4vw, 46px);
+  line-height: 1.12;
+  margin-bottom: 28px;
   text-wrap: balance;
 }
 label[for] {
@@ -68,15 +104,15 @@ textarea {
   width: 100%;
   padding: 16px 18px;
   font: inherit;
-  font-size: 20px;
+  font-size: 17px;
   color: inherit;
   background: var(--card);
-  border: 2px solid var(--ink);
+  border: 1px solid var(--line-strong);
   border-radius: 12px;
   resize: vertical;
 }
 textarea::placeholder {
-  color: #6b788a;
+  color: var(--quiet);
 }
 .row {
   display: flex;
@@ -114,9 +150,9 @@ fieldset span {
   background: var(--card);
 }
 fieldset input:checked + span {
-  background: var(--ink);
-  color: #fff;
-  border-color: var(--ink);
+  background: var(--solid);
+  color: var(--on-solid);
+  border-color: var(--solid);
 }
 button {
   font: inherit;
@@ -128,19 +164,24 @@ button:disabled {
   opacity: 0.5;
 }
 #create {
-  background: var(--blue);
-  color: #fff;
+  background: var(--solid);
+  color: var(--on-solid);
   font-weight: 700;
   padding: 14px 28px;
   border-radius: 12px;
 }
 #create:hover:enabled {
-  background: #1734ae;
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 :focus-visible,
 fieldset input:focus-visible + span {
   outline: 3px solid var(--amber);
   outline-offset: 3px;
+}
+textarea:focus-visible {
+  outline: 3px solid var(--accent-soft);
+  outline-offset: 0;
+  border-color: var(--accent);
 }
 #status {
   min-height: 26px;
@@ -157,7 +198,7 @@ fieldset input:focus-visible + span {
 #screen {
   position: relative;
   aspect-ratio: 16 / 9;
-  background: var(--ink);
+  background: #141414;
   overflow: hidden;
   border-radius: 14px 14px 0 0;
   container-type: inline-size;
@@ -209,7 +250,7 @@ fieldset input:focus-visible + span {
   place-items: center;
   text-align: center;
   padding: 6%;
-  color: #dfe6f1;
+  color: #e8e8e8;
   font-size: clamp(18px, 3cqw, 30px);
   font-weight: 650;
 }
@@ -232,14 +273,14 @@ fieldset input:focus-visible + span {
 }
 #big-play svg {
   width: 48px;
-  fill: var(--ink);
+  fill: #141414;
 }
 #strip {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 12px;
-  background: #0a182e;
+  background: #1c1c1c;
   color: #fff;
   border-radius: 0 0 14px 14px;
 }
@@ -248,7 +289,7 @@ fieldset input:focus-visible + span {
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  background: #1d3154;
+  background: #333;
   display: grid;
   place-items: center;
 }
@@ -276,7 +317,7 @@ fieldset input:focus-visible + span {
   min-width: 0;
   padding: 0;
   border-radius: 6px;
-  background: #1d3154;
+  background: #333;
   overflow: hidden;
 }
 .clip i {
@@ -309,7 +350,6 @@ fieldset input:focus-visible + span {
 }
 h2 {
   font-size: 28px;
-  letter-spacing: -0.02em;
   line-height: 1.25;
   margin: 28px 0 14px;
 }
@@ -353,8 +393,8 @@ pre {
   margin-top: 10px;
   max-height: 320px;
   overflow: auto;
-  background: #0a182e;
-  color: #dfe6f1;
+  background: #1c1c1c;
+  color: #e8e8e8;
   padding: 14px;
   border-radius: 8px;
   font-size: 13px;
@@ -367,6 +407,12 @@ pre {
   font-size: 15px;
 }
 @media (max-width: 560px) {
+  header {
+    padding: 16px 16px 0;
+  }
+  main {
+    padding: 32px 16px 64px;
+  }
   #create {
     width: 100%;
   }
