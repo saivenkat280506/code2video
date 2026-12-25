@@ -413,6 +413,10 @@ async function watchIn(language) {
   }
 }
 
+addEventListener('code2video:forget-voice', () => {
+  if (film) film.original.ref = undefined
+})
+
 /** A version with its scenes loaded: one from before, one that came with the sample, or a new one. */
 function versionIn(mine, language, signal) {
   if (!mine.opening.has(language))

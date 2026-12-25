@@ -225,7 +225,10 @@ export async function translateBoard({ board, target }: TranslateRequest, sarvam
     await inTurn(extra)
     if (!sarvam.chatJson) return
     // After a rate limit or an odd answer the draft is still a translation.
-    const kept = await polish(board, (text) => done.get(text) ?? text, target, sarvam.chatJson).catch(() => undefined)
+    const kept = await Promise.race([
+      polish(board, (text) => done.get(text) ?? text, target, sarvam.chatJson).catch(() => undefined),
+      new Promise<undefined>((resolve) => setTimeout(resolve, Math.max(0, Math.min(15_000, ends - Date.now() - deadline / 20)), undefined).unref?.()),
+    ])
     kept?.forEach((text, source) => done.set(source, text))
   }
   let timer: ReturnType<typeof setTimeout> | undefined

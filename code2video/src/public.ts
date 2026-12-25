@@ -19,7 +19,7 @@ type Options = {
 const json = (status: number, body: unknown) => ({ status, body })
 const expired = 'This video has expired. Create it again.'
 const paused = 'Video making is paused right now. The samples below still play.'
-type QuotaResult = { acquired: string[] } | { response: ReturnType<typeof json> }
+type QuotaResult = { refund: () => Promise<void> } | { response: ReturnType<typeof json> }
 function canonical(value: any): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`
   if (value && typeof value === 'object')
@@ -121,7 +121,19 @@ async function reserveQuota(
     await Promise.allSettled(acquired.map((key) => options.counters.give(key)))
     return { response: json(503, { error: config.paused }) }
   }
-  return { acquired }
+  return {
+    /**
+     * Gives this use back after a failure. Only a few times a day, because the calls before a failure were paid for:
+     * without a limit, a request that always fails could spend the owner's credits for ever.
+     */
+    async refund() {
+      try {
+        if (!(await options.counters.take(`${base}:refund:${visitorId}`, 2, dayTtl))) return
+        if (!(await options.counters.take(`${base}:refunds`, Math.max(5, Math.ceil(config.dailyLimit / 4)), dayTtl))) return
+        await Promise.all(acquired.map((key) => options.counters.give(key)))
+      } catch {}
+    },
+  }
 }
 
 export async function handlePublic(path: string, body: any, context: Context, options: Options) {
@@ -156,7 +168,7 @@ export async function handlePublic(path: string, body: any, context: Context, op
     })
     if ('response' in quota) return quota.response
     const result = await handleApi(path, body, options.sarvam)
-    if (result.status >= 500) await Promise.allSettled(quota.acquired.map((key) => options.counters.give(key)))
+    if (result.status >= 500) await quota.refund()
     return result
   }
   const videoQuota = {
@@ -181,7 +193,7 @@ export async function handlePublic(path: string, body: any, context: Context, op
     if ('response' in quota) return quota.response
     const result = await handleApi(path, body, options.sarvam)
     if (result.status !== 200) {
-      await Promise.allSettled(quota.acquired.map((key) => options.counters.give(key)))
+      await quota.refund()
       return result
     }
     const board = result.body as TranslatedBoard
@@ -214,7 +226,7 @@ export async function handlePublic(path: string, body: any, context: Context, op
     const quota = await reserveQuota(options, now, context, videoQuota)
     if ('response' in quota) return quota.response
     const result = await handleApi(path, body, options.sarvam)
-    if (result.status >= 500) await Promise.allSettled(quota.acquired.map((key) => options.counters.give(key)))
+    if (result.status >= 500) await quota.refund()
     if (result.status !== 200) return result
     const storyboard = result.body as Storyboard
     const ticket = sign(
@@ -258,6 +270,10 @@ export async function handlePublic(path: string, body: any, context: Context, op
   delete clean.ticket
   const result = await handleApi(path, clean, options.sarvam)
   // Sarvam was busy and made nothing, so the viewer keeps this use.
-  if (result.status === 500 && String((result.body as any)?.error).includes('(429)')) await options.counters.give(key).catch(() => {})
+  // It is only given back so often, because part of the work may have been paid for.
+  if (result.status === 500 && String((result.body as any)?.error).includes('(429)'))
+    try {
+      if (await options.counters.take(`${key}:busy`, 6, 1800)) await options.counters.give(key)
+    } catch {}
   return result
 }

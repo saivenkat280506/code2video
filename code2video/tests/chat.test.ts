@@ -191,7 +191,7 @@ test('invalid chat is free, counter failure closes, 5xx refunds all, and replies
     secret: 'secret-key',
   })
   assert.equal(upstream.status, 500)
-  assert.deepEqual(returned, taken)
+  assert.deepEqual(returned, taken.filter((key) => !key.includes(':refund')))
   assert.doesNotMatch(JSON.stringify(upstream.body), /secret-key/)
 })
 

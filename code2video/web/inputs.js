@@ -255,6 +255,8 @@ export function setupInputs({ form, topic, setLanguage, post }) {
     clip = undefined
     consent.checked = false
     take.textContent = 'Record'
+    // The open video keeps the voice for its other languages, so it must forget it too.
+    dispatchEvent(new CustomEvent('code2video:forget-voice'))
     say(heard, 'Recording deleted.')
     show()
   }

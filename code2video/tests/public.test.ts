@@ -251,8 +251,8 @@ test('planning 5xx returns every quota and counter keys contain no secret or raw
     secret,
   })
   assert.equal(result.status, 500)
-  assert.equal(keys.length, 3)
-  assert.deepEqual(returned, keys)
+  assert.equal(keys.length, 5)
+  assert.deepEqual(returned, keys.filter((key) => !key.includes(':refund')))
   assert.doesNotMatch(JSON.stringify(result.body), /test-secret|203\.0\.113/)
   assert.doesNotMatch(keys.join('|'), /test-secret|203\.0\.113/)
 })

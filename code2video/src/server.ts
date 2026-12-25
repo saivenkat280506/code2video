@@ -86,7 +86,9 @@ export function createAppServer(options: { apiKey?: string; webRoot?: string; po
       } catch {
         return send(res, 404, 'Not found')
       }
-      const rel = decoded === '/' ? 'index.html' : decoded.replace(/^\/+/, '')
+      const path = decoded.replace(/^\/+|\/+$/g, '')
+      // Vercel opens a folder's index.html by its name alone, so /demo works here too.
+      const rel = !path ? 'index.html' : extname(path) ? path : `${path}/index.html`
       const target = resolve(webRoot, rel)
       if (target !== webRoot && !target.startsWith(webRoot + sep)) return send(res, 404, 'Not found')
       const type = mime[extname(target).toLowerCase()]

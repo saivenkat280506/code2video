@@ -1,10 +1,11 @@
+import { deflateSync } from 'node:zlib'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { handleApi } from '../src/api.ts'
 import { handlePublic } from '../src/public.ts'
 import { memoryCounters } from '../src/limits.ts'
 import { SarvamError } from '../src/sarvam.ts'
-import { bodyLimit, handleInputs, plainText, trimText, cutWav, lastWord } from '../src/inputs.ts'
+import { bodyLimit, handleInputs, plainText, trimText, cutWav, lastWord, pdfPages } from '../src/inputs.ts'
 
 function wav(seconds: number, rate = 16000) {
   const out = Buffer.alloc(44 + Math.round(seconds * rate) * 2)
@@ -147,7 +148,8 @@ test('the public site limits dictations and pages, and refunds failures', async 
   const ask = (path: string, body: unknown, sarvam = fake()) =>
     handlePublic(path, body, { ip: '203.0.113.9', host: 'x.test' }, { sarvam, counters, secret: 's' })
   const down = fake({ '/v2/dictate': new SarvamError('Sarvam took too long to answer.') })
-  for (let i = 0; i < 12; i++) assert.equal((await ask('/api/dictate', clip, down)).status, 500)
+  // Two failures a day are given back.
+  for (let i = 0; i < 2; i++) assert.equal((await ask('/api/dictate', clip, down)).status, 500)
   for (let i = 0; i < 10; i++) assert.equal((await ask('/api/dictate', clip)).status, 200)
   assert.equal((await ask('/api/dictate', clip)).status, 429)
   let job = ''
@@ -174,4 +176,22 @@ test('sounds after the last word of a cloned voice are found and cut', () => {
   const cut = cutWav(wav, 0.5)
   assert.equal(cut.length, 44 + 24000)
   assert.equal(new DataView(cut.buffer).getUint32(40, true), 24000)
+})
+
+test('a recording is measured by its real size, and only a one-page PDF is read', async () => {
+  const wav = (rate: number, seconds: number, byteRate = rate * 2) => {
+    const b = Buffer.alloc(44 + rate * 2 * seconds)
+    b.write('RIFF', 0); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22)
+    b.writeUInt32LE(rate, 24); b.writeUInt32LE(byteRate, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(b.length - 44, 40)
+    return b.toString('base64')
+  }
+  const say = async (audio: string) => (await handleInputs('/api/dictate', { audio, mime: 'audio/wav' }, fake())).status
+  assert.equal(await say(wav(16000, 5)), 200)
+  assert.equal(await say(wav(8000, 60, 96000)), 400)
+  assert.equal(await say(wav(8000, 60)), 400)
+  const page = '/Type /Page /Parent 1 0 R'
+  assert.equal(pdfPages(Buffer.from(`%PDF-1.4 /Type /Pages ${page}`)), 1)
+  assert.equal(pdfPages(Buffer.from(`%PDF-1.4 ${page} ${page}`)), 2)
+  const packed = deflateSync(Buffer.from(`${page} ${page} ${page}`))
+  assert.equal(pdfPages(Buffer.concat([Buffer.from('%PDF-1.5 << /Type /ObjStm /N 3 /Filter /FlateDecode >>\nstream\n'), packed, Buffer.from('\nendstream')])), 3)
 })

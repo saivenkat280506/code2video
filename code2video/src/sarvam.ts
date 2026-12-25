@@ -146,14 +146,14 @@ export function createSarvam(options: Options) {
     const value: any = await response.json()
     return { audios: Array.isArray(value?.audios) ? value.audios : [] }
   }
-  async function words(input: { wav: Blob; language: Language }): Promise<Word[]> {
+  async function words(input: { wav: Blob; language: Language }, timeout = 20_000, retry = true): Promise<Word[]> {
     const form = new FormData()
     form.append('file', input.wav, 'voice.wav')
     form.append('model', 'saaras:v4')
     form.append('mode', 'codemix')
     form.append('language_code', input.language)
     form.append('timestamp_granularity', 'word')
-    const response = await call('/speech-to-text', { method: 'POST', body: form })
+    const response = await call('/speech-to-text', { method: 'POST', body: form }, timeout, retry)
     const value: any = await response.json()
     return Array.isArray(value?.words) ? value.words : []
   }

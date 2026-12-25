@@ -1,5 +1,6 @@
 /** Three other ways in: speak the topic (Dictate), photograph a page (Document AI Parse) and narrate in your own voice (instant cloning).
  *  No Node code here: api.ts imports it, and the Sarvam Harness page uses api.ts. */
+import { constants, inflateSync } from 'node:zlib'
 import { SarvamError } from './sarvam.ts'
 import { voiceover, wavDuration } from './voice.ts'
 import { isLanguage } from './languages.ts'
@@ -41,12 +42,16 @@ function recording(audio: unknown, mime: unknown, min: number, max: number, name
   if (mime !== 'audio/wav') throw new Error(`${name} must be a WAV recording.`)
   // 48 kHz, 16-bit, mono is the most a second can weigh.
   const bytes = decode(audio, max * 96_000 + 1024, name)
-  let seconds: number
-  try {
-    seconds = wavDuration(bytes)
-  } catch {
-    throw new Error(`${name} must be a WAV recording.`)
-  }
+  // Only the plain format that the page makes, and measured by its real size: a header can claim anything.
+  const view = new DataView(bytes.buffer),
+    word = (at: number) => String.fromCharCode(...bytes.subarray(at, at + 4)),
+    rate = bytes.length > 44 ? view.getUint32(24, true) : 0
+  const known =
+    bytes.length > 44 && word(0) === 'RIFF' && word(8) === 'WAVE' && word(12) === 'fmt ' && view.getUint32(16, true) === 16 &&
+    view.getUint16(20, true) === 1 && view.getUint16(22, true) === 1 && view.getUint16(34, true) === 16 && word(36) === 'data' &&
+    rate >= 8000 && rate <= 48000 && view.getUint32(28, true) === rate * 2
+  if (!known) throw new Error(`${name} must be a WAV recording.`)
+  const seconds = (bytes.length - 44) / (rate * 2)
   if (!(seconds >= min && seconds <= max)) throw new Error(`${name} must be ${min} to ${max} seconds long.`)
   return new Blob([bytes], { type: 'audio/wav' })
 }
@@ -57,7 +62,7 @@ function recording(audio: unknown, mime: unknown, min: number, max: number, name
 export async function ownVoice(
   input: { text: string; language: Language },
   ref: any,
-  sarvam: { call: Call; words: (x: any) => Promise<Word[]> },
+  sarvam: { call: Call; words: (x: any, timeout?: number, retry?: boolean) => Promise<Word[]> },
 ) {
   if (!ref || typeof ref !== 'object' || ref.consent !== true) throw new Error('ref needs your consent before your voice is used.')
   const clip = recording(ref.audio, ref.mime, 5, 15, 'ref audio')
@@ -69,16 +74,18 @@ export async function ownVoice(
     form.append('output_audio_codec', 'wav')
     // One fixed rate, so the page can join the scenes.
     form.append('speech_sample_rate', RATE)
-    const response = await sarvam.call('/voices/clone', { method: 'POST', body: form }, 20_000)
+    const response = await sarvam.call('/voices/clone', { method: 'POST', body: form }, 15_000)
     const value: any = await response.json()
     const audio = value?.audio_b64 ?? value?.audio
     if (typeof audio !== 'string') throw new Error('Sarvam returned no audio.')
     return Uint8Array.from(atob(audio), (c) => c.charCodeAt(0))
   }
   // The voice cloning beta can go on making sounds after the last word, or say something else. So we listen to it.
-  for (let attempt = 0; attempt < 2; attempt++) {
+  const began = Date.now()
+  // The public site has 60 seconds, so a second try only starts early.
+  for (let attempt = 0; attempt < 2 && Date.now() - began < 15_000; attempt++) {
     let bytes = await speak()
-    const heard = await sarvam.words({ wav: new Blob([bytes], { type: 'audio/wav' }), language: input.language }).catch(() => [] as Word[])
+    const heard = await sarvam.words({ wav: new Blob([bytes], { type: 'audio/wav' }), language: input.language }, 10_000, false).catch(() => [] as Word[])
     const { last, wrong } = lastWord(input.text, heard)
     if (heard.length && wrong > 0.5) continue
     const words = heard.slice(0, last + 1)
@@ -217,6 +224,28 @@ function firstPage(results: any) {
   return { text: plainText(text), pages: Number(results?.documents?.[0]?.page_count) || pages.length }
 }
 
+/** How many pages a PDF has. Newer files keep their page list inside compressed streams, so those are opened too. */
+export function pdfPages(bytes: Uint8Array): number {
+  const file = Buffer.from(bytes)
+  const text = file.toString('latin1')
+  const count = (part: string) => part.match(/\/Type\s*\/Page(?![A-Za-z])/g)?.length ?? 0
+  let pages = count(text)
+  let room = 20 * MB
+  const streams = /\/Type\s*\/ObjStm[\s\S]{0,300}?stream\r?\n/g
+  for (let found = streams.exec(text); found && room > 0; found = streams.exec(text)) {
+    const start = found.index + found[0].length,
+      end = text.indexOf('endstream', start)
+    try {
+      const inside = inflateSync(file.subarray(start, end < 0 ? undefined : end), { maxOutputLength: Math.min(room, 5 * MB), finishFlush: constants.Z_SYNC_FLUSH })
+      room -= inside.length
+      pages += count(inside.toString('latin1'))
+    } catch {
+      return 0
+    }
+  }
+  return pages
+}
+
 const TYPES: Record<string, { name: string; magic: number[] }> = {
   'image/jpeg': { name: 'page.jpg', magic: [0xff, 0xd8, 0xff] },
   'image/png': { name: 'page.png', magic: [0x89, 0x50, 0x4e, 0x47] },
@@ -243,6 +272,9 @@ async function prepare(path: string, body: any, sarvam: { call: Call }, secret: 
     if (!type) throw new Error('file must be a JPG, PNG or PDF.')
     const bytes = decode(body.file, PAGE_BYTES, 'file')
     if (!type.magic.every((x, i) => bytes[i] === x)) throw new Error('file does not match its type.')
+    // Only the first page is used, but Sarvam would read, and charge for, all of them.
+    const pages = body.mime === 'application/pdf' ? pdfPages(bytes) : 1
+    if (pages !== 1) throw new Error(pages ? `file has ${pages} pages. Save one page on its own, or take a photo of it.` : 'file could not be checked. Take a photo of the page instead.')
     if (body.language !== undefined && !isLanguage(body.language)) throw new Error('language is not supported.')
     return {
       kind: 'start',
@@ -311,7 +343,7 @@ export async function publicInputs(
   path: string,
   body: unknown,
   options: { sarvam: any; counters: { take: Function; give: Function }; secret: Secret; now: number },
-  reserve: (config: any) => Promise<{ acquired: string[] } | { response: Result }>,
+  reserve: (config: any) => Promise<{ refund: () => Promise<void> } | { response: Result }>,
 ): Promise<Result> {
   const ready = await prepare(path, body, options.sarvam, options.secret, options.now)
   if ('refused' in ready) return ready.refused
@@ -338,6 +370,6 @@ export async function publicInputs(
   })
   if ('response' in quota) return quota.response
   const result = await attempt(ready.run)
-  if (result.status !== 200) await Promise.allSettled(quota.acquired.map((key) => options.counters.give(key)))
+  if (result.status !== 200) await quota.refund()
   return result
 }

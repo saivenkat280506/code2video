@@ -206,10 +206,10 @@ test('a translation that fails gives the video back, and a wrong request never t
   const broken = { translate: async () => { throw new SarvamError('Sarvam request failed (429).', 429, true) } }
   const failed = await handlePublic('/api/translate', request(), context, { sarvam: broken, counters, secret })
   assert.equal(failed.status, 500)
-  assert.deepEqual(log.filter((x) => x.startsWith('give')).map((x) => x.slice(5)), log.filter((x) => x.startsWith('take')).map((x) => x.slice(5)))
-  assert.equal(log.length, 6)
+  assert.deepEqual(log.filter((x) => x.startsWith('give')).map((x) => x.slice(5)), log.filter((x) => x.startsWith('take') && !x.includes(':refund')).map((x) => x.slice(5)))
+  assert.equal(log.length, 8)
   assert.equal((await handlePublic('/api/translate', { ...request(), target: 'xx' }, context, { sarvam: broken, counters, secret })).status, 400)
-  assert.equal(log.length, 6)
+  assert.equal(log.length, 8)
 })
 
 test('105B polishes the whole script, but never loses a number', async () => {
@@ -235,4 +235,22 @@ test('polishing cannot add a number that the original does not have', async () =
   const board = { title: 'Bees', language: 'en-IN', scenes: [{ narration: 'Bees visit thousands of flowers.', heading: 'Bees', items: [] }] }
   const made = await translateBoard({ board, target: 'hi-IN' } as any, { ...sarvam, chatJson: async () => ({ title: 'शब्द', scenes: [{ heading: 'शब्द', narration: 'शब्द 36,500 शब्द', items: [] }] }) })
   assert.ok(!/\d/.test(made.scenes[0].narration))
+})
+
+test('a request that always fails cannot spend credits for ever', async () => {
+  let paid = 0
+  const costly = { translate: async () => (paid++, '12345') }
+  const counters = memoryCounters()
+  const codes: number[] = []
+  for (let i = 0; i < 12; i++) codes.push((await handlePublic('/api/translate', request(), context, { sarvam: costly, counters, secret })).status)
+  assert.deepEqual(codes.slice(5), Array(7).fill(429))
+  const before = paid
+  await handlePublic('/api/translate', request(), context, { sarvam: costly, counters, secret })
+  assert.equal(paid, before)
+})
+
+test('a slow polish leaves the draft', async () => {
+  const { sarvam } = fake()
+  const made = await translateBoard(request(), { ...sarvam, chatJson: () => new Promise(() => {}) }, 200)
+  assert.equal(made.scenes[0].narration, 'शब्द 100 शब्द शब्द.')
 })
