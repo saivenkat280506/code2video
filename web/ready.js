@@ -1,11 +1,14 @@
+import { guestHeaders } from '/guest.js'
+
 /** Says before anyone types whether this copy of the site can make videos or chat, instead of refusing afterwards. */
 const params = new URLSearchParams(location.search)
 if (!globalThis.code2videoHost && params.get('demo') !== '1') {
-  const { making, chat, expressive } = await fetch('/api/status')
+  const { making, chat, expressive, guest } = await fetch('/api/status', { headers: guestHeaders() })
     .then((r) => (r.ok ? r.json() : {}))
     .catch(() => ({}))
   // No answer changes nothing: the server still decides.
-  for (const el of document.querySelectorAll('[data-when-open]')) el.hidden = making !== true
+  for (const el of document.querySelectorAll('[data-when-open]')) el.hidden = making !== true || guest === true
+  for (const el of document.querySelectorAll('[data-when-guest]')) el.hidden = guest !== true
   for (const el of document.querySelectorAll('[data-when-closed]')) el.hidden = making !== false
   if (expressive === true) {
     for (const el of document.querySelectorAll('[data-when-expressive]')) el.hidden = el.disabled = false

@@ -1,3 +1,4 @@
+import { guestHeaders } from './guest.js'
 import { plainScene, sceneDocument } from './scene.js'
 import { LANGUAGES, codeOf, fontCss } from './languages.js'
 import { join } from './sound.js'
@@ -50,7 +51,7 @@ async function send(path, body, signal) {
   try {
     response = await fetch(`api/${path}`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...guestHeaders() },
       body: JSON.stringify(body),
       signal,
     })

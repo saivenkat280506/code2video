@@ -704,7 +704,8 @@ pre {
 }
 
 /* Making videos is not open on this copy of the site yet (see ready.js). */
-.closed-note {
+.closed-note,
+.guest-note {
   margin: 0 0 6px;
   padding: 14px 18px;
   border-radius: 12px;

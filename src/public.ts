@@ -9,13 +9,14 @@ import { isArtStyle } from './looks.ts'
 import { translationFrom } from './translate.ts'
 import type { Delivery, Language, Storyboard, TranslatedBoard } from './types.ts'
 
-type Context = { ip?: string; origin?: string; host?: string }
+/** `guest`: the request came through the owner's private link (see isGuest). */
+type Context = { ip?: string; origin?: string; host?: string; guest?: boolean }
 type Options = {
   sarvam: unknown
   counters: Counters
   secret: string | Buffer
   now?: () => number
-  limits?: { visitor?: number; daily?: number; total?: number }
+  limits?: { visitor?: number; daily?: number; total?: number; guests?: number }
 }
 const json = (status: number, body: unknown) => ({ status, body })
 const expired = 'This video has expired. Create it again.'
@@ -189,6 +190,12 @@ async function publicDelivery(body: any, options: Options, now: number) {
   return json(200, { delivery, ticket: next })
 }
 
+/** Compares a code with the owner's, in the same time for every wrong one. Without a long enough code nobody is a guest. */
+export function isGuest(given: string | null | undefined, code: string | undefined): boolean {
+  if (!given || !code || code.length < 16) return false
+  return timingSafeEqual(mac(given, 'guest'), mac(code, 'guest'))
+}
+
 async function reserveQuota(
   options: Options,
   now: number,
@@ -251,9 +258,11 @@ export async function handlePublic(path: string, body: any, context: Context, op
     }
   }
   const now = options.now?.() ?? Date.now()
-  const limits = { visitor: 3, daily: 40, total: 300, ...options.limits }
+  const limits = { visitor: 3, daily: 40, total: 300, guests: 25, ...options.limits }
   if (isInputPath(path)) // inputs hook
-    return publicInputs(path, body, { ...options, now }, (config) => reserveQuota(options, now, context, config))
+    return publicInputs(path, body, { ...options, now }, (config) =>
+      // One office is one visitor here, so guests only share a daily limit.
+      reserveQuota(options, now, context, context.guest ? { ...config, prefix: `guest:${config.prefix}`, visitorLimit: config.dailyLimit } : config))
   if (path === '/api/chat') {
     try {
       validateMessages(body?.messages)
@@ -287,6 +296,15 @@ export async function handlePublic(path: string, body: any, context: Context, op
     ] as [string, string],
     paused,
   }
+  /** A guest first uses the videos kept for the private link, then the ones that everybody shares. */
+  const reserveVideo = async () => {
+    if (context.guest) {
+      const kept = limits.guests
+      const quota = await reserveQuota(options, now, context, { ...videoQuota, prefix: 'guest', visitorLimit: kept, dailyLimit: kept, totalLimit: kept })
+      if (!('response' in quota) || quota.response.status !== 429) return quota
+    }
+    return reserveQuota(options, now, context, videoQuota)
+  }
   // A video in another language counts as one video: its words are translated and its voice is recorded again.
   if (path === '/api/translate') {
     try {
@@ -294,7 +312,7 @@ export async function handlePublic(path: string, body: any, context: Context, op
     } catch {
       return await handleApi(path, body, options.sarvam)
     }
-    const quota = await reserveQuota(options, now, context, videoQuota)
+    const quota = await reserveVideo()
     if ('response' in quota) return quota.response
     const result = await handleApi(path, body, options.sarvam)
     if (result.status !== 200) {
@@ -330,7 +348,7 @@ export async function handlePublic(path: string, body: any, context: Context, op
       (body.voice !== undefined && !isVoice(body.voice))
     )
       return await handleApi(path, body, options.sarvam)
-    const quota = await reserveQuota(options, now, context, videoQuota)
+    const quota = await reserveVideo()
     if ('response' in quota) return quota.response
     const result = await handleApi(path, body, options.sarvam)
     if (result.status >= 500) await quota.refund()

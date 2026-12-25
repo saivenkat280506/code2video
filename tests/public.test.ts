@@ -2,7 +2,7 @@ import { SarvamError } from '../src/sarvam.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createCounters, memoryCounters } from '../src/limits.ts'
-import { handlePublic } from '../src/public.ts'
+import { handlePublic, isGuest } from '../src/public.ts'
 
 const secret = 'test-secret'
 const storyboard = {
@@ -293,4 +293,31 @@ test('a scene that Sarvam was too busy to make does not use up the allowance', a
     assert.equal(result.status, 500)
     assert.match((result.body as any).error, /\(429\)/)
   }
+})
+
+test('only the exact code of the private link makes a guest', () => {
+  const code = 'abcdefghijklmnop_1234'
+  assert.equal(isGuest(code, code), true)
+  for (const wrong of ['', null, undefined, code + 'x', code.slice(1), code.toUpperCase()]) assert.equal(isGuest(wrong, code), false)
+  // A code that is missing or easy to guess opens nothing.
+  assert.equal(isGuest('', ''), false)
+  assert.equal(isGuest('undefined', undefined), false)
+  assert.equal(isGuest('short', 'short'), false)
+})
+
+test('guests have their own videos, which the public cannot use up, and then share the public ones', async () => {
+  const counters = memoryCounters()
+  const limits = { visitor: 1, daily: 1, total: 1, guests: 2 }
+  const status = async (ctx: any) => (await plan({ counters, limits }, ctx)).status
+  const guest = { ...context, guest: true }
+  assert.equal(await status(context), 200)
+  assert.equal(await status(context), 429)
+  // One office shares an address, so a guest has no limit of one.
+  assert.deepEqual([await status(guest), await status(guest)], [200, 200])
+  assert.equal(await status(guest), 429)
+
+  const other = memoryCounters()
+  const next = async (ctx: any) => (await plan({ counters: other, limits }, ctx)).status
+  assert.deepEqual([await next(guest), await next(guest), await next(guest), await next(guest)], [200, 200, 200, 429])
+  assert.equal(await next({ ...context, ip: '203.0.113.9' }), 429)
 })

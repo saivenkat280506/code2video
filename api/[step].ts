@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto'
 import { createSarvam } from '../src/sarvam.ts'
 import { createCounters, memoryCounters } from '../src/limits.ts'
-import { handlePublic } from '../src/public.ts'
+import { handlePublic, isGuest } from '../src/public.ts'
 import { bodyLimit } from '../src/inputs.ts' // inputs hook
 
 export const maxDuration = 60
@@ -17,6 +17,9 @@ function positive(name: string, fallback: number) {
   return Number.isSafeInteger(parsed) ? parsed : fallback
 }
 
+/** Whether the request came with the code of the owner's private link. */
+const guestIn = (request: Request) => isGuest(request.headers.get('x-guest-code'), process.env.GUEST_CODE)
+
 /** Preview copies sit behind the owner's Vercel login, so counting inside one server is enough there. Never used on the public site. */
 const previewCounters = process.env.VERCEL_ENV === 'preview' ? memoryCounters() : undefined
 
@@ -29,6 +32,7 @@ export function GET(request: Request) {
     making,
     chat: making && !!process.env.CHATS_PER_VISITOR && !!process.env.CHATS_PER_DAY && !!process.env.CHATS_TOTAL,
     ...(making && process.env.SARVAM_EXPRESSIVE_MODEL ? { expressive: true } : {}),
+    ...(making && guestIn(request) ? { guest: true } : {}),
   })
 }
 
@@ -83,6 +87,7 @@ export async function POST(request: Request) {
     visitor: positive('VIDEOS_PER_VISITOR', 3),
     daily: positive('VIDEOS_PER_DAY', 40),
     total: positive('VIDEOS_TOTAL', 300),
+    guests: positive('GUEST_VIDEOS', 25),
   }
   const chatLimits = {
     visitor: positive('CHATS_PER_VISITOR', 20),
@@ -97,6 +102,7 @@ export async function POST(request: Request) {
         ip,
         origin: request.headers.get('origin') ?? undefined,
         host: request.headers.get('host') ?? undefined,
+        guest: guestIn(request),
       },
       {
         sarvam: createSarvam({ apiKey, expressive: process.env.SARVAM_EXPRESSIVE_MODEL }),
