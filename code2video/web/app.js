@@ -107,7 +107,7 @@ async function makeScene(scene, index, board, art, card, signal) {
   const voice = await post('voice', { text: scene.narration, language: board.language, ticket: board.ticket }, signal)
   const length = voice.duration + TAIL
   say('Waiting for the drawings')
-  const { symbols, drawn } = await art
+  const { symbols, drawn, parts } = await art
   const about = { scene, language: board.language, symbols, length, index }
   const request = {
     scene,
@@ -115,6 +115,7 @@ async function makeScene(scene, index, board, art, card, signal) {
     language: board.language,
     duration: length,
     cast: board.cast.filter(({ id }) => drawn.includes(id)),
+    parts,
     times: voice.words.map((word) => word.start),
     ticket: board.ticket,
   }
@@ -197,7 +198,7 @@ function begin(message) {
   return run.signal
 }
 
-const NO_ART = { symbols: '', drawn: [] }
+const NO_ART = { symbols: '', drawn: [], parts: {} }
 
 /** Shows the script and one empty clip per scene. */
 function layOut(board) {
