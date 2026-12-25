@@ -2,6 +2,8 @@ import { plainScene, sceneDocument } from './scene.js'
 import { join } from './sound.js'
 
 const $ = (id) => document.getElementById(id)
+const params = new URLSearchParams(location.search)
+const demoMode = params.get('demo') === '1'
 /** Sarvam Harness sets this to run the page inside the app; on its own, the page talks to the local server. */
 const host = globalThis.code2videoHost
 if (window.parent !== window) document.body.classList.add('embedded')
@@ -234,6 +236,7 @@ function failed(error, signal) {
 
 $('form').addEventListener('submit', async (event) => {
   event.preventDefault()
+  if (demoMode) return
   const signal = begin('Writing the script'),
     started = performance.now()
   $('create').disabled = true
@@ -283,7 +286,14 @@ async function playSample(id) {
   }
 }
 
-if (!host) {
+if (demoMode) {
+  // The demo player only opens finished, bundled samples. It must never start a paid generation.
+  $('form').hidden = true
+  $('samples').hidden = true
+  const sample = params.get('sample')
+  // Let the normal player setup below add its audio element before the sample starts.
+  if (sample && /^[a-z0-9-]+$/.test(sample)) queueMicrotask(() => playSample(sample))
+} else if (!host) {
   fetch('samples/index.json')
     .then((r) => (r.ok ? r.json() : []))
     .then((list) => {
