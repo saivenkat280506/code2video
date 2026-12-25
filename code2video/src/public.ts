@@ -3,7 +3,9 @@ import { handleApi } from './api.ts'
 import { validateMessages } from './chat.ts'
 import { isLanguage } from './languages.ts'
 import type { Counters } from './limits.ts'
-import type { Storyboard } from './types.ts'
+import { isArtStyle } from './looks.ts'
+import { translationFrom } from './translate.ts'
+import type { Storyboard, TranslatedBoard } from './types.ts'
 
 type Context = { ip?: string; origin?: string; host?: string }
 type Options = {
@@ -154,6 +156,46 @@ export async function handlePublic(path: string, body: any, context: Context, op
     if (result.status >= 500) await Promise.allSettled(quota.acquired.map((key) => options.counters.give(key)))
     return result
   }
+  const videoQuota = {
+    prefix: 'public',
+    visitorLimit: limits.visitor,
+    dailyLimit: limits.daily,
+    totalLimit: limits.total,
+    refused: [
+      `You have made ${limits.visitor} videos today. Come back tomorrow, or watch the samples below.`,
+      "Today's free videos are used up. The samples below still play.",
+    ] as [string, string],
+    paused,
+  }
+  // A video in another language counts as one video: its words are translated and its voice is recorded again.
+  if (path === '/api/translate') {
+    try {
+      translationFrom(body)
+    } catch {
+      return await handleApi(path, body, options.sarvam)
+    }
+    const quota = await reserveQuota(options, now, context, videoQuota)
+    if ('response' in quota) return quota.response
+    const result = await handleApi(path, body, options.sarvam)
+    if (result.status !== 200) {
+      await Promise.allSettled(quota.acquired.map((key) => options.counters.give(key)))
+      return result
+    }
+    const board = result.body as TranslatedBoard
+    // The scenes and drawings are the ones already made, so this ticket is good for voices only.
+    const ticket = sign(
+      {
+        id: randomBytes(16).toString('hex'),
+        exp: now + 20 * 60 * 1000,
+        voices: board.scenes.map((scene) => digest({ text: scene.narration, language: board.language })),
+        scenes: [],
+        props: [],
+        art: '',
+      },
+      options.secret,
+    )
+    return json(200, { ...board, ticket })
+  }
   if (path === '/api/plan') {
     if (
       !body ||
@@ -162,20 +204,11 @@ export async function handlePublic(path: string, body: any, context: Context, op
       typeof body.topic !== 'string' ||
       body.topic.trim().length < 3 ||
       body.topic.length > 1500 ||
-      !isLanguage(body.language)
+      !isLanguage(body.language) ||
+      (body.style !== undefined && !isArtStyle(body.style))
     )
       return await handleApi(path, body, options.sarvam)
-    const quota = await reserveQuota(options, now, context, {
-      prefix: 'public',
-      visitorLimit: limits.visitor,
-      dailyLimit: limits.daily,
-      totalLimit: limits.total,
-      refused: [
-        `You have made ${limits.visitor} videos today. Come back tomorrow, or watch the samples below.`,
-        "Today's free videos are used up. The samples below still play.",
-      ],
-      paused,
-    })
+    const quota = await reserveQuota(options, now, context, videoQuota)
     if ('response' in quota) return quota.response
     const result = await handleApi(path, body, options.sarvam)
     if (result.status >= 500) await Promise.allSettled(quota.acquired.map((key) => options.counters.give(key)))

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { access, readFile } from 'node:fs/promises'
 import test from 'node:test'
+import { ART_STYLES } from '../src/looks.ts'
 
 const web = new URL('../web/', import.meta.url)
 
@@ -24,4 +25,9 @@ test('labels are moved inside before their lines are aimed, and a growing label 
   const stage = await readFile(new URL('stage.js', web), 'utf8')
   assert.match(stage, /seek\(about\.length\)\s+fence\(\)\s+aim\(\)/)
   assert.match(stage, /size < 22 && \(t === times\.at\(-1\) \|\| !line\.block\.matches\('\.tag'\)\)/)
+})
+test('the look choices are the ones the server knows', async () => {
+  const html = await readFile(new URL('video.html', web), 'utf8')
+  const styles = [...html.matchAll(/name="style" value="([a-z]*)"/g)].map((x) => x[1])
+  assert.deepEqual(styles, ['', ...Object.keys(ART_STYLES)])
 })

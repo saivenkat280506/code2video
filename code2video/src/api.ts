@@ -1,11 +1,12 @@
-/** The three requests behind a video. No Node code here: the local server and the Sarvam Harness page both use it. */
+/** The requests behind a video. No Node code here: the local server and the Sarvam Harness page both use it. */
 import { SarvamError } from './sarvam.ts'
 import { plan } from './director.ts'
 import { voiceover } from './voice.ts'
 import { PART, codeScene, drawCast } from './coder.ts'
 import { chat } from './chat.ts'
 import { LANGUAGE_ERROR, isLanguage } from './languages.ts'
-import { ART_STYLES, isLayout } from './looks.ts'
+import { translateBoard, translationFrom } from './translate.ts'
+import { ART_STYLES, STYLE_ERROR, isArtStyle, isLayout } from './looks.ts'
 import type { Look, Prop, Scene, SceneCode, SceneRequest } from './types.ts'
 
 const json = (status: number, body: unknown) => ({ status, body })
@@ -49,8 +50,10 @@ export async function handleApi(path: string, body: unknown, sarvam: any) {
     if (path === '/api/plan') {
       const topic = text(body.topic, 3, 1500, 'topic')
       if (!isLanguage(body.language)) throw new Error(LANGUAGE_ERROR)
-      return json(200, await plan({ topic, language: body.language }, sarvam))
+      if (body.style !== undefined && !isArtStyle(body.style)) throw new Error(STYLE_ERROR)
+      return json(200, await plan({ topic, language: body.language, style: body.style }, sarvam))
     }
+    if (path === '/api/translate') return json(200, await translateBoard(translationFrom(body), sarvam))
     if (path === '/api/voice') {
       const value = text(body.text, 1, 600, 'text')
       if (!isLanguage(body.language)) throw new Error(LANGUAGE_ERROR)
@@ -103,7 +106,7 @@ export async function handleApi(path: string, body: unknown, sarvam: any) {
     if (!known) console.error('Unexpected failure:', e)
     const message = known ? (e as Error).message : 'Something went wrong on the server. Try again.'
     const status =
-      /^message|^topic |^text |^language |^duration |^scene |^look |^cast |^previous |^problems |^heading |^visual |^narration |^item /.test(
+      /^message|^style |^target |^board |^title |^topic |^text |^language |^duration |^scene |^look |^cast |^previous |^problems |^heading |^visual |^narration |^item /.test(
         message,
       )
         ? 400

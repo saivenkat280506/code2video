@@ -51,6 +51,15 @@ export interface Storyboard {
   look: Look
   cast: Prop[]
   scenes: Scene[]
+  /** What Sarvam Prism thought of the script. Missing when it did not answer. */
+  checks?: ScriptCheck[]
+}
+
+/** One question about the script. `ok` is null when the answer was not certain; `confidence` is from 0.5 to 1. */
+export interface ScriptCheck {
+  name: string
+  ok: boolean | null
+  confidence: number
 }
 
 export interface Word {
@@ -77,6 +86,8 @@ export interface SceneCode {
 export interface PlanRequest {
   topic: string
   language: Language
+  /** One of ART_STYLES. Without it the Director chooses. */
+  style?: ArtStyle
 }
 /** POST /api/art. Answers with the cast as SVG symbols; `drawn` lists the ones that came out right. */
 export interface ArtRequest {
@@ -107,6 +118,18 @@ export interface SceneRequest {
   times?: number[]
   previous?: SceneCode
   problems?: string[]
+}
+
+/** The words of a video, without its pictures. */
+export interface TranslatedBoard {
+  title: string
+  language: Language
+  scenes: Pick<Scene, 'narration' | 'heading' | 'items'>[]
+}
+/** POST /api/translate. Answers with a TranslatedBoard; the public site adds a ticket for its voices. */
+export interface TranslateRequest {
+  board: TranslatedBoard
+  target: Language
 }
 
 /** Every failed request answers with a 4xx or 5xx status and this body. */

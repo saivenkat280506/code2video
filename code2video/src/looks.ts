@@ -27,6 +27,9 @@ export const ART_STYLES: Record<ArtStyle, { when: string; draw: string }> = {
   },
 }
 
+export const isArtStyle = (value: unknown): value is ArtStyle => typeof value === 'string' && Object.hasOwn(ART_STYLES, value)
+export const STYLE_ERROR = `style must be one of ${Object.keys(ART_STYLES).join(', ')}.`
+
 type Colours = Omit<Look, 'style'>
 export const PALETTES: Record<ArtStyle, Record<string, Colours>> = {
   paper: {
@@ -55,16 +58,17 @@ export const PALETTES: Record<ArtStyle, Record<string, Colours>> = {
 }
 export const ART_CHOICES = Object.entries(PALETTES).flatMap(([style, set]) => Object.keys(set).map((name) => `${style}/${name}`))
 
-/** The Director's choice as a look. A choice that does not exist still gives one, the same every time for the same title. */
-export function lookFrom(choice: unknown, title: string): Look {
+/** The Director's choice as a look, within the `style` the viewer chose, if any. A choice that does not exist still gives one, the same every time for the same title. */
+export function lookFrom(choice: unknown, title: string, style?: ArtStyle): Look {
   let picked = String(choice ?? '').trim().toLowerCase()
+  if (style && !picked.startsWith(`${style}/`)) picked = style
   if (!ART_CHOICES.includes(picked)) {
     const known = ART_CHOICES.filter((x) => x.startsWith(`${picked.split('/')[0]}/`))
     const from = known.length ? known : ART_CHOICES
     picked = from[[...title].reduce((n, c) => (n * 31 + c.codePointAt(0)!) >>> 0, 7) % from.length]
   }
-  const [style, name] = picked.split('/') as [ArtStyle, string]
-  return { style, ...PALETTES[style][name] }
+  const [chosen, name] = picked.split('/') as [ArtStyle, string]
+  return { style: chosen, ...PALETTES[chosen][name] }
 }
 
 /**

@@ -9,7 +9,9 @@
 <script>
 // Before the first paint, so nothing shows and then disappears.
 if (parent !== window) document.documentElement.classList.add('framed')
-if (new URLSearchParams(location.search).get('demo') === '1') document.documentElement.classList.add('demo')
+const query = new URLSearchParams(location.search)
+if (query.get('demo') === '1') document.documentElement.classList.add('demo')
+if (query.get('demo') === '1' && query.get('hero') === '1') document.documentElement.classList.add('hero')
 </script>
 </head>
 <body>
@@ -37,6 +39,17 @@ if (new URLSearchParams(location.search).get('demo') === '1') document.documentE
         <label><input type="radio" name="language" value="pa-IN"><span lang="pa">ਪੰਜਾਬੀ</span></label>
         <label><input type="radio" name="language" value="od-IN"><span lang="or">ଓଡ଼ିଆ</span></label>
       </fieldset>
+    </div>
+    <div class="row">
+      <fieldset class="look">
+        <legend>Look</legend>
+        <label><input type="radio" name="style" value="" checked><span><i class="swatch auto" aria-hidden="true"></i>Automatic</span></label>
+        <label><input type="radio" name="style" value="paper"><span><i class="swatch paper" aria-hidden="true"></i>Paper cut-out</span></label>
+        <label><input type="radio" name="style" value="poster"><span><i class="swatch poster" aria-hidden="true"></i>Bold poster</span></label>
+        <label><input type="radio" name="style" value="blueprint"><span><i class="swatch blueprint" aria-hidden="true"></i>Blueprint</span></label>
+        <label><input type="radio" name="style" value="glow"><span><i class="swatch glow" aria-hidden="true"></i>Night glow</span></label>
+        <label><input type="radio" name="style" value="folk"><span><i class="swatch folk" aria-hidden="true"></i>Indian folk print</span></label>
+      </fieldset>
       <button id="create">Create video</button>
     </div>
     <p id="status" role="status"></p>
@@ -57,7 +70,17 @@ if (new URLSearchParams(location.search).get('demo') === '1') document.documentE
       <div id="clips"></div>
       <output id="time">0:00</output>
     </div>
+    <section id="languages" hidden lang="en" aria-labelledby="languages-title">
+      <h3 id="languages-title">Watch in another language</h3>
+      <div id="language-list"></div>
+      <p id="language-status" role="status"></p>
+    </section>
     <h2 id="title"></h2>
+    <details id="checks" hidden lang="en">
+      <summary></summary>
+      <ul></ul>
+      <p>This finds some mistakes, not all of them.</p>
+    </details>
     <ol id="scenes"></ol>
     <p class="note">Written and narrated by AI, so check facts before you rely on them.</p>
   </section>

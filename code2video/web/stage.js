@@ -428,8 +428,14 @@
     // A label too big for the area keeps its start.
     const move = (from, to, low, high) => Math.max(low, Math.min(from, high - (to - from))) - from
     for (const { tag } of tags) {
-      const at = tag.getBoundingClientRect()
+      let at = tag.getBoundingClientRect()
       if (!at.width) continue
+      // Another language can make a label longer than its area, so it takes a second line.
+      if (at.width > right - left) {
+        const scale = at.width / tag.offsetWidth || 1
+        Object.assign(tag.style, { whiteSpace: 'normal', width: 'max-content', maxWidth: `${(right - left) / scale}px`, textAlign: 'center', overflowWrap: 'anywhere' })
+        at = tag.getBoundingClientRect()
+      }
       const style = getComputedStyle(tag)
       const x = move(at.left, at.right, left, right),
         y = move(at.top, at.bottom, box.top + 24, box.bottom - 24)

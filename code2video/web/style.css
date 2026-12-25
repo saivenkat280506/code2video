@@ -225,6 +225,45 @@ fieldset input:checked + span {
   color: var(--on-solid);
   border-color: var(--solid);
 }
+.look legend {
+  position: static;
+  clip-path: none;
+  width: auto;
+  height: auto;
+  margin-bottom: 8px;
+  font-weight: 650;
+}
+.look span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-left: 11px;
+}
+.swatch {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.18);
+}
+.swatch.auto {
+  background: conic-gradient(#e4572e, #ffc233, #3f8f4f, #123a7a, #5257c0, #e4572e);
+}
+.swatch.paper {
+  background: radial-gradient(circle at 30% 105%, #2a7f78 45%, transparent 46%), radial-gradient(circle at 80% 95%, #e4572e 42%, transparent 43%), #f3b562;
+}
+.swatch.poster {
+  background: linear-gradient(135deg, #c9202f 48%, #1c1a17 48% 56%, #ffd23f 56%);
+}
+.swatch.blueprint {
+  background: repeating-linear-gradient(#6b9ae0 0 1px, transparent 1px 6px), repeating-linear-gradient(90deg, #6b9ae0 0 1px, transparent 1px 6px), #123a7a;
+}
+.swatch.glow {
+  background: radial-gradient(circle, #ffd9c7 8%, #ff8a5c 24%, #5257c0 48%, #0e1030 74%);
+}
+.swatch.folk {
+  background: radial-gradient(circle, #f6e7c9 14%, #a63a24 16% 40%, transparent 42%), repeating-conic-gradient(#3a1c14 0 20deg, #f6e7c9 20deg 40deg);
+}
 button {
   font: inherit;
   cursor: pointer;
@@ -452,6 +491,66 @@ h2 {
   border: 0;
   padding: 2px 0;
 }
+#languages {
+  margin-top: 18px;
+}
+#languages h3 {
+  font-size: 15px;
+  font-weight: 650;
+  margin-bottom: 8px;
+}
+#language-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#language-list button {
+  min-height: 44px;
+  padding: 8px 16px;
+  color: inherit;
+  border-radius: 99px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+}
+#language-list button[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.5;
+}
+#language-list button:not([aria-disabled='true']):hover {
+  border-color: var(--accent);
+}
+#language-list button[aria-pressed='true'] {
+  background: var(--solid);
+  color: var(--on-solid);
+  border-color: var(--solid);
+}
+#language-list button[aria-busy='true'] {
+  border-color: var(--amber);
+  opacity: 1;
+}
+#language-status {
+  margin-top: 8px;
+  color: var(--quiet);
+}
+#language-status:empty {
+  display: none;
+}
+#language-status.bad {
+  color: var(--red);
+  font-weight: 600;
+}
+#checks {
+  margin: -6px 0 16px;
+  color: var(--quiet);
+  font-size: 15px;
+}
+#checks summary {
+  font-weight: 500;
+}
+#checks ul {
+  margin: 8px 0 8px 18px;
+  padding: 0;
+}
 details {
   margin-top: 8px;
 }
@@ -528,4 +627,33 @@ pre {
 }
 #sample-list button:hover {
   outline: 3px solid var(--amber);
+}
+
+/* Only the picture and its captions, for a frame on another page. */
+.hero,
+.hero body {
+  height: 100%;
+  overflow: hidden;
+  background: none;
+}
+.hero main {
+  padding: 0;
+  max-width: none;
+}
+.hero #studio {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+}
+.hero #studio[hidden],
+.hero #studio > :not(#screen),
+.hero #making,
+.hero #big-play {
+  display: none;
+}
+.hero #screen {
+  width: min(100vw, calc(100vh * 16 / 9));
+  border-radius: 0;
 }

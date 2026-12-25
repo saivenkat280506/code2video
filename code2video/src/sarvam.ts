@@ -21,7 +21,7 @@ type Options = {
 export function createSarvam(options: Options) {
   const fetcher = options.fetch ?? fetch
   const delay = options.delay ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)))
-  async function call(path: string, init: RequestInit, timeout = 60_000): Promise<Response> {
+  async function call(path: string, init: RequestInit, timeout = 60_000, retry = true): Promise<Response> {
     for (let attempt = 0; ; attempt++) {
       const controller = new AbortController()
       const timer = setTimeout(() => controller.abort(), timeout)
@@ -35,7 +35,7 @@ export function createSarvam(options: Options) {
         if (response.status === 401 || response.status === 403)
           throw new SarvamError('The Sarvam key was refused.', response.status)
         // A busy service needs seconds, not milliseconds. The random part keeps a video's scenes from all returning at once.
-        if ((response.status === 429 || response.status === 503) && attempt < 3) {
+        if ((response.status === 429 || response.status === 503) && retry && attempt < 3) {
           await delay(1000 * 2 ** attempt * (0.75 + Math.random() / 2))
           continue
         }
@@ -50,7 +50,7 @@ export function createSarvam(options: Options) {
         if (error instanceof SarvamError) throw error
         // Repeating a call that is already too slow only makes the viewer wait longer.
         if (controller.signal.aborted) throw new SarvamError('Sarvam took too long to answer.', undefined, true)
-        if (attempt < 2) {
+        if (retry && attempt < 2) {
           await delay(250 * 2 ** attempt)
           continue
         }
@@ -157,5 +157,41 @@ export function createSarvam(options: Options) {
     const value: any = await response.json()
     return Array.isArray(value?.words) ? value.words : []
   }
-  return { chatJson, chatText, speak, words }
+  async function translate(input: { text: string; from: Language; to: Language; model: 'mayura:v1' | 'sarvam-translate:v1' }): Promise<string> {
+    const response = await call(
+      '/translate',
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          input: input.text,
+          source_language_code: input.from,
+          target_language_code: input.to,
+          model: input.model,
+          // Sarvam Translate knows only the formal way of speaking.
+          mode: input.model === 'mayura:v1' ? 'modern-colloquial' : 'formal',
+          numerals_format: 'international',
+        }),
+      },
+      12_000,
+    )
+    const value: any = await response.json().catch(() => null)
+    return typeof value?.translated_text === 'string' ? value.translated_text.trim() : ''
+  }
+  /** Sarvam Prism's answers to typed questions about `state`. One try only: callers go on without it. */
+  async function decide(input: { state: unknown; questions: Record<string, unknown>; timeout: number }): Promise<Record<string, any>> {
+    const response = await call(
+      '/v2/systemone',
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ model: 'sarvam-prism', state: input.state, questions: input.questions }),
+      },
+      input.timeout,
+      false,
+    )
+    const value: any = await response.json()
+    return value?.answers ?? {}
+  }
+  return { chatJson, chatText, speak, words, translate, decide }
 }
