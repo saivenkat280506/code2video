@@ -4,6 +4,7 @@ import { scriptFrom } from './director.ts'
 import { isInputPath, publicInputs } from './inputs.ts' // inputs hook
 import { validateMessages } from './chat.ts'
 import { isLanguage } from './languages.ts'
+import { guess, type Tally } from './guesses.ts'
 import type { Counters } from './limits.ts'
 import { isArtStyle } from './looks.ts'
 import { translationFrom } from './translate.ts'
@@ -14,6 +15,8 @@ type Context = { ip?: string; origin?: string; host?: string; guest?: boolean }
 type Options = {
   sarvam: unknown
   counters: Counters
+  /** Where the answers of the listening game are counted. */
+  tally?: Tally
   secret: string | Buffer
   now?: () => number
   limits?: { visitor?: number; daily?: number; total?: number; guests?: number }
@@ -263,6 +266,12 @@ export async function handlePublic(path: string, body: any, context: Context, op
     return publicInputs(path, body, { ...options, now }, (config) =>
       // One office is one visitor here, so guests only share a daily limit.
       reserveQuota(options, now, context, context.guest ? { ...config, prefix: `guest:${config.prefix}`, visitorLimit: config.dailyLimit } : config))
+  if (path === '/api/guess' && options.tally) {
+    const visitor = createHmac('sha256', options.secret).update(`${dayAt(now)}\0guess\0${context.ip ? ipv6Prefix(context.ip) : 'unknown'}`).digest('hex')
+    // Each clip counts once a day for a visitor. The daily limit keeps a script from filling the store.
+    return guess(body, options.tally, async (clip) =>
+      (await options.counters.take(`guess:${visitor}:${clip}`, 1, 86400)) && (await options.counters.take(`guess:${dayAt(now)}:daily`, 5000, 86400)))
+  }
   if (path === '/api/chat') {
     try {
       validateMessages(body?.messages)

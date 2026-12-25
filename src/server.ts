@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises'
 import { resolve, extname, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createSarvam } from './sarvam.ts'
+import { guess, guesses } from './guesses.ts'
+import { memoryTally } from './limits.ts'
 import { handleApi } from './api.ts'
 import { bodyLimit, handleInputs, isInputPath } from './inputs.ts' // inputs hook
 
@@ -44,6 +46,7 @@ export function createAppServer(options: { apiKey?: string; expressive?: string;
   const apiKey = options.apiKey ?? process.env.SARVAM_API_KEY
   const expressive = options.expressive ?? process.env.SARVAM_EXPRESSIVE_MODEL
   const sarvam = apiKey ? createSarvam({ apiKey, expressive }) : null
+  const tally = memoryTally()
   const webRoot = resolve(options.webRoot ?? fileURLToPath(new URL('../web/', import.meta.url)))
   return createServer(async (req, res) => {
     try {
@@ -51,6 +54,7 @@ export function createAppServer(options: { apiKey?: string; expressive?: string;
       if (url.pathname.startsWith('/api/')) {
         if (req.method === 'GET' && url.pathname === '/api/status')
           return send(res, 200, { making: !!sarvam, chat: !!sarvam, ...(sarvam && expressive ? { expressive: true } : {}) }, { 'Content-Type': 'application/json; charset=utf-8' })
+        if (req.method === 'GET' && url.pathname === '/api/guesses') return send(res, 200, (await guesses(tally)).body, { 'Content-Type': 'application/json; charset=utf-8' })
         if (req.method !== 'POST') return send(res, 405, { error: 'Use POST for API requests.' })
         const expectedPort = String(options.port ?? process.env.PORT ?? 4848)
         if (!requestOriginAllowed(req.headers.host ?? '', req.headers.origin, expectedPort))
@@ -77,6 +81,10 @@ export function createAppServer(options: { apiKey?: string; expressive?: string;
           body = JSON.parse(Buffer.concat(chunks).toString('utf8'))
         } catch {
           return send(res, 400, { error: 'Request body must be valid JSON.' })
+        }
+        if (url.pathname === '/api/guess') {
+          const { status, body: answer } = await guess(body, tally, async () => true)
+          return send(res, status, answer, { 'Content-Type': 'application/json; charset=utf-8' })
         }
         if (!sarvam) return send(res, 503, { error: 'SARVAM_API_KEY is not configured.' })
         const result = await (isInputPath(url.pathname) ? handleInputs : handleApi)(url.pathname, body, sarvam) // inputs hook

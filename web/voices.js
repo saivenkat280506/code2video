@@ -111,6 +111,7 @@ function follow() {
 
 async function play(name) {
   const mine = ++token
+  dispatchEvent(new Event('lab:play'))
   cancelAnimationFrame(frame)
   mood = name
   playing = true
@@ -128,6 +129,8 @@ async function play(name) {
     $('status').textContent = 'This clip could not be played. Please try again.'
   }
 }
+
+addEventListener('game:play', stop)
 
 audio.addEventListener('ended', () => {
   if (!playing) return
@@ -163,6 +166,7 @@ function choose(code) {
   if (code === lang) return
   lang = code
   draw()
+  dispatchEvent(new CustomEvent('lab:language', { detail: lang }))
   if (playing) play(mood)
 }
 

@@ -331,7 +331,7 @@ test('the status says expressive only when the voice is set, and never its name'
   }
   const had = { ...process.env }
   const { GET } = await import('../api/[step].ts')
-  const onVercel = () => GET(new Request('https://x.test/api/status')).json()
+  const onVercel = async () => (await GET(new Request('https://x.test/api/status'))).json()
   try {
     Object.assign(process.env, { SARVAM_API_KEY: 'k', KV_REST_API_URL: 'u', KV_REST_API_TOKEN: 't' })
     delete process.env.SARVAM_EXPRESSIVE_MODEL

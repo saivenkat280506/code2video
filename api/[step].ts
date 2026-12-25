@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto'
 import { createSarvam } from '../src/sarvam.ts'
-import { createCounters, memoryCounters } from '../src/limits.ts'
+import { guesses } from '../src/guesses.ts'
+import { createCounters, createTally, memoryCounters, memoryTally } from '../src/limits.ts'
 import { handlePublic, isGuest } from '../src/public.ts'
 import { bodyLimit } from '../src/inputs.ts' // inputs hook
 
@@ -22,10 +23,27 @@ const guestIn = (request: Request) => isGuest(request.headers.get('x-guest-code'
 
 /** Preview copies sit behind the owner's Vercel login, so counting inside one server is enough there. Never used on the public site. */
 const previewCounters = process.env.VERCEL_ENV === 'preview' ? memoryCounters() : undefined
+const previewTally = previewCounters && memoryTally()
+
+function tallyHere() {
+  const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL
+  const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN
+  return url && token ? createTally({ url, token }) : previewTally
+}
 
 /** Whether visitors can make videos and chat here, so that a page can say so before they try. */
-export function GET(request: Request) {
-  if (new URL(request.url).pathname.split('/').filter(Boolean).at(-1) !== 'status') return reply(405, { error: 'Use POST for API requests.' })
+export async function GET(request: Request) {
+  const asked = new URL(request.url).pathname.split('/').filter(Boolean).at(-1)
+  if (asked === 'guesses') {
+    const tally = tallyHere()
+    if (!tally) return reply(503, { error: 'Answers are not counted here.' })
+    try {
+      return reply(200, (await guesses(tally)).body)
+    } catch {
+      return reply(503, { error: 'The answers could not be loaded.' })
+    }
+  }
+  if (asked !== 'status') return reply(405, { error: 'Use POST for API requests.' })
   const store = (process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL) && (process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN)
   const making = !!process.env.SARVAM_API_KEY && !!(store || previewCounters)
   return reply(200, {
@@ -107,6 +125,7 @@ export async function POST(request: Request) {
       {
         sarvam: createSarvam({ apiKey, expressive: process.env.SARVAM_EXPRESSIVE_MODEL }),
         counters,
+        tally: tallyHere(),
         secret: createHmac('sha256', apiKey).update('code2video-public-ticket-v1').digest(),
         limits: path === '/api/chat' ? chatLimits : limits,
       },

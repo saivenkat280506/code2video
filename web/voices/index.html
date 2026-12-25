@@ -55,6 +55,23 @@
     <p id="status" class="status" role="status"></p>
   </section>
 
+  <section class="part game" id="game" aria-labelledby="game-title">
+    <h2 id="game-title">Can you hear the feeling?</h2>
+    <p class="sub">Eight clips in <strong id="game-lang">Hindi</strong>, in a random order. Listen, then choose the feeling. Pick another language at the top of the page.</p>
+    <div class="game-row">
+      <button id="game-play" class="all" type="button" disabled>Play a clip</button>
+      <span id="game-score" class="game-score"></span>
+    </div>
+    <div id="game-choices" class="langs" role="group" aria-label="Which feeling did you hear?"></div>
+    <p id="game-answer" class="game-answer" role="status"></p>
+    <div id="game-results" hidden>
+      <h3>What listeners heard</h3>
+      <ul id="game-bars" class="bars"></ul>
+    </div>
+    <p id="game-count" class="key"></p>
+    <p class="key">Answers are counted without your name. A scrambled form of your internet address is kept for a day, so that nobody is counted twice.</p>
+  </section>
+
   <section class="part" aria-labelledby="changed-title">
     <h2 id="changed-title">What changed</h2>
     <p class="sub">Averages over the eleven languages, each compared with its own calm take.</p>
@@ -80,7 +97,7 @@
         <li>Pitch comes from autocorrelation on 40 ms windows.</li>
         <li>Saaras v4, Sarvam's speech-to-text, checked the words.</li>
       </ul>
-      <p class="limits"><strong>Limits.</strong> One line and one take per feeling is a small test. The numbers show that the sound changed, not how it feels to a listener. Voices differ by language.</p>
+      <p class="limits"><strong>Limits.</strong> One line and one take per feeling is a small test. The numbers show that the sound changed, not how it feels to a listener. That is what the <a href="#game">listening game</a> is for. Voices differ by language.</p>
     </div>
     <div>
       <h2>Where it is used</h2>
@@ -96,5 +113,6 @@
   <a href="https://github.com/saivenkat280506/code2video">View the source on GitHub <span aria-hidden="true">↗</span></a>
 </footer>
 <script type="module" src="/voices.js"></script>
+<script type="module" src="/guess.js"></script>
 </body>
 </html>

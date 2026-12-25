@@ -1,11 +1,15 @@
+import type { Tally } from './guesses.ts'
+
 export type Counters = {
   take(key: string, limit: number, ttlSeconds: number): Promise<boolean>
   give(key: string): Promise<void>
 }
 
-export function createCounters(options: { url: string; token: string; fetch?: typeof fetch }): Counters {
+type Store = { url: string; token: string; fetch?: typeof fetch }
+/** Sends one command to the Redis store. */
+function commands(options: Store) {
   const fetcher = options.fetch ?? fetch
-  async function command(parts: string[]) {
+  return async function command(parts: string[]) {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 5000)
     try {
@@ -23,6 +27,10 @@ export function createCounters(options: { url: string; token: string; fetch?: ty
       clearTimeout(timer)
     }
   }
+}
+
+export function createCounters(options: Store): Counters {
+  const command = commands(options)
   return {
     async take(key, limit, ttlSeconds) {
       const script = `local current = tonumber(redis.call('GET', KEYS[1]) or '0')
@@ -56,5 +64,31 @@ export function memoryCounters(): Counters {
       const record = values.get(key)
       if (record) record.count = Math.max(0, record.count - 1)
     },
+  }
+}
+
+/** Counts that are kept for good: one hash in the store. */
+export function createTally(options: Store, key = 'public:guesses'): Tally {
+  const command = commands(options)
+  return {
+    async add(field) {
+      await command(['HINCRBY', key, field, '1'])
+    },
+    async all() {
+      const list = (await command(['HGETALL', key])) as string[]
+      const out: Record<string, number> = {}
+      for (let i = 0; i + 1 < list.length; i += 2) out[list[i]] = Number(list[i + 1])
+      return out
+    },
+  }
+}
+
+export function memoryTally(): Tally {
+  const counts: Record<string, number> = {}
+  return {
+    async add(field) {
+      counts[field] = (counts[field] ?? 0) + 1
+    },
+    all: async () => ({ ...counts }),
   }
 }
