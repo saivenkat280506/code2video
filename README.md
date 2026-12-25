@@ -21,8 +21,8 @@ Code2Video writes a narrated video as code, and your browser plays it. No video 
 - **Reviews its own work:** Self Review plays each scene, finds mistakes and has them fixed.
 - **Change one thing:** type or say "Make scene 2 simpler", and only that scene is made again.
 - **Take it with you:** download the video as an MP4 with voice and captions. Your own browser makes the file.
-- **A voice that acts:** with the expressive voice, a video can be happy, sad, whispered or shouted, sentence by sentence. This is an early preview of Sarvam's latest TTS model, so it shows only where the server has access to it.
-- **A voice that acts:** the Director marks how each sentence should feel, and Sarvam's latest TTS model (early preview) acts it. Our [Voice Lab](https://code2video-inky.vercel.app/voices) plays one line in 8 feelings and 11 languages, with measurements.
+- **A voice that acts:** the Director marks how each sentence should feel, and Sarvam's latest TTS model (early preview) acts it. Our [Voice Lab](https://code2video-inky.vercel.app/voices) plays one line in 8 feelings and 11 languages, with measurements. The voice shows only where the server has access to that model.
+- **Real listeners judge it:** in the Voice Lab's [listening game](https://code2video-inky.vercel.app/voices#game) you hear a clip and choose the feeling. The answers are counted, so the page can show how often people hear a whisper as a whisper, and what they mistake it for.
 - **A picture that feels the voice:** with the expressive voice, the page measures the recording and moves the picture with it. A frightened line dims it and moves in, a shout shakes it. Each language has its own recording, so each one moves in its own way. The download has it too, and it stays still for people who ask for less motion.
 - **It listens to its own acting:** a whisper or a shout that does not measure like one is recorded once more, and the better take stays.
 - **Your look, your voice:** five art directions, and narration in your own voice if you agree to it.
@@ -68,6 +68,8 @@ Self Review looks for blank scenes, broken code, tiny or overlapping text, text 
 | Path | What is there |
 |---|---|
 | [`src`](src) | Every step above, and the local server |
+| [`feel.js`](web/feel.js) | Measures the voice, moves the picture with it, and tells when a take missed its feeling |
+| [`guesses.ts`](src/guesses.ts), [`guess.js`](web/guess.js) | The listening game and its counts |
 | [`edit.ts`](src/edit.ts) | Changes one or two scenes of a finished video |
 | [`api`](api), [`public.ts`](src/public.ts) | The public site's function, with its limits and signed tickets |
 | [`web`](web) | The page, the timeline and Self Review ([`stage.js`](web/stage.js)) |
