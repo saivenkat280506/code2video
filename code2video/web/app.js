@@ -26,7 +26,19 @@ let video
 /** The finished video in every language opened so far: { original, shown, wanted, versions, offered, listed, sample, busy, opening }. */
 let film
 
+/** Sarvam's rate limit passes in seconds, so a step waits for it. Scenes count their own tries (see makeScene). */
 async function post(path, body, signal) {
+  for (let wait = 1; ; wait++)
+    try {
+      return await send(path, body, signal)
+    } catch (error) {
+      if (signal.aborted || path === 'scene' || wait > 3 || !error.message?.includes('(429)')) throw error
+      await new Promise((resolve) => setTimeout(resolve, 2500 * wait))
+      signal.throwIfAborted()
+    }
+}
+
+async function send(path, body, signal) {
   if (demoMode) throw new Error('This page only plays finished videos.')
   if (host) {
     const reply = await host.call(`/api/${path}`, body)

@@ -12,7 +12,10 @@ const AT_ONCE = 3
 const DEADLINE_MS = 45_000
 
 type Model = 'mayura:v1' | 'sarvam-translate:v1'
-type Translator = { translate: (x: { text: string; from: Language; to: Language; model: Model }) => Promise<string> }
+type Translator = {
+  translate: (x: { text: string; from: Language; to: Language; model: Model }) => Promise<string>
+  chatJson?: (x: any) => Promise<Record<string, unknown>>
+}
 
 function field(value: unknown, max: number, name: string) {
   const text = typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : ''
@@ -73,6 +76,43 @@ export function faults(source: string, result: string, from: Language, to: Langu
   if (strange) score += spoken && strange > 1 ? 20 : 2
   if (spoken && result === source) score += 20
   return score
+}
+
+/** English words left in English letters. Capitals such as UPI are meant to be. */
+const leftOver = (text: string, to: Language) => (to === 'en-IN' ? [] : (text.match(/(?<!\p{L})[A-Za-z]*[a-z][A-Za-z]*(?!\p{L})/gu) ?? []))
+
+/**
+ * Sarvam 105B reads the whole draft at once, which a translator of single lines cannot do, and makes it sound like
+ * one person talking. A line is only taken when it is no worse than the draft, so this step can fail without harm.
+ */
+async function polish(pairs: { source: string; draft: string; spoken: boolean }[], from: Language, to: Language, chatJson: NonNullable<Translator['chatJson']>) {
+  let lines = pairs.map(({ draft }) => draft)
+  const cost = (i: number, text: string) => faults(pairs[i].source, text, from, to, pairs[i].spoken) * 10 + leftOver(text, to).length
+  const { name, style } = LANGUAGES[to]
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const left = [...new Set(lines.flatMap((line) => leftOver(line, to)))].slice(0, 20)
+    if (attempt && !left.length) break
+    const reply = await chatJson({
+      model: 'sarvam-105b-conversations',
+      maxTokens: 3000,
+      system: `You edit the script of a short video. You get its original lines and a draft translation into ${name}. Rewrite each draft line so that it says exactly what the original line says, sounds the way people talk every day, and is easy to follow when heard once. ${style}
+- Write only in that script. Everyday English words are written in that script too; only capitals such as UPI stay.
+- Keep every number of the original, in digits such as 36,500.
+- Lines marked "label" are 1 to 5 words on the screen: keep them as short as the draft.
+Reply with only JSON: {"lines": [str]}, one line for each line you get, in the same order.`,
+      user: JSON.stringify({
+        lines: pairs.map(({ source, spoken }, i) => ({ kind: spoken ? 'spoken' : 'label', original: source, draft: lines[i] })),
+        ...(left.length ? { still_in_english_letters: left } : {}),
+      }),
+    })
+    const edited = Array.isArray(reply.lines) && reply.lines.length === pairs.length ? reply.lines : []
+    lines = lines.map((line, i) => {
+      const next = typeof edited[i] === 'string' ? plainDigits(edited[i]).replace(/\s+/g, ' ').trim() : ''
+      const fits = pairs[i].spoken || next.length <= Math.max(28, line.length * 1.6)
+      return next && fits && cost(i, next) <= cost(i, line) ? next : line
+    })
+  }
+  return lines
 }
 
 async function inTurn<T>(jobs: (() => Promise<T>)[]): Promise<T[]> {
@@ -166,6 +206,10 @@ export async function translateBoard({ board, target }: TranslateRequest, sarvam
       }),
     ])
     await inTurn(extra)
+    if (!sarvam.chatJson) return
+    const all = [...done].map(([source, draft]) => ({ source, draft, spoken: narrations.includes(source) }))
+    const lines = await polish(all, from, target, sarvam.chatJson).catch(() => undefined)
+    lines?.forEach((line, i) => done.set(all[i].source, line))
   }
   let timer: ReturnType<typeof setTimeout> | undefined
   try {

@@ -87,6 +87,8 @@ function normalise(raw: any, language: Language, strict = true, style?: ArtStyle
     }
   if (strict && speech.split(/\s+/).length < (LONG_WORDS.has(language) ? 32 : 45))
     throw new Error(`the narration is too short; write ${wordAim(language)} words in all the scenes together`)
+  const inWords = strict && language === 'en-IN' && speech.match(/\b\w+ (?:hundred|thousand|lakh|crore)\b/i)
+  if (inWords) throw new Error(`"${inWords[0]}" is a number in words; write it in digits`)
   const { right: sums, wrong } = checkSums(raw.sums)
   if (wrong) throw new Error(`the sum ${wrong}. Correct every sentence that uses it`)
   const title = String(raw.title ?? '').trim()
@@ -114,6 +116,7 @@ SCRIPT
 - Say only what you are sure is true and useful. Never invent numbers, dates, times of day, quotes or rules. If the topic gives numbers, calculate with them carefully, and check every sum again before you reply. If the topic itself states a wrong result, use the right one.
 - sums: every calculation behind a number in the narration, worked out before you write the scenes, in digits: "10 * 30 = 300". Use only digits and + - * / ( ) =. An empty list when nothing is calculated. The narration says exactly these results.
 - ${LANGUAGES[input.language].style}
+- Write every number in the narration in digits, such as 36,500 or 365, never in words, so that it stays the same in every language.
 - Never write a bare minus sign or a dash between numbers in narration. Only when a value is truly below zero, say it with the word for minus.
 - Read each sentence as a listener would. It must make sense when heard once, without seeing the screen.
 

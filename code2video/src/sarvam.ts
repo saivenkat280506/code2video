@@ -169,7 +169,7 @@ export function createSarvam(options: Options) {
           target_language_code: input.to,
           model: input.model,
           // Sarvam Translate knows only the formal way of speaking.
-          mode: input.model === 'mayura:v1' ? 'modern-colloquial' : 'formal',
+          mode: input.model === 'mayura:v1' ? 'classic-colloquial' : 'formal',
           numerals_format: 'international',
         }),
       },

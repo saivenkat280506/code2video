@@ -41,7 +41,7 @@ test('the request to Sarvam has the documented shape for each model', async () =
       source_language_code: 'en-IN',
       target_language_code: 'hi-IN',
       model: 'mayura:v1',
-      mode: 'modern-colloquial',
+      mode: 'classic-colloquial',
       numerals_format: 'international',
     },
   ])
@@ -209,4 +209,14 @@ test('a translation that fails gives the video back, and a wrong request never t
   assert.equal(log.length, 6)
   assert.equal((await handlePublic('/api/translate', { ...request(), target: 'xx' }, context, { sarvam: broken, counters, secret })).status, 400)
   assert.equal(log.length, 6)
+})
+
+test('105B polishes the draft, but never loses a number or brings back English letters', async () => {
+  const { sarvam } = fake(({ text }) => hindi(text))
+  const good: any = await translateBoard(request(), { ...sarvam, chatJson: async (x: any) => ({ lines: JSON.parse(x.user).lines.map((l: any) => l.draft.replace('शब्द', 'बात')) }) })
+  assert.equal(good.scenes[0].narration, 'बात 100 शब्द शब्द.')
+  const lost: any = await translateBoard(request(), { ...sarvam, chatJson: async (x: any) => ({ lines: JSON.parse(x.user).lines.map(() => 'बिना अंक money') }) })
+  assert.equal(lost.scenes[1].narration, 'शब्द शब्द शब्द 36,500 शब्द.')
+  const down: any = await translateBoard(request(), { ...sarvam, chatJson: async () => { throw new SarvamError('busy', 429, true) } })
+  assert.equal(down.scenes.length, 2)
 })
