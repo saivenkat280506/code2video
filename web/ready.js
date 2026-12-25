@@ -10,7 +10,12 @@ if (!globalThis.code2videoHost && params.get('demo') !== '1') {
   for (const el of document.querySelectorAll('[data-when-closed]')) el.hidden = making !== false
   const form = document.getElementById('form')
   if (form && making === false && !framed) {
-    for (const el of form.querySelectorAll('button, input, textarea')) el.disabled = true
+    // The recording buttons are added a moment later, so new parts are closed too.
+    const close = () => {
+      for (const el of form.children) el.inert = !el.matches('h1, .closed-note')
+    }
+    close()
+    new MutationObserver(close).observe(form, { childList: true })
     form.classList.add('closed')
   }
   const composer = document.getElementById('composer')

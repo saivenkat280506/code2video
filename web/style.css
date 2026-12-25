@@ -679,6 +679,7 @@ pre {
 }
 form.closed .row,
 form.closed textarea,
-form.closed .inputs {
+form.closed .inputs,
+form.closed > div {
   opacity: 0.5;
 }
