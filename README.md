@@ -1,6 +1,6 @@
 # Sarvam Harness + Code2Video
 
-**Made in India, on India's own AI models, for the languages India speaks.**
+**Made in India, on Sarvam's AI platform, for the languages India speaks.**
 
 No video model. No GPU. Just code.
 
