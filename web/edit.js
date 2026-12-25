@@ -88,11 +88,15 @@ export function setupEdit({ after, post, makeScene, replace, refresh, signal, mi
   async function remake(mine, instruction, stop) {
     const old = mine.original
     // New scenes in another voice would not belong to this video.
-    if (old.own && !old.ref) throw new Error('This video is in your voice, and the recording was deleted. Create the video again to change it.')
+    const heard = () => {
+      if (old.own && !old.ref) throw new Error('This video is in your voice, and the recording was deleted. Create the video again to change it.')
+    }
+    heard()
     const { ticket, checks: _, ...board } = old.board
     say('Working out which scenes to change')
     const reply = await post('edit', { board, instruction, ticket }, stop)
     stop.throwIfAborted()
+    heard()
     const next = { ...reply.board, ticket: reply.ticket }
     const which = named(reply.changed)
     const frames = []

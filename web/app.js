@@ -435,6 +435,8 @@ async function replace(version, number) {
   const { signal } = run
   await mount(version, signal)
   signal.throwIfAborted()
+  // The recording may have been deleted while the scenes were loading.
+  if (!film.original.ref) version.ref = undefined
   pause()
   const kept = new Set(version.scenes.map((scene) => scene.frame))
   for (const frame of [...$('frames').children]) if (!kept.has(frame)) frame.remove()

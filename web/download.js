@@ -79,6 +79,8 @@ function answer(frame, type, signal, id) {
   })
 }
 
+const TOO_BIG = 'A scene is too large to download.'
+
 /** Opens a scene out of sight. Answers a function that draws any moment of it. */
 async function openScene(film, index, room, script, fonts, signal) {
   const { board, symbols } = film,
@@ -96,18 +98,30 @@ async function openScene(film, index, room, script, fonts, signal) {
     return reply
   }
   const { styles, lang } = await ask({ type: 'styles', id: 0 }, 'styles')
-  const address = pictures(styles.map(String), String(lang), WIDTH, HEIGHT)
+  // The code in the frame was written by a model, so what it sends back has a size limit. The fonts are most of it.
+  if (!Array.isArray(styles) || styles.length > 20 || styles.join('').length > 12e6) throw new Error(TOO_BIG)
+  const address = pictures(styles.map(String), String(lang).slice(0, 20), WIDTH, HEIGHT)
   let count = 0
   return {
     async at(t) {
       frame.contentWindow.postMessage({ type: 'seek', t }, '*')
       const { body } = await ask({ type: 'picture', id: ++count }, 'picture')
+      if (typeof body !== 'string' || body.length > 3e6) throw new Error(TOO_BIG)
       const image = new Image()
-      await new Promise((resolve, reject) => {
-        image.onload = resolve
-        image.onerror = () => reject(new Error('A scene could not be turned into a picture.'))
-        image.src = address(String(body))
-      })
+      let timer
+      const stop = () => image.onerror()
+      try {
+        await new Promise((resolve, reject) => {
+          image.onload = resolve
+          image.onerror = () => reject(signal.aborted ? signal.reason : new Error('A scene could not be turned into a picture.'))
+          timer = setTimeout(stop, 15_000)
+          signal.addEventListener('abort', stop)
+          image.src = address(body)
+        })
+      } finally {
+        clearTimeout(timer)
+        signal.removeEventListener('abort', stop)
+      }
       return image
     },
     close: () => frame.remove(),

@@ -1,5 +1,4 @@
 /** Says before anyone types whether this copy of the site can make videos or chat, instead of refusing afterwards. */
-const framed = parent !== window
 const params = new URLSearchParams(location.search)
 if (!globalThis.code2videoHost && params.get('demo') !== '1') {
   const { making, chat } = await fetch('/api/status')
@@ -9,7 +8,7 @@ if (!globalThis.code2videoHost && params.get('demo') !== '1') {
   for (const el of document.querySelectorAll('[data-when-open]')) el.hidden = making !== true
   for (const el of document.querySelectorAll('[data-when-closed]')) el.hidden = making !== false
   const form = document.getElementById('form')
-  if (form && making === false && !framed) {
+  if (form && making === false) {
     // The recording buttons are added a moment later, so new parts are closed too.
     const close = () => {
       for (const el of form.children) el.inert = !el.matches('h1, .closed-note')

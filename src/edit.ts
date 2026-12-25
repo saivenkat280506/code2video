@@ -156,10 +156,12 @@ ${instruction.replace(/[<>]/g, ' ')}
         continue
       }
       const { checks, fix } = Date.now() - began < 50_000 ? await checkScript(board.title, next.board, sarvam) : { checks: [], fix: '' }
+      // A script that was doubted once is only trusted when it was really checked again.
+      if (doubted && !checks.length) return done(doubted)
       if (next.board.sums) checks.unshift({ name: 'Sums, worked out again', ok: true, confidence: 1 })
       if (checks.length) next.board.checks = checks
       const wrong = checks.filter(({ ok }) => ok === false).length
-      if (doubted) return done(wrong < doubted.wrong || !checks.length ? next : doubted)
+      if (doubted) return done(wrong < doubted.wrong ? next : doubted)
       if (!wrong) return done(next)
       doubted = { ...next, wrong }
       reason = fix
