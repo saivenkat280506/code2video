@@ -112,3 +112,36 @@ export async function checkScript(topic: string, board: Storyboard, sarvam: Deci
     clearTimeout(timer)
   }
 }
+
+/** Reads what is said and what will be drawn, as a teacher would. Prism sees only words, and a picture can teach a myth. */
+export async function checkPictures(topic: string, board: Storyboard, sarvam: { chatJson?: (x: any) => Promise<Record<string, unknown>> }, timeout = 8000): Promise<{ checks: ScriptCheck[]; fix: string }> {
+  const nothing = { checks: [], fix: '' }
+  if (!sarvam.chatJson) return nothing
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    const reply: any = await Promise.race([
+      sarvam.chatJson({
+        model: 'glm5.3-flash',
+        maxTokens: 3000,
+        reasoningEffort: 'low',
+        timeout,
+        system: `You check the script of a school video before it is drawn. For each scene you get what is said and what is shown. Find only clear mistakes that a science, maths or history teacher would mark as wrong, including common myths, and pictures that show something false or the opposite of the words. Style, simplification, sizes, cartoon effects and missing detail are not mistakes. Reply with only JSON: {"mistakes": [{"scene": number, "where": "words"|"picture", "wrong": "what is wrong, in a few words", "right": "what is true, in one short sentence"}]}. An empty list when nothing is clearly wrong.`,
+        user: JSON.stringify({ topic, scenes: board.scenes.map(({ narration, visual }) => ({ said: narration, shown: visual })) }),
+      }),
+      new Promise<undefined>((resolve) => (timer = setTimeout(resolve, timeout))),
+    ])
+    if (!Array.isArray(reply?.mistakes)) return nothing
+    const short = (x: unknown) => String(x ?? '').replace(/\s+/g, ' ').trim().slice(0, 200)
+    const mistakes = reply.mistakes
+      .filter((m: any) => Number.isInteger(m?.scene) && m.scene >= 1 && m.scene <= board.scenes.length && short(m.wrong) && short(m.right))
+      .slice(0, 4)
+    return {
+      checks: [{ name: 'Pictures and facts, read by a second model', ok: mistakes.length ? false : true }],
+      fix: mistakes.map((m: any) => `scene ${m.scene}, ${m.where === 'words' ? 'narration' : 'visual'}: ${short(m.wrong)}. The truth: ${short(m.right)}`).join('; '),
+    }
+  } catch {
+    return nothing
+  } finally {
+    clearTimeout(timer)
+  }
+}

@@ -309,7 +309,7 @@ async function present(version) {
     $('checks').querySelector('summary').textContent = `Script check: ${checkLine(checks)}`
     $('checks').querySelector('ul').replaceChildren(
       ...checks.map(({ name, ok, confidence }) =>
-        element('li', { textContent: `${name}: ${ok ? 'fine' : ok === null ? 'not sure' : 'possible problem'} (${Math.round(confidence * 100)}% confident)` }),
+        element('li', { textContent: `${name}: ${ok ? 'fine' : ok === null ? 'not sure' : 'possible problem'}${confidence === undefined ? '' : ` (${Math.round(confidence * 100)}% confident)`}` }),
       ),
     )
   }

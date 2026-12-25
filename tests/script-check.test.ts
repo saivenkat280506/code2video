@@ -5,7 +5,7 @@ import { plan } from '../src/director.ts'
 import { memoryCounters } from '../src/limits.ts'
 import { handlePublic } from '../src/public.ts'
 import { SarvamError, createSarvam } from '../src/sarvam.ts'
-import { checkScript, checkSums } from '../src/script-check.ts'
+import { checkPictures, checkScript, checkSums } from '../src/script-check.ts'
 import { ART_STYLES, PALETTES } from '../src/looks.ts'
 
 let next = 0
@@ -28,7 +28,8 @@ function fake(...answers: any[]) {
   return {
     asked,
     decided,
-    chatJson: async (x: any) => (asked.push(x), script(`Script ${asked.length}`)),
+    // The second reader of pictures and facts has nothing to say here; it has its own test.
+    chatJson: async (x: any): Promise<any> => (x.model === 'glm5.3-flash' ? {} : (asked.push(x), script(`Script ${asked.length}`))),
     decide: async (x: any) => {
       decided.push(x)
       const answer = answers[Math.min(decided.length, answers.length) - 1]
@@ -88,6 +89,7 @@ test('a doubted script is used when the next one fails', async () => {
   const sarvam = fake(yes(0.97))
   const write = sarvam.chatJson
   sarvam.chatJson = async (x: any) => {
+    if (x.model === 'glm5.3-flash') return {}
     if (sarvam.asked.length) throw new SarvamError('Sarvam credits have run out.', 402)
     return write(x)
   }
@@ -144,4 +146,20 @@ test('a script with a wrong sum is sent back with the right answer', async () =>
   assert.match(asked[1], /10 \* 30 is 300/)
   assert.deepEqual(board.sums, ['10 * 30 = 300'])
   assert.equal(board.checks![0].name, 'Sums, worked out again')
+})
+
+test('a myth in a picture goes back to the Director with the truth, and a silent reader changes nothing', async () => {
+  const asked: any[] = []
+  const board = await plan(input, {
+    chatJson: async (x: any): Promise<any> => {
+      if (x.model !== 'glm5.3-flash') return asked.push(x), script(`Script ${asked.length}`)
+      assert.equal(JSON.parse(x.user).scenes.length, 4)
+      return { mistakes: asked.length > 1 ? [] : [{ scene: 1, where: 'picture', wrong: "Earth's shadow makes the phases", right: 'We see more or less of the lit half.' }, { scene: 9, where: 'picture', wrong: 'x', right: 'y' }] }
+    },
+  })
+  assert.equal(asked.length, 2)
+  assert.match(asked[1].user, /scene 1, visual: Earth's shadow makes the phases\. The truth: We see more or less of the lit half\./)
+  assert.deepEqual(board.checks, [{ name: 'Pictures and facts, read by a second model', ok: true }])
+  const slow = await checkPictures('x', { ...script(), language: 'en-IN' } as any, { chatJson: () => new Promise(() => {}) }, 5)
+  assert.deepEqual(slow, { checks: [], fix: '' })
 })

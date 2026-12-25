@@ -77,7 +77,7 @@ test('the last try keeps a script that is only untidy', async () => {
   let calls = 0
   const reply = telugu()
   reply.scenes[1].narration += ' phone'
-  const board = await plan({ topic: 'x', language: 'te-IN' }, { chatJson: async () => (calls++, structuredClone(reply)) })
+  const board = await plan({ topic: 'x', language: 'te-IN' }, { chatJson: async (x: any): Promise<any> => (x.model === 'glm5.3-flash' ? {} : (calls++, structuredClone(reply))) })
   assert.equal(calls, 3)
   assert.match(board.scenes[1].narration, /phone/)
 })

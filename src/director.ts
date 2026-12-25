@@ -1,7 +1,7 @@
 import { SarvamError } from './sarvam.ts'
 import { LANGUAGES, LANGUAGE_ERROR, isLanguage } from './languages.ts'
 import { ART_STYLES, LAYOUTS, PALETTES, layoutsFrom, lookFrom } from './looks.ts'
-import { checkScript, checkSums } from './script-check.ts'
+import { checkPictures, checkScript, checkSums } from './script-check.ts'
 import type { ArtStyle, Language, Prop, Scene, Storyboard } from './types.ts'
 
 /** Ids that the page around a scene uses itself (web/scene.js, web/kit.js). A solar "panel" must not replace the page's. */
@@ -154,7 +154,9 @@ ${Object.entries(LAYOUTS)
         input.style,
       )
       // After a slow script there is no time left for a second opinion.
-      const { checks, fix } = Date.now() - began < 50_000 ? await checkScript(input.topic, board, sarvam) : { checks: [], fix: '' }
+      const seen = Date.now() - began < 45_000 ? await Promise.all([checkScript(input.topic, board, sarvam), checkPictures(input.topic, board, sarvam)]) : []
+      const checks = seen.flatMap((x) => x.checks)
+      const fix = seen.map((x) => x.fix).filter(Boolean).join('; ')
       if (board.sums) checks.unshift({ name: 'Sums, worked out again', ok: true, confidence: 1 })
       if (checks.length) board.checks = checks
       const wrong = checks.filter(({ ok }) => ok === false).length

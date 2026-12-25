@@ -61,7 +61,8 @@ export interface Storyboard {
 export interface ScriptCheck {
   name: string
   ok: boolean | null
-  confidence: number
+  /** Only for checks that give one. */
+  confidence?: number
 }
 
 export interface Word {

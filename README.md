@@ -17,7 +17,7 @@ Code2Video writes a narrated video as code, and your browser plays it. No video 
 
 - **Start from anything:** type a topic, say it out loud, or use a photo or PDF of a page.
 - **One video, 11 languages:** switch a finished video to English, Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi or Odia in about 10 seconds. The scenes stay; the words on screen, the voice and the captions change.
-- **Checked before it is drawn:** every sum is worked out again in code, and Sarvam Prism looks for wrong facts.
+- **Checked before it is drawn:** every sum is worked out again in code, Sarvam Prism looks for wrong facts, and a second model reads the planned pictures for myths.
 - **Reviews its own work:** Self Review plays each scene, finds mistakes and has them fixed.
 - **Change one thing:** type or say "Make scene 2 simpler", and only that scene is made again.
 - **Take it with you:** download the video as an MP4 with voice and captions. Your own browser makes the file.
@@ -53,6 +53,7 @@ Self Review looks for blank scenes, broken code, tiny or overlapping text, text 
 
 - **A model can be sure of a wrong sum.** Prism was 89% sure of a script that said ₹10 a day for 30 days makes ₹500. Now code works out every sum, and the same topic comes back as ₹300.
 - **A translator needs to see the whole script.** Line by line, a bee's "Hive" became a skin rash and 36,500 became 32,500. Now numbers stay in digits, and Sarvam 105B reads the whole translation.
+- **A picture can teach a myth.** The words about moon phases were right, but the planned picture showed Earth's shadow causing them. Now a second model reads words and pictures together, and sends such a scene back with the truth.
 - **A cloned voice can keep talking.** The beta sometimes babbles after the last word. The app listens to it and cuts that off.
 
 > Status on 25 December: scripts were made with real Sarvam models in six languages, and two sample videos were translated into all 11. We played the 80 translated narrations back through Saaras: each one matched its script, and every number was heard correctly. A new video took between 21 and 74 seconds on a laptop. No native speaker has checked every language yet.
