@@ -4,7 +4,7 @@ import { handleApi } from '../src/api.ts'
 import { handlePublic } from '../src/public.ts'
 import { memoryCounters } from '../src/limits.ts'
 import { SarvamError } from '../src/sarvam.ts'
-import { bodyLimit, handleInputs, plainText, trimText } from '../src/inputs.ts'
+import { bodyLimit, handleInputs, plainText, trimText, cutWav, lastWord } from '../src/inputs.ts'
 
 function wav(seconds: number, rate = 16000) {
   const out = Buffer.alloc(44 + Math.round(seconds * rate) * 2)
@@ -160,4 +160,18 @@ test('the public site limits dictations and pages, and refunds failures', async 
 test('only the input paths take larger bodies, all under Vercel limits', () => {
   assert.equal(bodyLimit('/api/plan'), 200 * 1024)
   assert.ok(bodyLimit('/api/page') > (3 * 1024 * 1024 * 4) / 3 && bodyLimit('/api/page') < 4.5 * 1024 * 1024)
+})
+
+test('sounds after the last word of a cloned voice are found and cut', () => {
+  const hear = (text: string) => text.split(' ').map((word) => ({ text: word }))
+  assert.equal(lastWord('Saving adds up to a lot.', hear('Saving adds up to a lot. eighteen four seven nt')).last, 5)
+  assert.equal(lastWord('रोज़ थोड़ा बचाएँ।', hear('रोज़ थोड़ा बचाएँ। आई आई आई')).last, 2)
+  assert.equal(lastWord('It is one lot', hear('It is one lot')).last, 3)
+  assert.ok(lastWord('Saving adds up to a lot.', hear('आई आई आई आई')).wrong > 0.5)
+  const wav = Buffer.alloc(44 + 48000)
+  wav.write('RIFF', 0); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22)
+  wav.writeUInt32LE(24000, 24); wav.writeUInt32LE(48000, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(48000, 40)
+  const cut = cutWav(wav, 0.5)
+  assert.equal(cut.length, 44 + 24000)
+  assert.equal(new DataView(cut.buffer).getUint32(40, true), 24000)
 })

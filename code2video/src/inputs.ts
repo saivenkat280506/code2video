@@ -69,12 +69,80 @@ export async function ownVoice(
     form.append('output_audio_codec', 'wav')
     // One fixed rate, so the page can join the scenes.
     form.append('speech_sample_rate', RATE)
-    const response = await sarvam.call('/voices/clone', { method: 'POST', body: form }, 35_000)
+    const response = await sarvam.call('/voices/clone', { method: 'POST', body: form }, 20_000)
     const value: any = await response.json()
     const audio = value?.audio_b64 ?? value?.audio
-    return { audios: typeof audio === 'string' ? [audio] : [] }
+    if (typeof audio !== 'string') throw new Error('Sarvam returned no audio.')
+    return Uint8Array.from(atob(audio), (c) => c.charCodeAt(0))
   }
-  return voiceover(input, { speak, words: sarvam.words })
+  // The voice cloning beta can go on making sounds after the last word, or say something else. So we listen to it.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let bytes = await speak()
+    const heard = await sarvam.words({ wav: new Blob([bytes], { type: 'audio/wav' }), language: input.language }).catch(() => [] as Word[])
+    const { last, wrong } = lastWord(input.text, heard)
+    if (heard.length && wrong > 0.5) continue
+    const words = heard.slice(0, last + 1)
+    if (last < heard.length - 1) bytes = cutWav(bytes, Math.min(words[last].end + 0.25, heard[last + 1].start))
+    return voiceover(input, { speak: async () => ({ audios: [base64(bytes)] }), words: async () => words })
+  }
+  throw new Error('Your voice did not come out clearly. Record the sentence again in a quiet place.')
+}
+
+const base64 = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64')
+const plain = (text: string) => [...text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, '')]
+
+/** Which heard word ends the script: the one after which the letters heard so far are closest to the script's. */
+export function lastWord(text: string, heard: Pick<Word, 'text'>[]) {
+  const script = plain(text)
+  // Edit distance, one heard letter per row, so every cut is judged in one pass.
+  let row = script.map((_, i) => i + 1)
+  let last = heard.length - 1,
+    best = Infinity,
+    count = 0
+  heard.forEach((word, n) => {
+    for (const letter of plain(word.text)) {
+      let corner = count++,
+        left = count
+      row = row.map((up, i) => {
+        const here = Math.min(up + 1, left + 1, corner + (script[i] === letter ? 0 : 1))
+        corner = up
+        return (left = here)
+      })
+    }
+    const distance = row.at(-1) ?? 0
+    if (distance < best) {
+      best = distance
+      last = n
+    }
+  })
+  return { last, wrong: script.length && heard.length ? best / script.length : 0 }
+}
+
+/** The first `seconds` of a WAV file. */
+export function cutWav(bytes: Uint8Array, seconds: number): Uint8Array<ArrayBuffer> {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  let at = 12,
+    rate = 0,
+    frame = 1
+  while (at + 8 <= bytes.length) {
+    const id = String.fromCharCode(...bytes.subarray(at, at + 4)),
+      size = view.getUint32(at + 4, true)
+    if (id === 'fmt ') {
+      rate = view.getUint32(at + 16, true)
+      frame = view.getUint16(at + 20, true)
+    }
+    if (id === 'data') {
+      const there = bytes.length - at - 8
+      const keep = Math.min(size === 0 || size > there ? there : size, Math.floor((seconds * rate) / frame) * frame)
+      const out = new Uint8Array(bytes.subarray(0, at + 8 + keep)),
+        head = new DataView(out.buffer)
+      head.setUint32(at + 4, keep, true)
+      head.setUint32(4, out.length - 8, true)
+      return out
+    }
+    at += 8 + size + (size % 2)
+  }
+  return new Uint8Array(bytes)
 }
 
 // ---------- Job tickets: the server only polls jobs it started ----------
