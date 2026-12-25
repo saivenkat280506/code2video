@@ -4,6 +4,7 @@ import { resolve, extname, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createSarvam } from './sarvam.ts'
 import { handleApi } from './api.ts'
+import { bodyLimit, handleInputs, isInputPath } from './inputs.ts' // inputs hook
 
 const mime: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -61,7 +62,7 @@ export function createAppServer(options: { apiKey?: string; webRoot?: string; po
         let size = 0
         for await (const chunk of req) {
           size += chunk.length
-          if (size > 200 * 1024) {
+          if (size > bodyLimit(url.pathname)) {
             send(res, 413, { error: 'Request body is too large.' })
             req.destroy()
             return
@@ -75,7 +76,7 @@ export function createAppServer(options: { apiKey?: string; webRoot?: string; po
           return send(res, 400, { error: 'Request body must be valid JSON.' })
         }
         if (!sarvam) return send(res, 503, { error: 'SARVAM_API_KEY is not configured.' })
-        const result = await handleApi(url.pathname, body, sarvam)
+        const result = await (isInputPath(url.pathname) ? handleInputs : handleApi)(url.pathname, body, sarvam) // inputs hook
         return send(res, result.status, result.body, { 'Content-Type': 'application/json; charset=utf-8' })
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed')

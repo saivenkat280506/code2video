@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { handleApi } from './api.ts'
+import { isInputPath, publicInputs } from './inputs.ts' // inputs hook
 import { validateMessages } from './chat.ts'
 import { isLanguage } from './languages.ts'
 import type { Counters } from './limits.ts'
@@ -134,6 +135,8 @@ export async function handlePublic(path: string, body: any, context: Context, op
   }
   const now = options.now?.() ?? Date.now()
   const limits = { visitor: 3, daily: 40, total: 300, ...options.limits }
+  if (isInputPath(path)) // inputs hook
+    return publicInputs(path, body, { ...options, now }, (config) => reserveQuota(options, now, context, config))
   if (path === '/api/chat') {
     try {
       validateMessages(body?.messages)

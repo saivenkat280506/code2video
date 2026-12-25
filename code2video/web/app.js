@@ -109,12 +109,12 @@ async function load(code, look, about, signal) {
   return { frame, problems }
 }
 
-async function makeScene(scene, index, board, art, card, signal) {
+async function makeScene(scene, index, board, art, card, signal, ref) {
   const say = (text) => {
     card.note.textContent = text
   }
   say('Recording the narration')
-  const voice = await post('voice', { text: scene.narration, language: board.language, ticket: board.ticket }, signal)
+  const voice = await post('voice', { text: scene.narration, language: board.language, ticket: board.ticket, ref }, signal)
   const length = voice.duration + TAIL
   say('Waiting for the drawings')
   const { symbols, drawn, parts } = await art
@@ -428,6 +428,8 @@ function versionIn(mine, language, signal) {
 }
 
 async function translated({ original }, language, signal) {
+  // A video in the viewer's own voice keeps that voice in every language.
+  const { ref } = original
   const { name } = LANGUAGES[language],
     { board } = original
   sayLanguage(`Translating into ${name}`)
@@ -449,7 +451,7 @@ async function translated({ original }, language, signal) {
   progress()
   const scenes = await Promise.all(
     next.scenes.map(async (scene, i) => {
-      const record = () => post('voice', { text: scene.narration, language, ticket }, signal)
+      const record = () => post('voice', { text: scene.narration, language, ticket, ref }, signal)
       const voice = await record().catch((error) => {
         if (signal.aborted) throw error
         return record()
@@ -479,10 +481,27 @@ function failed(error, signal) {
   status(error.message, true)
 }
 
+// inputs hook: speak, use a page, my voice. Not loaded in the demo, hero or harness.
+let voiceInput
+if (!demoMode && params.get('hero') !== '1' && !host)
+  import('./inputs.js').then((inputs) => {
+    voiceInput = inputs
+    inputs.setupInputs({
+      form: $('form'),
+      topic: $('topic'),
+      setLanguage: (code) => {
+        const radio = document.querySelector(`input[name="language"][value="${code}"]`)
+        if (radio) radio.checked = true
+      },
+      post,
+    })
+  })
+
 $('form').addEventListener('submit', async (event) => {
   event.preventDefault()
   if (demoMode) return
   const choice = new FormData(event.target)
+  const ref = voiceInput?.currentVoice() // inputs hook: read once, so every scene has the same voice
   const signal = begin('Writing the script'),
     started = performance.now()
   $('create').disabled = true
@@ -500,10 +519,10 @@ $('form').addEventListener('submit', async (event) => {
           .catch(() => post('art', { cast: board.cast, look: board.look, ticket: board.ticket }, signal))
           .catch(() => NO_ART)
       : Promise.resolve(NO_ART)
-    const scenes = await Promise.all(board.scenes.map((scene, i) => makeScene(scene, i, board, art, cards[i], signal)))
+    const scenes = await Promise.all(board.scenes.map((scene, i) => makeScene(scene, i, board, art, cards[i], signal, ref)))
     const sound = join(scenes.map((s) => ({ audio: s.audio, length: s.length })))
     const { symbols } = await art
-    openFilm({ board, symbols, scenes, sound: async () => sound })
+    openFilm({ board, symbols, scenes, ref, sound: async () => sound })
     await present(film.original)
     signal.throwIfAborted()
     status(`Ready in ${Math.round((performance.now() - started) / 1000)} seconds.`)
