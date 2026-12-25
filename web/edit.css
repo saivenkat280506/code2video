@@ -1,0 +1,95 @@
+/* "Change something", one quiet line under the player. */
+#edit {
+  margin-top: 18px;
+}
+#edit[hidden] {
+  display: none;
+}
+#edit label {
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+  margin-bottom: 8px;
+}
+.edit-row,
+.edit-ideas,
+.edit-result {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.edit-ideas,
+.edit-result {
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+#edit input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 14px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--card);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 12px;
+}
+#edit button {
+  flex: none;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 99px;
+  background: var(--paper);
+  color: var(--ink);
+}
+#edit button:hover:enabled {
+  border-color: var(--ink);
+}
+#edit button[type='submit'],
+#edit button.recording {
+  background: var(--solid);
+  border-color: var(--solid);
+  color: var(--on-solid);
+}
+#edit .edit-ideas button {
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 14px;
+}
+#edit button.mic[hidden] {
+  display: none;
+}
+/* The microphone is drawn here, because recording writes the time into the button. */
+#edit button.mic:empty {
+  width: 44px;
+  padding: 0;
+}
+#edit button.mic:empty::before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm-7-3h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.edit-result p {
+  color: var(--quiet);
+  font-size: 15px;
+}
+.edit-result p:empty {
+  display: none;
+}
+.edit-result p.bad {
+  color: var(--red);
+  font-weight: 600;
+}
+@media (max-width: 480px) {
+  .edit-row {
+    flex-wrap: wrap;
+  }
+  #edit input {
+    flex-basis: 100%;
+  }
+}

@@ -476,6 +476,16 @@ h2 {
   border-radius: 12px;
   padding: 16px 18px;
 }
+#scenes {
+  counter-reset: scene;
+}
+#scenes > li::before {
+  counter-increment: scene;
+  content: 'Scene ' counter(scene);
+  display: block;
+  margin-bottom: 4px;
+  font: 600 16px 'Newsreader Variable', Georgia, serif;
+}
 #scenes small {
   display: block;
   margin-top: 8px;

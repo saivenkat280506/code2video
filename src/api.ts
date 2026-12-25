@@ -1,6 +1,7 @@
 /** The requests behind a video. No Node code here: the local server and the Sarvam Harness page both use it. */
 import { SarvamError } from './sarvam.ts'
 import { plan } from './director.ts'
+import { editFrom, editScenes } from './edit.ts' // edit hook
 import { voiceover } from './voice.ts'
 import { ownVoice } from './inputs.ts' // inputs hook
 import { PART, codeScene, drawCast } from './coder.ts'
@@ -53,6 +54,12 @@ export async function handleApi(path: string, body: unknown, sarvam: any) {
       if (!isLanguage(body.language)) throw new Error(LANGUAGE_ERROR)
       if (body.style !== undefined && !isArtStyle(body.style)) throw new Error(STYLE_ERROR)
       return json(200, await plan({ topic, language: body.language, style: body.style }, sarvam))
+    }
+    if (path === '/api/edit') { // edit hook
+      const request = editFrom(body)
+      validLook(request.board.look)
+      validCast(request.board.cast)
+      return await editScenes(request, sarvam)
     }
     if (path === '/api/translate') return json(200, await translateBoard(translationFrom(body), sarvam))
     if (path === '/api/voice') {
@@ -108,7 +115,7 @@ export async function handleApi(path: string, body: unknown, sarvam: any) {
     if (!known) console.error('Unexpected failure:', e)
     const message = known ? (e as Error).message : 'Something went wrong on the server. Try again.'
     const status =
-      /^message|^style |^target |^board |^title |^topic |^text |^language |^duration |^scene |^look |^cast |^previous |^problems |^heading |^visual |^narration |^item |^ref /.test(
+      /^message|^instruction |^style |^target |^board |^title |^topic |^text |^language |^duration |^scene |^look |^cast |^previous |^problems |^heading |^visual |^narration |^item |^ref /.test(
         message,
       )
         ? 400
