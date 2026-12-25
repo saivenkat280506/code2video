@@ -71,8 +71,6 @@ cp .env.example .env   # then add your key
 npm start
 ```
 
-Open http://127.0.0.1:4848. You get the same chat and Code2Video as the website, without limits.
-
 **The whole harness**, with Code2Video in the sidebar. This also needs [pnpm](https://pnpm.io) 11:
 
 ```bash
