@@ -1,0 +1,19 @@
+<svg width="1104" height="1104" viewBox="0 0 1104 1104" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_d_1637_371)">
+  <rect x="40" y="32" width="1024" height="1024" rx="230" fill="url(#harness)"/>
+</g>
+<g filter="url(#filter1_ddi_1637_371)">
+</g>
+<defs>
+  <linearGradient id="harness" x1="80" y1="32" x2="990" y2="1056" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#d5650f"/>
+    <stop offset="0.78" stop-color="#393cc1"/>
+  </linearGradient>
+  <filter id="filter0_d_1637_371" x="0" y="0" width="1104" height="1104">
+    <feComposite in="SourceGraphic" in2="SourceGraphic" operator="over"/>
+  </filter>
+  <filter id="filter1_ddi_1637_371" x="0" y="0" width="1024" height="1024">
+    <feComposite in="SourceGraphic" in2="SourceGraphic" operator="over"/>
+  </filter>
+</defs>
+</svg>

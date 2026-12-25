@@ -1,0 +1,6 @@
+# Qwen 3.8 27B through Groq (GROQ_API_KEY), registered by the base bundle.
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: groq
+    model: qwen/qwen3.8-27b

@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/client/ui-brand-official/README.md
+/:
+  en: de17305f7f9170d9
+  zh: 6a490ba6e5c448a3
+/deepseek-ai-dsh-client-ui-brand-official:
+  en: 7cee1be833cea807
+  zh: 9953e1b38cb23d34
+/deepseek-ai-dsh-client-ui-brand-official/summary:
+  en: 9d38ba0ddb456f84
+  zh: 575d8f3ae6e76c38
+/deepseek-ai-dsh-client-ui-brand-official/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-client-ui-brand-official/use-this-package:
+  en: 35ad5f9688fc65ab
+  zh: f1fb3b685225db6a
+/deepseek-ai-dsh-client-ui-brand-official/use-this-package/choosing-the-profile:
+  en: 000c578da7807048
+  zh: eca36064932afb23
+/deepseek-ai-dsh-client-ui-brand-official/use-this-package/studio-pages:
+  en: b55b1c827b2e5dbd
+  zh: f11b2a0c228523a3
+/deepseek-ai-dsh-client-ui-brand-official/use-this-package/voice-library:
+  en: c4946dade0e34e85
+  zh: 1e5ec2a8d7ce85ce
+/deepseek-ai-dsh-client-ui-brand-official/use-this-package/explore-page:
+  en: 8a081b6384b26036
+  zh: 3a06467c7e74b526
+/deepseek-ai-dsh-client-ui-brand-official/understand-the-implementation:
+  en: 3a5257f67eafaf36
+  zh: e8828a1f67dbbe76
+/deepseek-ai-dsh-client-ui-brand-official/further-exploration:
+  en: fb393784f651e4f2
+  zh: c57c59a3f6c1bb2e
+/deepseek-ai-dsh-client-ui-brand-official/model-experience:
+  en: 808ccf9c5b94b4ed
+  zh: d7395e52226a3eaf
+/deepseek-ai-dsh-client-ui-brand-official/model-experience/kv-cache-effect:
+  en: dff06aea6b3e6686
+  zh: 1dee318b7bc1a95d
+/deepseek-ai-dsh-client-ui-brand-official/known-limitations-and-deferred-work:
+  en: 7fd90cfac8c383c9
+  zh: 594b923ff9143003
+/deepseek-ai-dsh-client-ui-brand-official/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

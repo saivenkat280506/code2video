@@ -1,0 +1,100 @@
+name: Installers
+
+# Builds unsigned Sarvam Harness installers. Run from the Actions tab.
+on:
+  workflow_dispatch:
+  push:
+    branches: [installers]
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: sarvam-harness
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.28.5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run package:desktop:mac:arm64:unsigned
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Collect DMG
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          cp apps/desktop/.desktop-build/targets/mac-arm64/unsigned-artifacts/*.dmg "$RUNNER_TEMP/out/Sarvam-Harness-mac-arm64.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-arm64
+          path: ${{ runner.temp }}/out/*.dmg
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: mac-logs
+          path: sarvam-harness/apps/desktop/.desktop-build/packaging-runs/
+
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: sarvam-harness
+    steps:
+      - run: git config --global core.longpaths true
+        working-directory: .
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.28.5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pnpm install --frozen-lockfile
+      - name: Local packaging settings
+        run: |
+          "DSH_DESKTOP_APP_ID=com.sarvamharness.app`nDSH_DESKTOP_AUTO_UPDATE_ENV=test" | Set-Content apps/desktop/.env.windows -Encoding utf8
+      - run: pnpm run package:desktop:win:x64:unsigned
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Collect EXE
+        run: |
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\out" | Out-Null
+          $exe = Get-ChildItem apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/*.exe | Select-Object -First 1
+          Copy-Item $exe "$env:RUNNER_TEMP\out\Sarvam-Harness-windows-x64-setup.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: ${{ runner.temp }}/out/*.exe
+          if-no-files-found: error
+      - name: Install and start
+        run: |
+          $setup = "$env:RUNNER_TEMP\out\Sarvam-Harness-windows-x64-setup.exe"
+          Start-Process $setup -ArgumentList '/S' -Wait
+          $app = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Sarvam Harness.exe' | Select-Object -First 1
+          if (-not $app) { throw 'Installed application not found' }
+          $p = Start-Process $app.FullName -PassThru
+          Start-Sleep -Seconds 90
+          if ($p.HasExited) { throw "Application exited with $($p.ExitCode)" }
+          Stop-Process -Name 'Sarvam Harness' -Force
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: windows-logs
+          path: sarvam-harness/apps/desktop/.desktop-build/packaging-runs/

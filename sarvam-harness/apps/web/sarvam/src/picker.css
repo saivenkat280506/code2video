@@ -1,0 +1,19 @@
+.folder-dialog { width: min(560px, calc(100% - 32px)); max-height: 80vh; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--sheet); color: var(--ink); box-shadow: var(--shadow); outline: 0; }
+.folder-dialog[open] { display: flex; flex-direction: column; gap: 10px; }
+.folder-dialog::backdrop { background: rgb(0 0 0 / .25); }
+.folder-dialog header, .folder-dialog footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.folder-dialog header { justify-content: space-between; }
+.folder-dialog .inline-form, .folder-dialog .status { margin: 0; }
+.folder-crumbs { display: flex; flex-wrap: wrap; gap: 2px; }
+.folder-crumbs [aria-current] { color: var(--ink); font-weight: 600; }
+.folder-list { display: flex; flex-direction: column; min-height: 120px; height: 300px; overflow: auto; padding: 4px; border: 1px solid var(--line); border-radius: 12px; }
+.folder-list button { display: flex; flex: none; align-items: center; gap: 9px; padding: 7px 10px; border: 0; border-radius: 8px; background: none; text-align: left; font-size: 14px; }
+.folder-list button:hover { background: var(--hover); }
+.folder-list button span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.folder-list .status { padding: 7px 10px; }
+.folder-hidden { display: flex; align-items: center; gap: 8px; color: var(--soft); font-size: 13px; }
+.missing-folder { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.missing-folder .status { flex-basis: 100%; margin: 0; overflow-wrap: anywhere; }
+.suggestions button { flex: none; }
+.suggestion-group { padding: 6px 10px 2px; color: var(--faint); font-size: 12px; }
+.suggestions .status { margin: 0; padding: 6px 10px; }

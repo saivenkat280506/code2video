@@ -1,0 +1,54 @@
+{
+  "darwin:en-US": {
+    "menu": [
+      { "label": "About Sarvam Harness", "role": "about" },
+      { "type": "separator" }
+    ],
+    "options": {
+      "applicationName": "Sarvam Harness",
+      "applicationVersion": "1.0.0",
+      "version": "",
+      "copyright": "",
+      "iconPath": "<app icon>"
+    }
+  },
+  "darwin:zh-CN": {
+    "menu": [
+      { "label": "关于 Sarvam Harness", "role": "about" },
+      { "type": "separator" }
+    ],
+    "options": {
+      "applicationName": "Sarvam Harness",
+      "applicationVersion": "1.0.0",
+      "version": "",
+      "copyright": "",
+      "iconPath": "<app icon>"
+    }
+  },
+  "win32:zh-CN": {
+    "menu": [
+      { "label": "关于 Sarvam Harness" },
+      { "type": "separator" }
+    ],
+    "options": {
+      "applicationName": "Sarvam Harness",
+      "applicationVersion": "1.0.0",
+      "version": "",
+      "copyright": "",
+      "iconPath": "<app icon>"
+    }
+  },
+  "win32:en-US": {
+    "menu": [
+      { "label": "About Sarvam Harness" },
+      { "type": "separator" }
+    ],
+    "options": {
+      "applicationName": "Sarvam Harness",
+      "applicationVersion": "1.0.0",
+      "version": "",
+      "copyright": "",
+      "iconPath": "<app icon>"
+    }
+  }
+}

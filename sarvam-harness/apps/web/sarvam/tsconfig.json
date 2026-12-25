@@ -1,0 +1,5 @@
+{
+  "compilerOptions": { "target": "es2022", "module": "esnext", "moduleResolution": "bundler", "jsx": "react-jsx", "strict": true, "noEmit": true, "skipLibCheck": true, "allowImportingTsExtensions": true, "lib": ["es2024", "dom", "dom.iterable"], "types": [],
+    "typeRoots": ["../node_modules/@types"], "paths": { "@deepseek-ai/dsh-cua/remote": ["../../../packages/experimental/cua/lib/typert.remote-client.d.ts"], "marked": ["../../../node_modules/.pnpm/marked@18.0.11/node_modules/marked"], "dompurify": ["../../../node_modules/.pnpm/dompurify@3.4.16/node_modules/dompurify"], "@deepseek-ai/cordis-plugin-loader": ["../../../vendor/loader"], "@xterm/xterm": ["../../../node_modules/.pnpm/@xterm+xterm@6.0.0/node_modules/@xterm/xterm"], "@xterm/addon-fit": ["../../../node_modules/.pnpm/@xterm+addon-fit@0.11.0/node_modules/@xterm/addon-fit"] } },
+  "include": ["src"]
+}

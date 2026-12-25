@@ -1,0 +1,55 @@
+.page { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); }
+.bar { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 28px 16px; }
+.title { margin: 0; font-family: var(--dsh-font-family-text-default); font-size: 18px; font-weight: 500; line-height: 26px; }
+.columns { flex: 1; min-height: 0; overflow: auto; container-type: inline-size; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; box-sizing: border-box; max-width: 1180px; margin: 0 auto; padding: 8px 28px 48px; }
+@container (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+.form, .result { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.lead { margin: 0; font-size: 14px; line-height: 1.55; color: var(--dsw-alias-label-secondary); }
+.form > .primary { position: sticky; bottom: 0; margin-top: auto; }
+.card { display: flex; flex-direction: column; align-items: stretch; gap: 14px; min-width: 0; padding: 20px; border: 0.5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-lg); }
+.form textarea, .field select { border: 0.5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font: inherit; transition: border-color var(--ds-transition-duration-fast) var(--ds-ease-in-out); }
+.form textarea { box-sizing: border-box; width: 100%; padding: 18px 20px; border-radius: var(--dsw-radius-xl); background: var(--dsw-alias-interactive-bg-hover); line-height: 1.7; resize: vertical; }
+.field { display: flex; flex-direction: column; gap: 8px; min-width: 0; font-size: 13px; font-weight: 500; color: var(--dsw-alias-label-secondary); }
+.field select { box-sizing: border-box; width: 100%; height: 42px; padding: 0 40px 0 16px; border-radius: 999px; corner-shape: round; appearance: none; cursor: pointer; }
+.choice { position: relative; }
+.choice::after { content: ''; position: absolute; right: 18px; bottom: 19px; width: 6px; height: 6px; border-right: 1.5px solid currentcolor; border-bottom: 1.5px solid currentcolor; transform: rotate(45deg); pointer-events: none; }
+.form textarea:focus, .field select:focus { border-color: var(--dsw-sarvam-accent); }
+.field input[type='range'] { height: 32px; accent-color: var(--dsw-sarvam-accent); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
+.swapRow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 12px; }
+.count { margin-top: -8px; font-size: 12.5px; color: var(--dsw-alias-label-tertiary); }
+.primary, .secondary, .browse { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; gap: 8px; height: 40px; padding: 0 20px; border: 0.5px solid transparent; border-radius: 999px; corner-shape: round; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color var(--ds-transition-duration-fast) var(--ds-ease-in-out), transform var(--ds-transition-duration-fast) var(--ds-ease-in-out); }
+.primary { flex: none; height: 48px; background: var(--dsw-alias-button-primary-fill); color: var(--dsw-alias-label-on-color); }
+.secondary { align-self: flex-start; border-color: var(--dsw-alias-border-l3); background: transparent; color: inherit; text-decoration: none; }
+.primary:active:not(:disabled), .secondary:active { transform: translateY(1px); }
+.primary:disabled { background: var(--dsw-alias-label-tertiary); cursor: default; }
+.drop { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 24px 20px; border: 1px dashed var(--dsw-alias-border-l4); border-radius: var(--dsw-radius-lg); cursor: pointer; }
+.drop[data-disabled] { opacity: .55; cursor: default; }
+.drop:focus-within { border-color: var(--dsw-sarvam-accent); }
+.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.dropText { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.hint { font-size: 12.5px; color: var(--dsw-alias-label-tertiary); }
+.browse { background: var(--dsw-alias-button-primary-fill); color: var(--dsw-alias-label-on-color); }
+.tabs { display: flex; gap: 4px; border-bottom: 0.5px solid var(--dsw-alias-border-l3); }
+.tab { flex: 1; padding: 10px 0 12px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 14px; cursor: pointer; transition: color var(--ds-transition-duration-fast) var(--ds-ease-in-out), border-color 320ms cubic-bezier(.34, 1.28, .64, 1); }
+.tab[aria-selected='true'] { border-bottom-color: var(--dsw-alias-label-primary); color: var(--dsw-alias-label-primary); }
+.panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.output { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; line-height: 1.55; }
+.empty { margin: 0; padding: 48px 20px; border: 0.5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-lg); text-align: center; font-size: 14px; color: var(--dsw-alias-label-tertiary); }
+.error { margin: 0; padding: 12px 16px; border-radius: var(--dsw-radius-md); background: var(--dsw-alias-state-error-secondary); color: var(--dsw-alias-label-primary); }
+@media (hover: hover) and (pointer: fine) {
+  .form textarea:hover, .field select:hover { border-color: var(--dsw-alias-label-tertiary); }
+  .primary:hover:not(:disabled) { background: var(--dsw-alias-button-primary-hover); }
+  .secondary:hover { border-color: var(--dsw-alias-label-primary); }
+  .drop:hover { border-color: var(--dsw-alias-label-tertiary); }
+  .tab:hover { color: var(--dsw-alias-label-primary); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .form > *, .panel > * { animation: studio-in 420ms var(--ds-ease-in-out) backwards; }
+  .form > *:nth-child(2) { animation-delay: 60ms; }
+  .form > *:nth-child(n + 3) { animation-delay: 120ms; }
+}
+@keyframes studio-in {
+  from { opacity: 0; transform: translateY(12px); }
+}

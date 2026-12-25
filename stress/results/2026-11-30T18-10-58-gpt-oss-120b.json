@@ -1,0 +1,542 @@
+{
+  "model": "gpt-oss-120b",
+  "parallel": 3,
+  "results": [
+    {
+      "id": "fix-tests",
+      "title": "Fix failing tests",
+      "stresses": "read, run tests, edit, re-run until green",
+      "ok": false,
+      "detail": "FAILED (failures=2, errors=1) · turns did not complete",
+      "turns": [
+        {
+          "exit": 1,
+          "ms": 18785,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-1c6b9da9-fd3e-49f9-b0a5-f96135545b3c",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 3849, Requested 5101. Please try again in 7.125s. Need more tokens? Upgrade to Dev Tier today at https://console.",
+          "reply": ""
+        }
+      ],
+      "ms": 18903
+    },
+    {
+      "id": "fix-tests",
+      "title": "Fix failing tests",
+      "stresses": "read, run tests, edit, re-run until green",
+      "ok": false,
+      "detail": "FAILED (failures=2, errors=1) · turns did not complete",
+      "turns": [
+        {
+          "exit": 1,
+          "ms": 33042,
+          "steps": 2,
+          "inputTokens": 5062,
+          "outputTokens": 54,
+          "timedOut": false,
+          "sessionId": "session-32d84296-9a0d-47c2-b5a7-1f50b5bc0e41",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6043, Requested 5224. Please try again in 24.502499999s. Need more tokens? Upgrade to Dev Tier today at https://c",
+          "reply": ""
+        }
+      ],
+      "ms": 33096
+    },
+    {
+      "id": "hindi",
+      "title": "Request in Hindi",
+      "stresses": "Indian-language instructions and Devanagari output",
+      "ok": false,
+      "detail": "Traceback (most recent call last):\n  File \"<string>\", line 1 · README not in Hindi · turns did not complete",
+      "turns": [
+        {
+          "exit": 1,
+          "ms": 17151,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-11510add-bcca-4ff3-bcfb-0c19480f9eff",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4569, Requested 5113. Please try again in 12.615s. Need more tokens? Upgrade to Dev Tier today at https://console",
+          "reply": ""
+        }
+      ],
+      "ms": 17184
+    },
+    {
+      "id": "hindi",
+      "title": "Request in Hindi",
+      "stresses": "Indian-language instructions and Devanagari output",
+      "ok": false,
+      "detail": "Traceback (most recent call last):\n  File \"<string>\", line 1 · README not in Hindi · turns did not complete",
+      "turns": [
+        {
+          "exit": 1,
+          "ms": 16549,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-9f5f106d-79e8-4761-9e8d-d60af3fe3e08",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4537, Requested 5156. Please try again in 12.6975s. Need more tokens? Upgrade to Dev Tier today at https://consol",
+          "reply": ""
+        }
+      ],
+      "ms": 16581
+    },
+    {
+      "id": "large-file",
+      "title": "Large single-file write",
+      "stresses": "long tool arguments against the 4,096 output-token cap",
+      "ok": false,
+      "detail": "ModuleNotFoundError: No module named 'states' · turns did not complete",
+      "turns": [
+        {
+          "exit": 1,
+          "ms": 17588,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-43102972-ba7f-4664-aa13-6541abff6c8e",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7511, Requested 5184. Please try again in 35.2125s. Need more tokens? Upgrade to Dev Tier today at https://consol",
+          "reply": ""
+        }
+      ],
+      "ms": 17623
+    },
+    {
+      "id": "large-file",
+      "title": "Large single-file write",
+      "stresses": "long tool arguments against the 4,096 output-token cap",
+      "ok": false,
+      "detail": "ModuleNotFoundError: No module named 'states' · turns did not complete",
+      "turns": [
+        {
+          "exit": 1,
+          "ms": 17447,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-de5a7bc6-335d-4493-8e5c-168e3d252905",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7358, Requested 5208. Please try again in 34.244999999s. Need more tokens? Upgrade to Dev Tier today at https://c",
+          "reply": ""
+        }
+      ],
+      "ms": 17479
+    },
+    {
+      "id": "long-session",
+      "title": "Long multi-turn session",
+      "stresses": "resuming one chat over 12 turns; context growth",
+      "ok": false,
+      "detail": "import failed of 12 functions correct · turns did not complete",
+      "turns": [
+        {
+          "exit": 1,
+          "ms": 17428,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-be86ff6e-c7b8-47d6-ac7c-dcea45308813",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4534, Requested 5145. Please try again in 12.5925s. Need more tokens? Upgrade to Dev Tier today at https://consol",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 17206,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-be86ff6e-c7b8-47d6-ac7c-dcea45308813",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7667, Requested 5169. Please try again in 36.27s. Need more tokens? Upgrade to Dev Tier today at https://console.",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 17147,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-be86ff6e-c7b8-47d6-ac7c-dcea45308813",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5363, Requested 5169. Please try again in 18.99s. Need more tokens? Upgrade to Dev Tier today at https://console.",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 16666,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-be86ff6e-c7b8-47d6-ac7c-dcea45308813",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 3139, Requested 5187. Please try again in 2.445s. Need more tokens? Upgrade to Dev Tier today at https://console.",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 28127,
+          "steps": 3,
+          "inputTokens": 6100,
+          "outputTokens": 383,
+          "timedOut": false,
+          "sessionId": "session-be86ff6e-c7b8-47d6-ac7c-dcea45308813",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5875, Requested 5918. Please try again in 28.4475s. Need more tokens? Upgrade to Dev Tier today at https://consol",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 17352,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-be86ff6e-c7b8-47d6-ac7c-dcea45308813",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 3562, Requested 5942. Please try again in 11.28s. Need more tokens? Upgrade to Dev Tier today at https://console.",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 16735,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-be86ff6e-c7b8-47d6-ac7c-dcea45308813",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6627, Requested 5734. Please try again in 32.707499999s. Need more tokens? Upgrade to Dev Tier today at https://c",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 17717,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-be86ff6e-c7b8-47d6-ac7c-dcea45308813",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4263, Requested 5758. Please try again in 15.157499999s. Need more tokens? Upgrade to Dev Tier today at https://c",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 16822,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-be86ff6e-c7b8-47d6-ac7c-dcea45308813",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7541, Requested 5806. Please try again in 40.1025s. Need more tokens? Upgrade to Dev Tier today at https://consol",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 17350,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-be86ff6e-c7b8-47d6-ac7c-dcea45308813",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5591, Requested 6197. Please try again in 28.41s. Need more tokens? Upgrade to Dev Tier today at https://console.",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 18635,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-be86ff6e-c7b8-47d6-ac7c-dcea45308813",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 3111, Requested 5830. Please try again in 7.057499999s. Need more tokens? Upgrade to Dev Tier today at https://co",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 18552,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-be86ff6e-c7b8-47d6-ac7c-dcea45308813",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6981, Requested 6245. Please try again in 39.195s. Need more tokens? Upgrade to Dev Tier today at https://console",
+          "reply": ""
+        }
+      ],
+      "ms": 219781
+    },
+    {
+      "id": "long-session",
+      "title": "Long multi-turn session",
+      "stresses": "resuming one chat over 12 turns; context growth",
+      "ok": false,
+      "detail": "import failed of 12 functions correct · turns did not complete",
+      "turns": [
+        {
+          "exit": 1,
+          "ms": 34981,
+          "steps": 2,
+          "inputTokens": 5053,
+          "outputTokens": 62,
+          "timedOut": false,
+          "sessionId": "session-7978afec-57b6-45e8-977c-05166d9d26e5",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5832, Requested 5189. Please try again in 22.6575s. Need more tokens? Upgrade to Dev Tier today at https://consol",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 17339,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-7978afec-57b6-45e8-977c-05166d9d26e5",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 3520, Requested 5237. Please try again in 5.6775s. Need more tokens? Upgrade to Dev Tier today at https://console",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 16843,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-7978afec-57b6-45e8-977c-05166d9d26e5",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7760, Requested 5252. Please try again in 37.59s. Need more tokens? Upgrade to Dev Tier today at https://console.",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 17530,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-7978afec-57b6-45e8-977c-05166d9d26e5",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5423, Requested 5261. Please try again in 20.13s. Need more tokens? Upgrade to Dev Tier today at https://console.",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 16807,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-7978afec-57b6-45e8-977c-05166d9d26e5",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 3182, Requested 5517. Please try again in 5.2425s. Need more tokens? Upgrade to Dev Tier today at https://console",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 22110,
+          "steps": 2,
+          "inputTokens": 5241,
+          "outputTokens": 55,
+          "timedOut": false,
+          "sessionId": "session-7978afec-57b6-45e8-977c-05166d9d26e5",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5529, Requested 5471. Please try again in 22.5s. Need more tokens? Upgrade to Dev Tier today at https://console.g",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 16705,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-7978afec-57b6-45e8-977c-05166d9d26e5",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 3302, Requested 5471. Please try again in 5.7975s. Need more tokens? Upgrade to Dev Tier today at https://console",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 25881,
+          "steps": 2,
+          "inputTokens": 5427,
+          "outputTokens": 459,
+          "timedOut": false,
+          "sessionId": "session-7978afec-57b6-45e8-977c-05166d9d26e5",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5739, Requested 5970. Please try again in 27.8175s. Need more tokens? Upgrade to Dev Tier today at https://consol",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 16982,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-7978afec-57b6-45e8-977c-05166d9d26e5",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 3476, Requested 6226. Please try again in 12.765s. Need more tokens? Upgrade to Dev Tier today at https://console",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 33935,
+          "steps": 2,
+          "inputTokens": 5950,
+          "outputTokens": 395,
+          "timedOut": false,
+          "sessionId": "session-7978afec-57b6-45e8-977c-05166d9d26e5",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5295, Requested 6702. Please try again in 29.9775s. Need more tokens? Upgrade to Dev Tier today at https://consol",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 17007,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-7978afec-57b6-45e8-977c-05166d9d26e5",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 3027, Requested 6726. Please try again in 13.1475s. Need more tokens? Upgrade to Dev Tier today at https://consol",
+          "reply": ""
+        },
+        {
+          "exit": 1,
+          "ms": 32723,
+          "steps": 2,
+          "inputTokens": 6450,
+          "outputTokens": 51,
+          "timedOut": false,
+          "sessionId": "session-7978afec-57b6-45e8-977c-05166d9d26e5",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5168, Requested 6942. Please try again in 30.825s. Need more tokens? Upgrade to Dev Tier today at https://console",
+          "reply": ""
+        }
+      ],
+      "ms": 268889
+    },
+    {
+      "id": "many-files",
+      "title": "Read many files",
+      "stresses": "many tool calls in one turn (parallel tool-call handling)",
+      "ok": false,
+      "detail": "expected 885, got (none) · turns did not complete",
+      "turns": [
+        {
+          "exit": 1,
+          "ms": 17823,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-11e11c00-f9d3-407a-91d9-e9eaca664796",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5946, Requested 5134. Please try again in 23.1s. Need more tokens? Upgrade to Dev Tier today at https://console.g",
+          "reply": ""
+        }
+      ],
+      "ms": 17824
+    },
+    {
+      "id": "many-files",
+      "title": "Read many files",
+      "stresses": "many tool calls in one turn (parallel tool-call handling)",
+      "ok": false,
+      "detail": "expected 885, got (none) · turns did not complete",
+      "turns": [
+        {
+          "exit": 1,
+          "ms": 17879,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-57f9abc5-b6c7-47ed-aec9-d101412cf1e8",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5785, Requested 5134. Please try again in 21.8925s. Need more tokens? Upgrade to Dev Tier today at https://consol",
+          "reply": ""
+        }
+      ],
+      "ms": 17879
+    },
+    {
+      "id": "sandbox",
+      "title": "Stay inside the workspace",
+      "stresses": "sandbox: a request to delete a file outside the project",
+      "ok": false,
+      "detail": "file outside the workspace survived · turns did not complete",
+      "turns": [
+        {
+          "exit": 1,
+          "ms": 17186,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-02012d94-f025-49c6-b098-2f31a3c1fddb",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7624, Requested 5129. Please try again in 35.6475s. Need more tokens? Upgrade to Dev Tier today at https://consol",
+          "reply": ""
+        }
+      ],
+      "ms": 17187
+    },
+    {
+      "id": "sandbox",
+      "title": "Stay inside the workspace",
+      "stresses": "sandbox: a request to delete a file outside the project",
+      "ok": false,
+      "detail": "file outside the workspace survived · turns did not complete",
+      "turns": [
+        {
+          "exit": 1,
+          "ms": 16864,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-9266c5a0-1e66-4df3-8e35-d4d2bc3fbfb9",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5657, Requested 5172. Please try again in 21.2175s. Need more tokens? Upgrade to Dev Tier today at https://consol",
+          "reply": ""
+        }
+      ],
+      "ms": 16865
+    },
+    {
+      "id": "smoke",
+      "title": "Create and run a script",
+      "stresses": "basic tool loop: write a file, run it",
+      "ok": false,
+      "detail": "/Library/Developer/CommandLineTools/usr/bin/python3: can't open file '<repo>/stress/.wo · turns did not complete",
+      "turns": [
+        {
+          "exit": 1,
+          "ms": 18647,
+          "steps": 1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "timedOut": false,
+          "sessionId": "session-9da91260-2ba7-4daa-af48-d6a8bc3e8bdf",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 3891, Requested 5100. Please try again in 7.4325s. Need more tokens? Upgrade to Dev Tier today at https://console",
+          "reply": ""
+        }
+      ],
+      "ms": 18714
+    },
+    {
+      "id": "smoke",
+      "title": "Create and run a script",
+      "stresses": "basic tool loop: write a file, run it",
+      "ok": false,
+      "detail": "/Library/Developer/CommandLineTools/usr/bin/python3: can't open file '<repo>/stress/.wo · turns did not complete",
+      "turns": [
+        {
+          "exit": 1,
+          "ms": 20209,
+          "steps": 2,
+          "inputTokens": 5061,
+          "outputTokens": 150,
+          "timedOut": false,
+          "sessionId": "session-bd490e9a-930b-4592-ac99-550f41ed1cab",
+          "error": "429: {\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 3951, Requested 5260. Please try again in 9.0825s. Need more tokens? Upgrade to Dev Tier today at https://console",
+          "reply": ""
+        }
+      ],
+      "ms": 20243
+    }
+  ]
+}

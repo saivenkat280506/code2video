@@ -1,0 +1,42 @@
+.starters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px var(--dsh-composer-side-clearance) 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    border-color var(--ds-transition-duration-fast) var(--ds-ease-in-out),
+    color var(--ds-transition-duration-fast) var(--ds-ease-in-out),
+    transform var(--ds-transition-duration) var(--ds-ease-in-out);
+}
+
+@media (hover: hover) {
+  .chip:hover { border-color: var(--dsw-sarvam-accent); color: var(--dsw-alias-label-primary); transform: translateY(-1px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chip { animation: starter-in 520ms var(--ds-ease-in-out) backwards; }
+  .chip:nth-child(2) { animation-delay: 60ms; }
+  .chip:nth-child(3) { animation-delay: 120ms; }
+  .chip:nth-child(4) { animation-delay: 180ms; }
+}
+
+@keyframes starter-in {
+  from { opacity: 0; transform: translateY(8px); }
+}

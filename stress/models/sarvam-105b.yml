@@ -1,0 +1,6 @@
+# Sarvam 105B through api.sarvam.ai (SARVAM_API_KEY).
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: sarvam-ai
+    model: sarvam-105b
