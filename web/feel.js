@@ -121,6 +121,9 @@ export function feelOf(samples, rate, scenes, delivery) {
   return { frames, sentences }
 }
 
+/** The feeling that is being acted at a moment. */
+export const moodAt = ({ sentences }, t) => sentences.findLast((s) => s.start <= t)?.mood
+
 /** Seconds one mood takes to turn into the next. */
 const TURN = 0.45
 

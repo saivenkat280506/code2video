@@ -2,7 +2,7 @@ import { guestHeaders } from './guest.js'
 import { plainScene, sceneDocument } from './scene.js'
 import { LANGUAGES, codeOf, fontCss } from './languages.js'
 import { join } from './sound.js'
-import { feelOf, filterOf, poseAt, transformOf } from './feel.js'
+import { feelOf, filterOf, moodAt, poseAt, transformOf } from './feel.js'
 import { checkLine, moodLine, pictureTime, relabel, reword, variantFile, variantOf, voiceDetail, voiceOf } from './versions.js'
 
 const $ = (id) => document.getElementById(id)
@@ -282,7 +282,7 @@ async function feel({ sound, scenes, board }) {
 async function present(version) {
   const mine = film
   const url = silent.on ? undefined : (version.url ??= URL.createObjectURL(await version.sound()))
-  if (url && voiceOf(version) === 'expressive') version.feel ??= await feel(version).catch(() => undefined)
+  if (voiceOf(version) === 'expressive') version.feel ??= await feel(version).catch(() => undefined)
   if (film !== mine || mine.wanted !== keyOf(version.board.language, voiceOf(version))) return false
   const { board } = version
   const goes = playing()
@@ -990,7 +990,7 @@ function tell() {
   if (!hero || !film?.shown || parent === window) return
   told = performance.now()
   parent.postMessage(
-    { code2video: 'state', lang: LANGUAGES[film.shown.board.language].lang, time: poster ?? now(), length: video.length, sound: !silent.on },
+    { code2video: 'state', lang: LANGUAGES[film.shown.board.language].lang, time: poster ?? now(), length: video.length, sound: !silent.on, mood: video.feel && moodAt(video.feel, poster ?? now()) },
     location.origin,
   )
 }
@@ -1022,14 +1022,17 @@ async function setSound(on) {
 async function playHero(sample) {
   /** Whether the picture should move when the page can be seen. */
   let moves = !calm.matches
+  /** The page around it says when the picture is out of sight. */
+  let resting = false
   const opened = playSample(sample, params.get('lang')).then(() => {
-    if (moves && !document.hidden) return play()
+    if (moves && !document.hidden && !resting) return play()
   })
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      if (video) moves = playing()
+      // A resting picture is paused already, which says nothing about what it should do later.
+      if (video && !resting) moves = playing()
       pause()
-    } else if (moves) play()
+    } else if (moves && !resting) play()
   })
   calm.addEventListener('change', () => (calm.matches ? pause() : play()))
   let sounds = opened
@@ -1042,6 +1045,14 @@ async function playHero(sample) {
       const code = codeOf(data.lang)
       if (film.offered.includes(code)) watchIn(code)
       else tell()
+    }
+    if (data?.code2video === 'rest' && resting !== (data.on === true)) {
+      resting = data.on === true
+      if (document.hidden) return
+      if (resting) {
+        moves = playing()
+        pause()
+      } else if (moves) play()
     }
     if (data?.code2video === 'sound') sounds = sounds.then(() => setSound(data.on === true))
   })

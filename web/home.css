@@ -118,3 +118,17 @@ html { scroll-behavior: smooth; }
 .feel-buttons button { font: inherit; font-weight: 620; padding: 12px 24px; border-radius: 99px; border: 1.5px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
 .feel-buttons button[aria-pressed='true'] { background: var(--ink); color: #fff; }
 .feel a { color: var(--orange-text); font-weight: 650; }
+
+.acting { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 36px; align-items: center; margin-bottom: 52px; }
+.acting .stage { background: #7a3527; }
+#acting-player { display: block; width: 100%; height: 100%; border: 0; }
+.acting-words { display: grid; gap: 16px; justify-items: start; }
+.acting-words p { margin: 0; font-size: 16px; line-height: 1.55; color: #4a4a4a; }
+.acting-words .sound { margin: 0; }
+.acting-now strong { display: block; font: 600 clamp(38px, 4.4vw, 60px)/1.1 'Newsreader Variable', Georgia, serif; color: var(--ink); transition: color .3s; }
+#acting-mood[data-mood="fear"] { color: #7a3e8d; }
+#acting-mood[data-mood="happy"] { color: #93590a; }
+#acting-mood[data-mood="confused"] { color: #4d7015; }
+.feel-title { margin: 0; font-size: 17px; }
+.feel-links { display: flex; flex-wrap: wrap; gap: 10px 26px; }
+@media (max-width: 800px) { .acting { grid-template-columns: minmax(0, 1fr); gap: 22px; } }

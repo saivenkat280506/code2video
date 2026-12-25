@@ -23,6 +23,7 @@ function choose(code) {
 }
 
 addEventListener('message', (event) => {
+  if (event.origin === location.origin && event.source === acting.contentWindow) return showActing(event.data)
   if (event.origin !== location.origin || event.source !== player.contentWindow) return
   if (event.data?.code2video !== 'state') return
   heard = true
@@ -33,6 +34,39 @@ addEventListener('message', (event) => {
 })
 
 $('hero-sound').addEventListener('click', () => tell({ code2video: 'sound', on: !sound }))
+
+// The story whose picture follows the voice. It is loaded when it is nearly in sight.
+const acting = $('acting-player')
+const FEELINGS = { fear: 'afraid', whisper: 'whispering', shout: 'shouting' }
+let actingSound = false
+function showActing(data) {
+  if (data?.code2video !== 'state') return
+  actingSound = Boolean(data.sound)
+  $('acting-sound').disabled = false
+  $('acting-sound').textContent = actingSound ? 'Turn sound off' : 'Turn sound on'
+  const { mood = 'calm' } = data
+  if ($('acting-mood').dataset.mood === mood) return
+  $('acting-mood').dataset.mood = mood
+  $('acting-mood').textContent = FEELINGS[mood] ?? mood
+}
+$('acting-sound').addEventListener('click', () => acting.contentWindow?.postMessage({ code2video: 'sound', on: !actingSound }, location.origin))
+new IntersectionObserver(([entry], watcher) => {
+  if (!entry.isIntersecting) return
+  watcher.disconnect()
+  acting.src = '/video.html?demo=1&sample=seed-story&hero=1&lang=en'
+}, { rootMargin: '400px' }).observe(acting)
+
+// Only a player in sight moves, so two of them never work, or speak, at the same time.
+const sight = new IntersectionObserver((entries) => {
+  for (const { target, isIntersecting } of entries) {
+    target.dataset.away = String(!isIntersecting)
+    target.contentWindow?.postMessage({ code2video: 'rest', on: !isIntersecting }, location.origin)
+  }
+}, { threshold: 0.2 })
+for (const frame of [player, acting]) {
+  sight.observe(frame)
+  frame.addEventListener('load', () => frame.contentWindow?.postMessage({ code2video: 'rest', on: frame.dataset.away === 'true' }, location.origin))
+}
 
 function card(sample) {
   const item = document.createElement('li')
