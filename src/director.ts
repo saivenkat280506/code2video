@@ -112,7 +112,7 @@ function normalise(raw: any, language: Language, strict = true, style?: ArtStyle
 
 /** What the Director is told about moods, for a new script and for a finished one. */
 export const PERFORMANCE = `- delivery: exactly one entry for each sentence of the narration, in order. mood is one of ${MOOD_NAMES.join(', ')}. sound is left out, or one of ${SOUND_NAMES.join(', ')}, heard right after the sentence.
-- Give the video a real change of feeling from its beginning to its end, and give each sentence the mood that its words already have. calm is for plain information. A whisper suits a secret, a shout suits a warning or a cheer.
+- Give the video a real change of feeling from its beginning to its end, and give each sentence the mood that its words already have. calm is only for plain information, for at most half of the sentences, and never for a whole scene. A question or a puzzle is confused, a secret, the night or something hidden is a whisper, danger or fear of something is fear, a loss is sad, good news and a clever answer are happy, a warning or a cheer is a shout. An actor who is too careful is boring. A laugh, a sigh or a cough belongs once or twice in the video, where a person would really make it.
 - At most 2 sounds in the whole video, only where a person could not hold them back. Often there is none.
 - The viewers are school students: nothing cruel, romantic or too frightening.`
 
