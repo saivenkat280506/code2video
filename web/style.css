@@ -668,3 +668,17 @@ pre {
   width: min(100vw, calc(100vh * 16 / 9));
   border-radius: 0;
 }
+
+/* Making videos is not open on this copy of the site yet (see ready.js). */
+.closed-note {
+  margin: 0 0 6px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: #fff0e7;
+  line-height: 1.5;
+}
+form.closed .row,
+form.closed textarea,
+form.closed .inputs {
+  opacity: 0.5;
+}

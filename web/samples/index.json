@@ -120,33 +120,5 @@
       "soft": "#6b9ae0",
       "pop": "#7fe0d0"
     }
-  },
-  {
-    "id": "seed",
-    "title": "విత్తనం చెట్టుగా ఎలా మారుతుంది?",
-    "detail": "Telugu, 36 seconds",
-    "languages": [
-      "te"
-    ],
-    "look": {
-      "bg": "#f4f1de",
-      "ink": "#2c2c2c",
-      "accent": "#2e8b57",
-      "soft": "#87ceeb"
-    }
-  },
-  {
-    "id": "interest",
-    "title": "How ₹10,000 grows in 3 years",
-    "detail": "English, 36 seconds",
-    "languages": [
-      "en"
-    ],
-    "look": {
-      "bg": "#f4f6f8",
-      "ink": "#1a1a2e",
-      "accent": "#e91e63",
-      "soft": "#bdbdbd"
-    }
   }
 ]

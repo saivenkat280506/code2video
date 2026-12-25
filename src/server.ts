@@ -48,6 +48,8 @@ export function createAppServer(options: { apiKey?: string; webRoot?: string; po
     try {
       const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`)
       if (url.pathname.startsWith('/api/')) {
+        if (req.method === 'GET' && url.pathname === '/api/status')
+          return send(res, 200, { making: !!sarvam, chat: !!sarvam }, { 'Content-Type': 'application/json; charset=utf-8' })
         if (req.method !== 'POST') return send(res, 405, { error: 'Use POST for API requests.' })
         const expectedPort = String(options.port ?? process.env.PORT ?? 4848)
         if (!requestOriginAllowed(req.headers.host ?? '', req.headers.origin, expectedPort))

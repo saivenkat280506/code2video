@@ -125,7 +125,7 @@ button { font: inherit; color: inherit; }
 }
 .make-own:hover { background: #333; }
 main { max-width: 1180px; margin: 0 auto; padding: 74px 28px 68px; }
-.intro { max-width: 720px; margin-bottom: 54px; }
+.intro { max-width: 720px; margin-bottom: 30px; }
 .eyebrow {
   display: flex; align-items: center; gap: 8px; margin: 0 0 16px;
   color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .14em;
@@ -197,7 +197,7 @@ footer a:hover { color: var(--orange); }
   .demo-card { grid-template-columns: 36px minmax(0,1fr); }
   .card-play { width: 34px; height: 34px; }
   .card-actions { grid-column: 2; margin-top: -7px; }
-  .card-actions a, .copy-link { font-size: 11px; }
+  .card-actions a, .copy-link { font-size: 13px; }
 }
 @media (max-width: 650px) {
   .topbar { height: 64px; padding: 0 18px; }
@@ -205,13 +205,13 @@ footer a:hover { color: var(--orange); }
   .nav-link { font-size: 13px; }
   .make-own { padding: 9px 11px; font-size: 13px; }
   main { padding: 43px 18px 44px; }
-  .intro { margin-bottom: 34px; }
+  .intro { margin-bottom: 22px; }
   .showcase { grid-template-columns: 1fr; gap: 22px; }
   .player-panel { order: -1; }
   .demo-card { grid-template-columns: 40px minmax(0, 1fr) auto; min-height: 78px; }
   .card-play { width: 36px; height: 36px; }
   .card-actions { grid-column: auto; margin: 0; flex-direction: column; align-items: flex-end; gap: 1px; }
-  .card-actions a, .copy-link { padding: 3px 0; font-size: 11px; }
+  .card-actions a, .copy-link { padding: 3px 0; font-size: 13px; }
   .player-heading { min-height: 70px; padding: 14px; }
   #demo-player { min-height: 480px; height: 66vh; }
   .empty-player { min-height: 190px; }

@@ -17,12 +17,13 @@ if (query.get('demo') === '1' && query.get('hero') === '1') document.documentEle
 </head>
 <body>
 <header>
-  <p class="brand"><a href="./">Code2Video <span>by Sarvam Harness</span></a></p>
+  <p class="brand"><a href="./">Code2Video</a></p>
   <a href="https://github.com/saivenkat280506/code2video">Source</a>
 </header>
 <main>
   <form id="form">
     <h1>Type a topic.<br>Watch it as a video.</h1>
+    <p class="closed-note" data-when-closed hidden><strong>Making your own video opens here soon.</strong> Until then, <a href="/demo">watch the demos</a>, or <a href="https://github.com/saivenkat280506/code2video#run-it">run it on your computer</a> with your own Sarvam key.</p>
     <label for="topic">What should the video explain?</label>
     <textarea id="topic" rows="3" maxlength="1500" required placeholder="How does compound interest grow ₹10,000 in 3 years?"></textarea>
     <div class="row">
@@ -87,5 +88,6 @@ if (query.get('demo') === '1' && query.get('hero') === '1') document.documentEle
   </section>
 </main>
 <script type="module" src="app.js"></script>
+<script type="module" src="/ready.js"></script>
 </body>
 </html>

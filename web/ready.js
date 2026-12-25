@@ -1,0 +1,22 @@
+/** Says before anyone types whether this copy of the site can make videos or chat, instead of refusing afterwards. */
+const framed = parent !== window
+const params = new URLSearchParams(location.search)
+if (!globalThis.code2videoHost && params.get('demo') !== '1') {
+  const { making, chat } = await fetch('/api/status')
+    .then((r) => (r.ok ? r.json() : {}))
+    .catch(() => ({}))
+  // No answer changes nothing: the server still decides.
+  for (const el of document.querySelectorAll('[data-when-open]')) el.hidden = making !== true
+  for (const el of document.querySelectorAll('[data-when-closed]')) el.hidden = making !== false
+  const form = document.getElementById('form')
+  if (form && making === false && !framed) {
+    for (const el of form.querySelectorAll('button, input, textarea')) el.disabled = true
+    form.classList.add('closed')
+  }
+  const composer = document.getElementById('composer')
+  if (composer && chat === false) {
+    for (const el of document.querySelectorAll('#composer button, #composer textarea, #starters button')) el.disabled = true
+    document.getElementById('message').placeholder = 'Chat is not open on this site yet'
+    document.getElementById('chat-status').textContent = 'Chat is not open on this site yet.'
+  }
+}

@@ -31,7 +31,10 @@ function choose(sample, { writeHistory = true, scroll = false } = {}) {
   empty.hidden = true
   player.title = `Playing ${sample.title}`
   const code = languageFor(sample)
-  player.src = `/video.html?demo=1&sample=${encodeURIComponent(sample.id)}${code ? `&lang=${code}` : ''}`
+  // replace() keeps the player out of the browser's history, so Back goes to the demo before this one.
+  const address = `/video.html?demo=1&sample=${encodeURIComponent(sample.id)}${code ? `&lang=${code}` : ''}`
+  if (player.contentWindow) player.contentWindow.location.replace(address)
+  else player.src = address
   const codes = languagesOf(sample)
   const row = $('player-languages')
   row.hidden = codes.length < 2
@@ -128,6 +131,8 @@ function showFromUrl() {
   const sample = samples.find((item) => item.id === params.get('video'))
   lang = short(params.get('lang'))
   if (sample) choose(sample, { writeHistory: false })
+  // Nobody should land on an empty player.
+  else if (samples.length) choose(samples[0], { writeHistory: false })
   else {
     panel.hidden = true
     empty.hidden = false

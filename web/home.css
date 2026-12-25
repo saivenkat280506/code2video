@@ -110,3 +110,5 @@ html { scroll-behavior: smooth; }
   .cards a:hover img { transform: none; }
 }
 .hero h1 em { display: block; }
+
+.closed-note { margin: 0; }

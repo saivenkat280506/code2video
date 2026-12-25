@@ -213,8 +213,8 @@ export async function handlePublic(path: string, body: any, context: Context, op
       dailyLimit: options.limits?.daily ?? 400,
       totalLimit: options.limits?.total ?? 3000,
       refused: [
-        'You have sent 20 messages today. Come back tomorrow, or run Sarvam Harness on your own computer.',
-        "Today's free chat is used up. Come back tomorrow, or run Sarvam Harness on your own computer.",
+        'You have sent 20 messages today. Come back tomorrow.',
+        "Today's free chat is used up. Come back tomorrow.",
       ],
       paused: 'Chat is paused right now. Please try again later.',
     })

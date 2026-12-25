@@ -137,10 +137,10 @@ test('chat visitor and shared daily limits return the requested 429 messages', a
   }
   await handlePublic('/api/chat', { messages }, context, options)
   const visitor = await handlePublic('/api/chat', { messages }, context, options)
-  assert.equal((visitor.body as any).error, 'You have sent 20 messages today. Come back tomorrow, or run Sarvam Harness on your own computer.')
+  assert.equal((visitor.body as any).error, 'You have sent 20 messages today. Come back tomorrow.')
   await handlePublic('/api/chat', { messages }, { ...context, ip: '203.0.113.8' }, options)
   const daily = await handlePublic('/api/chat', { messages }, { ...context, ip: '203.0.113.9' }, options)
-  assert.equal((daily.body as any).error, "Today's free chat is used up. Come back tomorrow, or run Sarvam Harness on your own computer.")
+  assert.equal((daily.body as any).error, "Today's free chat is used up. Come back tomorrow.")
 })
 
 test('invalid chat is free, counter failure closes, 5xx refunds all, and replies hide keys', async () => {

@@ -39,8 +39,8 @@ else if (location.hash === '#video') location.replace('/video.html')
     <div class="hero-words">
       <h1 id="headline">Type a topic. Get a video. <em>In your language.</em></h1>
       <p class="lede">Code2Video writes a narrated video as code, and your browser plays it. No video model. No GPU.</p>
-      <!-- Remove this line once visitors can make their own videos on the public site. -->
-      <p class="soon">Sample videos play free. Making your own opens soon.</p>
+      <p class="soon" data-when-closed hidden>The demos play now. Making your own opens soon.</p>
+      <p class="soon" data-when-open hidden>Free to try: a few videos a day, nothing to install.</p>
     </div>
     <div class="hero-video">
       <div class="stage">
@@ -102,5 +102,6 @@ tl.count('.figure',{from:100,to:36500,duration:2.2,prefix:'₹'},4.7);</code></p
   </span>
 </footer>
 <script type="module" src="/home.js"></script>
+<script type="module" src="/ready.js"></script>
 </body>
 </html>

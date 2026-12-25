@@ -20,6 +20,14 @@ function positive(name: string, fallback: number) {
 /** Preview copies sit behind the owner's Vercel login, so counting inside one server is enough there. Never used on the public site. */
 const previewCounters = process.env.VERCEL_ENV === 'preview' ? memoryCounters() : undefined
 
+/** Whether visitors can make videos and chat here, so that a page can say so before they try. */
+export function GET(request: Request) {
+  if (new URL(request.url).pathname.split('/').filter(Boolean).at(-1) !== 'status') return reply(405, { error: 'Use POST for API requests.' })
+  const store = (process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL) && (process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN)
+  const making = !!process.env.SARVAM_API_KEY && !!(store || previewCounters)
+  return reply(200, { making, chat: making && !!process.env.CHATS_PER_VISITOR && !!process.env.CHATS_PER_DAY && !!process.env.CHATS_TOTAL })
+}
+
 export async function POST(request: Request) {
   const last = new URL(request.url).pathname.split('/').filter(Boolean).at(-1) ?? ''
   const path = `/api/${last}`
