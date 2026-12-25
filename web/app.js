@@ -387,7 +387,7 @@ function openFilm(original, { sample, listed = [], expressive = [] } = {}) {
 const exists = (mine, code, voice) => mine.versions.has(keyOf(code, voice)) || (voice === mine.voice ? mine.listed : mine.expressive).includes(LANGUAGES[code].lang)
 /** The voice to go on with in another language: the one that plays now, where there is one. */
 const voiceIn = (mine, code) => {
-  const now = mine.shown ? voiceOf(mine.shown) : mine.voice
+  const now = mine.wantedVoice ?? (mine.shown ? voiceOf(mine.shown) : mine.voice)
   return exists(mine, code, now) ? now : mine.voice
 }
 const needsMaking = (code) => !exists(film, code, voiceIn(film, code))
@@ -440,6 +440,8 @@ async function watchIn(language, voice = voiceIn(film, language)) {
   const performs = voice !== mine.voice
   const say = performs ? sayVoice : sayLanguage
   mine.wanted = keyOf(language, voice)
+  // A language chosen while a voice is still loading keeps that voice.
+  mine.wantedVoice = voice
   if (!mine.busy) sayLanguage('')
   if (mine.versions.get(mine.wanted) === mine.shown) return
   if (making) mine.busy = language
@@ -455,7 +457,10 @@ async function watchIn(language, voice = voiceIn(film, language)) {
     else if (film === mine && making) say(`${performs ? `The expressive voice in ${LANGUAGES[language].name}` : LANGUAGES[language].name} is ready to watch.`)
   } catch (error) {
     if (film !== mine || signal.aborted) return
-    if (mine.wanted === keyOf(language, voice)) mine.wanted = keyOf(mine.shown.board.language, voiceOf(mine.shown))
+    if (mine.wanted === keyOf(language, voice)) {
+      mine.wanted = keyOf(mine.shown.board.language, voiceOf(mine.shown))
+      mine.wantedVoice = undefined
+    }
     say(error.message, true)
   } finally {
     if (making && mine.busy === language) mine.busy = undefined

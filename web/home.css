@@ -112,3 +112,9 @@ html { scroll-behavior: smooth; }
 .hero h1 em { display: block; }
 
 .closed-note { margin: 0; }
+
+.feel-line { font: 600 clamp(24px, 3.4vw, 38px)/1.4 'Newsreader Variable', Anek, Georgia, serif; margin: 18px 0; }
+.feel-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.feel-buttons button { font: inherit; font-weight: 620; padding: 12px 24px; border-radius: 99px; border: 1.5px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
+.feel-buttons button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+.feel a { color: var(--orange-text); font-weight: 650; }

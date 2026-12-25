@@ -59,7 +59,7 @@ const universal = (text: string) => /^[\p{N}\p{P}\p{S}\s]*(?:[A-Z]{2,5}[\p{N}\p{
 
 /** What is wrong with a translation: 0 is nothing, below 10 is untidy, and from 10 it cannot be used. */
 export function faults(source: string, result: string, from: Language, to: Language, spoken: boolean): number {
-  if (!result || result.length > (spoken ? MAX.narration : 200)) return 100
+  if (!result || result.length > (spoken ? MAX.narration : MAX.heading)) return 100
   let score = 0
   const has = new Set(numbers(result))
   if (numbers(source).some((n) => !has.has(n))) score += 4

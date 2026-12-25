@@ -73,3 +73,20 @@ fetch('/samples/index.json')
     note.textContent = 'The samples could not be loaded. Refresh to try again.'
     $('cards').replaceChildren(note)
   })
+
+// One line in three feelings. A clip is only loaded when somebody wants to hear it.
+const line = new Audio()
+const feelings = [...document.querySelectorAll('[data-clip]')]
+const quiet = () => feelings.forEach((button) => (button.ariaPressed = 'false'))
+quiet()
+line.onended = line.onpause = quiet
+for (const button of feelings)
+  button.onclick = async () => {
+    const again = button.ariaPressed === 'true'
+    line.pause()
+    if (again) return
+    line.src = `/lab/hi-${button.dataset.clip}.mp3`
+    await line.play().catch(() => {})
+    quiet()
+    button.ariaPressed = String(!line.paused)
+  }

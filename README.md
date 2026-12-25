@@ -22,6 +22,7 @@ Code2Video writes a narrated video as code, and your browser plays it. No video 
 - **Change one thing:** type or say "Make scene 2 simpler", and only that scene is made again.
 - **Take it with you:** download the video as an MP4 with voice and captions. Your own browser makes the file.
 - **A voice that acts:** with the expressive voice, a video can be happy, sad, whispered or shouted, sentence by sentence. This is an early preview of Sarvam's latest TTS model, so it shows only where the server has access to it.
+- **A voice that acts:** the Director marks how each sentence should feel, and Sarvam's latest TTS model (early preview) acts it. Our [Voice Lab](https://code2video-inky.vercel.app/voices) plays one line in 8 feelings and 11 languages, with measurements.
 - **Your look, your voice:** five art directions, and narration in your own voice if you agree to it.
 
 ## Nine Sarvam products, each with a job
@@ -30,7 +31,7 @@ Code2Video writes a narrated video as code, and your browser plays it. No video 
 |---|---|---|
 | **Sarvam 105B** | Writes the script and storyboard, and polishes translations | [`director.ts`](src/director.ts), [`translate.ts`](src/translate.ts) |
 | **Token Factory** (GLM 5.3 Flash) | Draws the objects and writes each scene as code | [`coder.ts`](src/coder.ts) |
-| **Bulbul v4 Flash** | Narrates with a speaker of that language | [`voice.ts`](src/voice.ts) |
+| **Bulbul v4 Flash**, or Sarvam's latest TTS model | Narrates with a speaker of that language, or acts the script with feeling | [`voice.ts`](src/voice.ts), [`expressive.ts`](src/expressive.ts) |
 | **Saaras v4** | Times every word for the captions, and checks a cloned voice | [`voice.ts`](src/voice.ts), [`inputs.ts`](src/inputs.ts) |
 | **Mayura** | Translates a finished video | [`translate.ts`](src/translate.ts) |
 | **Sarvam Prism** | Looks for wrong facts and contradictions in the script | [`script-check.ts`](src/script-check.ts) |
@@ -55,6 +56,7 @@ Self Review looks for blank scenes, broken code, tiny or overlapping text, text 
 - **A model can be sure of a wrong sum.** Prism was 89% sure of a script that said ₹10 a day for 30 days makes ₹500. Now code works out every sum, and the same topic comes back as ₹300.
 - **A translator needs to see the whole script.** Line by line, a bee's "Hive" became a skin rash and 36,500 became 32,500. Now numbers stay in digits, and Sarvam 105B reads the whole translation.
 - **A picture can teach a myth.** The words about moon phases were right, but the planned picture showed Earth's shadow causing them. Now a second model reads words and pictures together, and sends such a scene back with the truth.
+- **Tell the actor to be brave.** At first the Director marked nearly every sentence as calm, and the expressive voice sounded like the normal one. The Voice Lab showed that a shout sits about 10 semitones above calm, so now at most half of a script may be calm.
 - **A cloned voice can keep talking.** The beta sometimes babbles after the last word. The app listens to it and cuts that off.
 
 > Status on 25 December: scripts were made with real Sarvam models in six languages, and two sample videos were translated into all 11. We played the 80 translated narrations back through Saaras: each one matched its script, and every number was heard correctly. A new video took between 21 and 74 seconds on a laptop. No native speaker has checked every language yet.

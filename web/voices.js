@@ -198,7 +198,7 @@ function table() {
   const share = rows.map(([code, l]) => [LANGUAGES[codeOf(code)].name, l.takes.whisper.voiced]).sort((a, b) => b[1] - a[1])
   const average = mean(share.map(([, v]) => v))
   const weak = share.filter(([, v]) => v > average).map(([name, v]) => `${name} (${percent(v)})`)
-  $('feedback').innerHTML = `<strong>Feedback for the speech team:</strong> the whisper is weakest in ${new Intl.ListFormat('en').format(weak)}. These keep more voiced sound than the ${percent(average)} average.`
+  $('feedback').innerHTML = `<strong>Worth knowing:</strong> how much a whisper whispers depends on the speaker. More voiced sound is left in ${new Intl.ListFormat('en').format(weak)} than the ${percent(average)} average.`
 }
 
 try {

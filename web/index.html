@@ -60,7 +60,7 @@ else if (location.hash === '#video') location.replace('/video.html')
     <ol class="pipeline">
       <li><h3>Director</h3><p>Writes the script and splits it into scenes.</p><small>Sarvam 105B</small></li>
       <li><h3>Script Check</h3><p>Works out every sum again and looks for wrong facts.</p><small>Sarvam Prism</small></li>
-      <li><h3>Voice</h3><p>Narrates every scene.</p><small>Bulbul v4 Flash</small></li>
+      <li><h3>Voice</h3><p>Narrates every scene, or acts it with feeling.</p><small>Bulbul v4 Flash, or Sarvam's latest TTS model</small></li>
       <li><h3>Captions</h3><p>Times every word to the voice.</p><small>Saaras v4</small></li>
       <li><h3>Scene Coder</h3><p>Draws each scene as code.</p><small>GLM on Sarvam Token Factory</small></li>
       <li class="review"><h3>Self Review</h3><p>Watches the scene and sends mistakes back to be fixed.</p><small>Runs in your browser</small></li>
@@ -77,6 +77,18 @@ tl.from('.pile .c',{y:-260,opacity:0,rotation:-90,transformOrigin:'50% 50%',dura
 tl.count('.figure',{from:100,to:36500,duration:2.2,prefix:'₹'},4.7);</code></pre>
       </figcaption>
     </figure>
+  </section>
+
+  <section class="band feel" aria-labelledby="feel-title">
+    <h2 id="feel-title">It can act, too</h2>
+    <p class="band-copy">The Director marks how each sentence should feel, and Sarvam's latest TTS model acts it. The same Hindi line, three ways:</p>
+    <p class="feel-line" lang="hi">लाइट चली गई। दरवाज़े पर कोई है!</p>
+    <div class="feel-buttons" role="group" aria-label="Hear the line">
+      <button type="button" data-clip="calm">Calm</button>
+      <button type="button" data-clip="whisper">Whisper</button>
+      <button type="button" data-clip="shout">Shout</button>
+    </div>
+    <p><a href="/voices">Hear all eight feelings in 11 languages, with measurements</a></p>
   </section>
 
   <section class="band" aria-labelledby="watch-title">

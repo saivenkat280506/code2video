@@ -90,6 +90,8 @@ function setVoice(next) {
 addEventListener('message', ({ origin, source, data }) => {
   if (origin !== location.origin || source !== player.contentWindow || data?.code2video !== 'voice' || data.sample !== playing?.id) return
   listens = true
+  // A video with one voice says nothing about the voice for the others.
+  if (!isExpressiveIn(playing, codeFor(playing))) return
   // The player could not open the voice that was asked for.
   if (data.voice !== (voiceFor(playing) || 'natural')) setVoice(data.voice)
 })

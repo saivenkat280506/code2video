@@ -137,7 +137,10 @@ test('a take that says something else is made once more, and the better one is k
   assert.equal((await expressiveVoice(line, s)).duration, 4)
   s = voices([wav(5), new SarvamError('no', 500)], [babble])
   const kept = await expressiveVoice(line, s)
-  assert.deepEqual([kept.voice, kept.duration, s.usual.length], ['expressive', 5, 0])
+  // Wrong words are worse than a flat voice.
+  assert.deepEqual([kept.voice, kept.duration, s.usual.length], ['usual', 3, 1])
+  s = voices([wav(5), wav(4)], [babble, babble])
+  assert.equal((await expressiveVoice(line, s)).voice, 'usual')
   // When listening fails there is no reason to doubt the recording.
   s = voices([wav(5)], [''])
   await expressiveVoice(line, s)

@@ -94,15 +94,17 @@ export async function expressiveVoice(
     try {
       // Time is kept for the usual voice.
       best = await perform(seconds(25))
-      if (best.wrong > OFF && left() > seconds(20)) {
-        const again = await perform(Math.min(seconds(20), left() - seconds(5)))
+      // A good answer comes in a second or two, so a second take is short and leaves time for the usual voice.
+      if (best.wrong > OFF && left() > seconds(30)) {
+        const again = await perform(seconds(8))
         if (again.wrong < best.wrong) best = again
       }
     } catch (error) {
       // The status is enough to see that access has ended. The message is left out.
       console.error('Expressive voice failed:', (error as SarvamError)?.status ?? (error as Error)?.name)
     }
-  if (best) {
+  // Wrong words are worse than a flat voice.
+  if (best && best.wrong <= OFF) {
     const { bytes, words } = best
     return { ...(await voiceover({ text, language }, { speak: async () => ({ audios: [base64(bytes)] }), words: async () => words })), voice: 'expressive' }
   }
