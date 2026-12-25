@@ -137,6 +137,17 @@ nav a {
 .item[aria-current] svg {
   color: var(--accent);
 }
+.item.make-own {
+  justify-content: space-between;
+  margin: 4px 2px 5px;
+  padding: 9px 12px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+}
+.item.make-own:hover {
+  background: #333;
+}
 nav p {
   margin-top: auto;
   padding: 0 6px;

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Watch Code2Video demos written as code and played live by your browser.">
+  <meta name="theme-color" content="#f5f5f5">
+  <title>Code2Video demos</title>
+  <link rel="stylesheet" href="/demo.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Code2Video home">
+      <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+      <span>Code2Video</span>
+    </a>
+    <nav aria-label="Main">
+      <a class="nav-link" href="https://github.com/saivenkat280506/code2video">GitHub <span aria-hidden="true">↗</span></a>
+      <a class="make-own" href="/video.html">Make your own <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow"><span></span> A LIVE CODE SHOWCASE</p>
+      <h1 id="page-title">Code2Video demos</h1>
+      <p class="intro-copy">Every video here was written as code by Sarvam's models and is played live by your browser.</p>
+    </section>
+
+    <section class="showcase" aria-label="Finished video demos">
+      <div class="demo-list-wrap">
+        <div class="section-label"><h2>Pick a demo</h2><span id="demo-count"></span></div>
+        <div id="demo-list" class="demo-list" aria-live="polite"></div>
+        <p id="load-error" class="load-error" role="status" hidden>Couldn’t load the demos. Refresh to try again.</p>
+      </div>
+
+      <section id="player-panel" class="player-panel" aria-label="Video player" hidden>
+        <div class="player-heading">
+          <div><p class="eyebrow">PLAYING NOW</p><h2 id="player-title"></h2></div>
+          <a id="player-share" class="quiet-link" href="/demo">Share this demo <span aria-hidden="true">↗</span></a>
+        </div>
+        <iframe id="demo-player" title="Code2Video sample player" allow="autoplay; fullscreen" loading="eager"></iframe>
+      </section>
+      <section id="empty-player" class="empty-player" aria-label="Choose a video">
+        <div class="empty-icon" aria-hidden="true"><span></span></div>
+        <p>Choose a demo to play it here</p>
+        <small>Each scene is rendered live from its code.</small>
+      </section>
+    </section>
+  </main>
+
+  <footer>
+    <span>Made with Code2Video</span>
+    <a href="https://github.com/saivenkat280506/code2video">View the source on GitHub <span aria-hidden="true">↗</span></a>
+  </footer>
+  <script type="module" src="/demo.js"></script>
+</body>
+</html>
