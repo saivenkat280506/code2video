@@ -11,7 +11,7 @@ Code2Video writes a narrated video as code, and your browser plays it. No video 
 > [!NOTE]
 > A student project for the Sarvam Year-End Hackathon (25-30 December 2026), made in India on Sarvam's AI platform. It is not an official Sarvam product. Sarvam's name belongs to Sarvam AI.
 >
-> The demos on the site always play. Making your own video there is not switched on yet, to protect the project's credits. It works on your own computer: see [Run it](#run-it).
+> Watch the demos, or [make your own video](https://code2video-inky.vercel.app/video.html) on the site: up to 3 a day for each visitor. There is also a daily and a total limit, to protect the project's credits. To make more, [run it](#run-it) with your own Sarvam key.
 
 ## What it does
 
