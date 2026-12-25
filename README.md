@@ -19,6 +19,8 @@ Code2Video writes a narrated video as code, and your browser plays it. No video 
 - **One video, 11 languages:** switch a finished video to English, Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi or Odia in about 10 seconds. The scenes stay; the words on screen, the voice and the captions change.
 - **Checked before it is drawn:** every sum is worked out again in code, and Sarvam Prism looks for wrong facts.
 - **Reviews its own work:** Self Review plays each scene, finds mistakes and has them fixed.
+- **Change one thing:** type or say "Make scene 2 simpler", and only that scene is made again.
+- **Take it with you:** download the video as an MP4 with voice and captions. Your own browser makes the file.
 - **Your look, your voice:** five art directions, and narration in your own voice if you agree to it.
 
 ## Nine Sarvam products, each with a job
@@ -60,6 +62,7 @@ Self Review looks for blank scenes, broken code, tiny or overlapping text, text 
 | Path | What is there |
 |---|---|
 | [`src`](src) | Every step above, and the local server |
+| [`edit.ts`](src/edit.ts) | Changes one or two scenes of a finished video |
 | [`api`](api), [`public.ts`](src/public.ts) | The public site's function, with its limits and signed tickets |
 | [`web`](web) | The page, the timeline and Self Review ([`stage.js`](web/stage.js)) |
 | [`download.js`](web/download.js), [`mux.js`](web/mux.js) | "Download video": the viewer's own browser makes the MP4 (Chrome and Edge for now) |
@@ -108,7 +111,7 @@ To run your own copy, deploy this repository to Vercel, add an Upstash Redis sto
 - Self Review does not catch everything. Shapes can still leave the screen, and small labels can be wrong.
 - Scripts are written by AI. Check facts before you rely on them.
 - No native speaker has checked every language yet. Corrections are welcome.
-- There is no video file download yet.
+- Downloading works in Chrome and Edge for now, not yet in Safari, Firefox or on an iPhone.
 
 ## Licence and credits
 
