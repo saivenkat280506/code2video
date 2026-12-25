@@ -8,6 +8,10 @@ import '../../../../../code2video/web/style.css'
 import { handleApi } from '../../../../../code2video/src/api.ts'
 import { createSarvam } from '../../../../../code2video/src/sarvam.ts'
 
+/** The letters of every language, as files the harness serves itself. */
+const fonts = import.meta.glob<string>('../../../../../code2video/web/fonts/anek-*.woff2', { query: '?url', import: 'default', eager: true })
+const font = (name: string): string => new URL(fonts[`../../../../../code2video/web/fonts/${name}.woff2`] ?? '', document.baseURI).href
+
 async function relay(step: string, body: unknown, signal?: AbortSignal | null): Promise<Response> {
   const response = await fetch(new URL(`../studio/sarvam/video/${step}`, document.baseURI), {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: signal ?? null,
@@ -43,7 +47,7 @@ const sarvam = createSarvam({
   },
 })
 
-Object.assign(globalThis, { code2videoHost: { stageScript, call: (path: string, body: unknown) => handleApi(path, body, sarvam) } })
+Object.assign(globalThis, { code2videoHost: { stageScript, font, call: (path: string, body: unknown) => handleApi(path, body, sarvam) } })
 const parsed = new DOMParser().parseFromString(page, 'text/html')
 document.body.replaceChildren(parsed.querySelector('main')!)
 

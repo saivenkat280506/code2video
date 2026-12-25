@@ -1,5 +1,5 @@
-import { STAGE_GUIDE } from './stage-guide.ts'
-import type { SceneCode, SceneRequest } from './types.ts'
+import { SARVAM_CODER, artGuide, stageGuide } from './stage-guide.ts'
+import type { Art, ArtRequest, SceneCode, SceneRequest } from './types.ts'
 export function checkCode(code: SceneCode): string[] {
   const problems: string[] = []
   if (
@@ -48,35 +48,85 @@ export function checkCode(code: SceneCode): string[] {
   // A frame cannot be stopped once it is stuck in a loop, so the code may only use tl calls and array methods.
   if (/(^|[^\w$.])(while|for|do)\s*[({]/.test(anim)) problems.push('Remove loops from js; write the tl calls out or use forEach.')
   if (/\bdocument\s*\.\s*write\b/.test(anim)) problems.push('Remove document.write from animation.')
-  if (!/\btl\s*\.\s*(?:from|to|fromTo|draw|count)\s*\(/.test(anim)) problems.push('Animation must use the tl timeline.')
+  if (!/\btl\s*\.\s*(?:from|to|fromTo|draw|count|along)\s*\(/.test(anim)) problems.push('Animation must use the tl timeline.')
   return problems
 }
-export async function codeScene(
-  request: SceneRequest,
-  sarvam: { chatJson: (x: any) => Promise<Record<string, unknown>> },
-): Promise<SceneCode> {
-  const system = `${STAGE_GUIDE}
+type Coder = { chatJson: (x: any) => Promise<Record<string, unknown>> }
+
+/** "0.0 Did, 0.4 you, 0.5 know": what lets the picture move on the word that names it. */
+function cues(narration: string, times?: number[]) {
+  const words = narration.trim().split(/\s+/)
+  if (times?.length !== words.length) return undefined
+  return words.map((word, i) => `${times[i].toFixed(1)} ${word}`).join(', ')
+}
+
+export async function codeScene(request: SceneRequest, sarvam: Coder): Promise<SceneCode> {
+  const { scene, look, cast, duration } = request
+  const system = `${stageGuide(look, scene.layout, cast)}
 
 REPLY
 Only a JSON object with three strings of source code:
-- "css": CSS rules for your classes, such as ".bar { position: absolute; left: 100px }". Never a description of the look.
-- "html": the markup inside #stage, using those classes.
+- "css": CSS rules for your own classes. Never a description of the look.
+- "html": the markup, usually one <svg> and the labels.
 - "js": the tl calls, separated by semicolons. Every selector must exist in "html".`
+  const task = JSON.stringify({
+    picture: scene.visual,
+    narration: scene.narration,
+    words: cues(scene.narration, request.times),
+    labels: scene.items,
+    heading: scene.heading,
+    seconds: Number(duration.toFixed(1)),
+  })
   let prior: SceneCode | undefined = request.previous,
     issues: string[] = request.problems ?? []
   for (let i = 0; i < 2; i++) {
     const user = prior
-      ? `Create the whole corrected scene. Previous code: ${JSON.stringify({ css: prior.style, html: prior.stage, js: prior.animation })}\nProblems: ${JSON.stringify(issues)}\nRequest: ${JSON.stringify({ scene: request.scene, look: request.look, language: request.language, duration: request.duration })}`
-      : `Scene request: ${JSON.stringify(request)}`
-    const result = await sarvam.chatJson({ model: 'glm5.3-flash', system, user, maxTokens: 6000, reasoningEffort: 'low' })
+      ? `Fix this scene. Keep what works, solve every problem, and reply with the whole scene again.\nProblems: ${JSON.stringify(issues)}\nScene: ${task}\nCode: ${JSON.stringify({ css: prior.style, html: prior.stage, js: prior.animation })}`
+      : `Scene: ${task}`
+    const result = await sarvam.chatJson({ ...SARVAM_CODER, system, user })
     const candidate = {
       style: typeof result.css === 'string' ? result.css : '',
       stage: typeof result.html === 'string' ? result.html : '',
       animation: typeof result.js === 'string' ? result.js : '',
     }
+    // A scene may be drawn with attributes alone.
+    if (!candidate.style.trim() && candidate.stage.trim()) candidate.style = '.none{top:0}'
     issues = checkCode(candidate)
     if (!issues.length) return candidate
     prior = candidate
   }
   throw new Error(`Scene code remains unsafe: ${issues.join(' ')}`)
+}
+
+const SHAPES = /^(?:g|path|circle|ellipse|rect|line|polyline|polygon)$/
+/** One prop's drawing as a symbol, or nothing when it holds anything but plain shapes. */
+export function symbolFrom(id: string, svg: unknown): string | undefined {
+  if (typeof svg !== 'string') return
+  const inner = svg
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/^\s*<(svg|symbol)\b[^>]*>/i, '')
+    .replace(/<\/(svg|symbol)>\s*$/i, '')
+    .replace(/\s+(?:id|class)\s*=\s*("[^"]*"|'[^']*')/gi, '')
+    .trim()
+  if (inner.length < 150 || inner.length > 9000) return
+  const tags = [...inner.matchAll(/<\s*\/?\s*([a-z][\w:-]*)/gi)].map((x) => x[1])
+  if (!tags.length || !tags.every((x) => SHAPES.test(x))) return
+  if (/\bon[a-z]+\s*=|href|javascript\s*:|https?:|<\s*!|<\s*\?/i.test(inner)) return
+  if (/url\s*\(\s*(?!#g-)/i.test(inner)) return
+  return `<symbol id="${id}" viewBox="0 0 400 400" overflow="visible">${inner}</symbol>`
+}
+
+/** Draws the video's objects once. A video still works when some, or all, of them fail. */
+export async function drawCast({ cast, look }: ArtRequest, sarvam: Coder): Promise<Art> {
+  const result = await sarvam.chatJson({
+    ...SARVAM_CODER,
+    system: artGuide(look),
+    user: `Draw these objects: ${JSON.stringify(cast)}`,
+  })
+  const symbols = cast.flatMap(({ id }) => {
+    const symbol = symbolFrom(id, result[id])
+    return symbol ? [{ id, symbol }] : []
+  })
+  if (!symbols.length) throw new Error('The drawings did not come out right.')
+  return { symbols: symbols.map((x) => x.symbol).join(''), drawn: symbols.map((x) => x.id) }
 }

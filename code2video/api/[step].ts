@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto'
 import { createSarvam } from '../src/sarvam.ts'
-import { createCounters } from '../src/limits.ts'
+import { createCounters, memoryCounters } from '../src/limits.ts'
 import { handlePublic } from '../src/public.ts'
 
 export const maxDuration = 60
@@ -16,6 +16,9 @@ function positive(name: string, fallback: number) {
   return Number.isSafeInteger(parsed) ? parsed : fallback
 }
 
+/** Preview copies sit behind the owner's Vercel login, so counting inside one server is enough there. Never used on the public site. */
+const previewCounters = process.env.VERCEL_ENV === 'preview' ? memoryCounters() : undefined
+
 export async function POST(request: Request) {
   const last = new URL(request.url).pathname.split('/').filter(Boolean).at(-1) ?? ''
   const path = `/api/${last}`
@@ -24,7 +27,8 @@ export async function POST(request: Request) {
   const apiKey = process.env.SARVAM_API_KEY
   const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL
   const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN
-  if (!apiKey || !url || !token)
+  const counters = url && token ? createCounters({ url, token }) : previewCounters
+  if (!apiKey || !counters)
     return reply(503, { error: 'Video making is not switched on yet. The samples below still play.' })
   const contentType = request.headers.get('content-type') ?? ''
   if (!contentType.toLowerCase().startsWith('application/json'))
@@ -83,7 +87,7 @@ export async function POST(request: Request) {
       },
       {
         sarvam: createSarvam({ apiKey }),
-        counters: createCounters({ url, token }),
+        counters,
         secret: createHmac('sha256', apiKey).update('code2video-public-ticket-v1').digest(),
         limits: path === '/api/chat' ? chatLimits : limits,
       },

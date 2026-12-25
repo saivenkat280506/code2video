@@ -6,6 +6,7 @@ import { requestOriginAllowed } from '../src/server.ts'
 import { wavDuration, mapCaptionWords } from '../src/voice.ts'
 import { checkCode } from '../src/coder.ts'
 import { normaliseStoryboard } from '../src/director.ts'
+import { ART_STYLES } from '../src/looks.ts'
 import { once } from 'node:events'
 
 test('API validates inputs before calling providers', async () => {
@@ -85,21 +86,23 @@ test('code safety catches dangerous code and accepts innocent CSS words', () => 
   assert.ok(checkCode({ style: 'a{top:10px}', stage: '<div>ok</div>', animation: 'tl.to(".x", {top: 10}, 0)' }).length === 0)
   assert.ok(checkCode({ style: 'a{color:red}', stage: '<img src="x">', animation: 'console.log("hi")' }).length >= 2)
 })
-test('plan normalisation clamps counts and replaces low contrast look', () => {
+test('plan normalisation clamps counts, varies layouts and always finds an art direction', () => {
   const scenes = Array.from({ length: 6 }, (_, i) => ({
     narration: 'ఇది చిన్న మాట.',
-    heading: 'One two three four five six',
+    heading: 'One two three four five six seven eight',
     items: ['one two three four five', 'two'],
     visual: 'A thing moves.',
   }))
   const p = normaliseStoryboard(
-    { title: 'Title', look: { bg: '#ffffff', ink: '#ffffff', accent: 'bad', soft: '#000000' }, scenes },
+    { title: 'Title', art: 'oil/unknown', cast: [{ id: 'My Boat', draw: 'a boat' }, { id: 'my-boat', draw: 'again' }, {}], scenes },
     'te-IN',
   )
   assert.equal(p.scenes.length, 5)
   assert.equal(p.scenes[0].id, 's1')
-  assert.equal(p.scenes[0].heading.split(' ').length, 5)
-  assert.equal(p.look.bg, '#10233f')
+  assert.equal(p.scenes[0].heading.split(' ').length, 7)
+  assert.ok(p.look.style in ART_STYLES)
+  assert.deepEqual(p.cast, [{ id: 'my-boat', draw: 'a boat' }])
+  p.scenes.forEach((scene, i) => assert.notEqual(scene.layout, p.scenes[i - 1]?.layout))
 })
 test('server rejects hostile Host and Origin', () => {
   assert.equal(requestOriginAllowed('127.0.0.1:4848', undefined, '4848'), true)
