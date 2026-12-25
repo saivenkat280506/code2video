@@ -79,7 +79,9 @@ Only a JSON object with three strings of source code:
   })
   let prior: SceneCode | undefined = request.previous,
     issues: string[] = request.problems ?? []
-  for (let i = 0; i < 2; i++) {
+  const began = Date.now()
+  // A second pass only when it can still end within the public site's 60 seconds.
+  for (let i = 0; i < 2 && Date.now() - began < 20_000; i++) {
     const user = prior
       ? `Fix this scene. Keep what works, solve every problem, and reply with the whole scene again.\nProblems: ${JSON.stringify(issues)}\nScene: ${task}\nCode: ${JSON.stringify({ css: prior.style, html: prior.stage, js: prior.animation })}`
       : `Scene: ${task}`

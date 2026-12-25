@@ -220,5 +220,8 @@ export async function handlePublic(path: string, body: any, context: Context, op
   }
   const clean = { ...body }
   delete clean.ticket
-  return await handleApi(path, clean, options.sarvam)
+  const result = await handleApi(path, clean, options.sarvam)
+  // Sarvam was busy and made nothing, so the viewer keeps this use.
+  if (result.status === 500 && String((result.body as any)?.error).includes('(429)')) await options.counters.give(key).catch(() => {})
+  return result
 }

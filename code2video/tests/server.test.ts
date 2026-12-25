@@ -86,9 +86,17 @@ test('code safety catches dangerous code and accepts innocent CSS words', () => 
   assert.ok(checkCode({ style: 'a{top:10px}', stage: '<div>ok</div>', animation: 'tl.to(".x", {top: 10}, 0)' }).length === 0)
   assert.ok(checkCode({ style: 'a{color:red}', stage: '<img src="x">', animation: 'console.log("hi")' }).length >= 2)
 })
+const TELUGU = [
+  'వర్షం నీరు నేలలోకి ఇంకి బావులను మళ్లీ నింపుతుంది అని మీకు తెలుసా?',
+  'పైకప్పు మీద పడే ప్రతి చుక్కను గొట్టం ద్వారా ఒక గుంతలోకి పంపవచ్చు.',
+  'ఆ గుంతలో ఇసుక, రాళ్లు చెత్తను ఆపి శుభ్రమైన నీటిని కిందికి వదులుతాయి.',
+  'కొన్ని నెలల తర్వాత వేసవిలో కూడా మీ బోరులో నీరు ఎక్కువ కాలం ఉంటుంది.',
+  'ఈ చిన్న ఏర్పాటు మీ వీధికి అందరికీ పెద్ద మేలు చేస్తుంది.',
+  'ఆరవ వాక్యం.',
+]
 test('plan normalisation clamps counts, varies layouts and always finds an art direction', () => {
   const scenes = Array.from({ length: 6 }, (_, i) => ({
-    narration: 'ఇది చిన్న మాట.',
+    narration: TELUGU[i],
     heading: 'One two three four five six seven eight',
     items: ['one two three four five', 'two'],
     visual: 'A thing moves.',
@@ -112,8 +120,8 @@ test('server rejects hostile Host and Origin', () => {
 })
 
 test('a script in the wrong language is rejected', () => {
-  const scenes = Array.from({ length: 4 }, () => ({
-    narration: 'ఇది చిన్న మాట.',
+  const scenes = TELUGU.slice(0, 4).map((narration) => ({
+    narration,
     heading: 'మాట',
     items: [],
     visual: 'A thing moves.',

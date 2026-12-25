@@ -41,12 +41,22 @@ test('every language has a speaker of that language and font files that exist', 
   }
 })
 test('Marathi is not mistaken for Hindi, or the other way round', () => {
-  const board = (narration: string) => ({
+  const board = (lines: string[]) => ({
     title: 'T',
-    scenes: Array.from({ length: 4 }, () => ({ narration, heading: 'x', items: [], visual: 'v' })),
+    scenes: lines.map((narration) => ({ narration, heading: 'x', items: [], visual: 'v' })),
   })
-  const hindi = 'यह पैसा बैंक में है और बढ़ रहा है।',
-    marathi = 'हे पैसे बँकेत आहेत आणि ते वाढत आहेत.'
+  const hindi = [
+      'यह पैसा बैंक में है और हर साल थोड़ा थोड़ा करके धीरे बढ़ता रहता है।',
+      'पहले महीने आपको जो ब्याज मिलता है वह भी अगली बार कमाई करने लगता है।',
+      'इसलिए जल्दी शुरू करने वाले लोग देर वालों से काफी आगे निकल जाते हैं।',
+      'आज ही छोटी रकम अलग रखिए और उसे बिना छुए कई सालों तक छोड़ दीजिए।',
+    ],
+    marathi = [
+      'हे पैसे बँकेत आहेत आणि ते दर वर्षी थोडे थोडे करून हळूहळू वाढत राहतात.',
+      'पहिल्या महिन्यात तुम्हाला जे व्याज मिळते ते सुद्धा पुढच्या वेळी कमाई करू लागते.',
+      'म्हणून लवकर सुरुवात करणारे लोक उशिरा येणाऱ्यांच्या खूप पुढे निघून जातात आहेत.',
+      'आजच छोटी रक्कम बाजूला ठेवा आणि तिला हात न लावता अनेक वर्षे सोडून द्या.',
+    ]
   assert.throws(() => normaliseStoryboard(board(hindi), 'mr-IN'), /Marathi/)
   assert.throws(() => normaliseStoryboard(board(marathi), 'hi-IN'), /Hindi/)
   assert.equal(normaliseStoryboard(board(marathi), 'mr-IN').scenes.length, 4)

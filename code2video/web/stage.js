@@ -7,7 +7,9 @@
 ;(() => {
   const W = 1280,
     H = 720,
-    CAPTIONS = 96
+    CAPTIONS = 96,
+    /** How far the camera moves in on the picture over a scene. */
+    ZOOM = 0.035
 
   // ---------- Easing ----------
   const power = (n) => (p) => p ** n
@@ -326,7 +328,7 @@
     }
     if (about) {
       const p = drifting ? Math.min(1, t / about.length) : 0
-      art.style.transform = `scale(${1 + 0.035 * p})`
+      art.style.transform = `scale(${1 + ZOOM * p})`
       point()
     }
   }
@@ -394,7 +396,7 @@
         )
         if (inside) part = inside
       }
-      tags.push({ tag, part })
+      tags.push({ tag, part, visibility: tag.style.visibility })
       const line = document.createElementNS('http://www.w3.org/2000/svg', 'g')
       line.innerHTML = `<path fill="none" stroke="var(--bg)" stroke-width="10" stroke-opacity=".55" stroke-linecap="round"/><path fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><circle r="8" fill="var(--ink)" stroke="var(--bg)" stroke-width="3"/>`
       leaders.append(line)
@@ -413,6 +415,27 @@
       cx = box.left + box.width / 2,
       cy = box.top + box.height / 2
     return [between(x, cx - box.width * 0.2, cx + box.width * 0.2), between(y, cy - box.height * 0.2, cy + box.height * 0.2)]
+  }
+  /** Moves labels that the panel's edge or the screen's edge would cut back inside. */
+  function fence() {
+    const box = art.getBoundingClientRect()
+    const side = (name) => (document.body.classList.contains(name) ? 100 : 24)
+    // The camera pushes labels outwards by the end, so the screen's margin is taken from before it moves.
+    const mid = box.left + box.width / 2,
+      rest = (edge) => mid + (edge - mid) / (1 + ZOOM)
+    const left = Math.max(rest(40), box.left + side('l-left')),
+      right = Math.min(rest(W - 40), box.right - side('l-right'))
+    // A label too big for the area keeps its start.
+    const move = (from, to, low, high) => Math.max(low, Math.min(from, high - (to - from))) - from
+    for (const { tag } of tags) {
+      const at = tag.getBoundingClientRect()
+      if (!at.width) continue
+      const style = getComputedStyle(tag)
+      const x = move(at.left, at.right, left, right),
+        y = move(at.top, at.bottom, box.top + 24, box.bottom - 24)
+      if (x) tag.style.left = `${(parseFloat(style.left) || 0) + x}px`
+      if (y) tag.style.top = `${(parseFloat(style.top) || 0) + y}px`
+    }
   }
   /**
    * Finds where each line should end: painted ground inside the part, not the empty corner of its box, and on the
@@ -452,9 +475,25 @@
         }
     }
   }
-  /** Draws the line from each label to the part it names. */
+  /** Whether a part is faded out, or wholly off the stage or its panel. */
+  function gone(part) {
+    if (shown(part) < 0.3) return true
+    const box = part.getBoundingClientRect(),
+      panel = document.getElementById('panel').getBoundingClientRect()
+    return [panel, { left: 0, top: 0, right: W, bottom: H }].some(
+      (area) => box.right < area.left || box.left > area.right || box.bottom < area.top || box.top > area.bottom,
+    )
+  }
+  /** Draws the line from each label to the part it names. A label waits for its part. */
   function point() {
-    for (const { tag, part, line, at } of tags) {
+    for (const entry of tags) {
+      const { tag, part, line, at } = entry
+      tag.style.visibility = entry.visibility
+      // Kept for Self Review, which must judge the label as it would be without the wait.
+      entry.seen = shown(tag)
+      entry.gone = !!part && gone(part)
+      if (entry.gone) tag.style.visibility = 'hidden'
+      else entry.met = true
       const alpha = part ? Math.min(shown(tag), shown(part)) : 0
       line.style.opacity = alpha
       if (alpha < 0.02) continue
@@ -563,14 +602,15 @@
         break
       }
     }
-    for (const { tag, part, at } of tags) {
+    for (const { tag, part, at, seen, gone, met } of tags) {
       const text = tag.textContent.trim().slice(0, 40)
-      if (shown(tag) < 0.35) continue
+      // A part that came and went takes its label with it.
+      if (seen < 0.35 || (gone && met)) continue
       const edge = tag.getBoundingClientRect()
       if (edge.left < 34 || edge.right > W - 34 || edge.top < 16)
         found.add(`the label "${text}" is too close to the edge of the screen; move it inwards`)
       if (!part) found.add(`the label "${text}" points at nothing; set data-for to a selector for the part it names`)
-      else if (shown(part) < 0.3) found.add(`the label "${text}" points at something that is hidden`)
+      else if (gone) found.add(`the label "${text}" points at something that is hidden`)
       else if (!at && !(part instanceof SVGGeometryElement && getComputedStyle(part).fill === 'none'))
         found.add(`the label "${text}" points at something that is covered by other shapes at the end; point it at a part that can be seen`)
       else {
@@ -604,10 +644,12 @@
           found.add(`the text "${text}" leaves the stage ${at}`)
         else if (box.bottom > H - CAPTIONS + 10)
           found.add(`the text "${text}" is in the caption area ${at}; keep the bottom ${CAPTIONS}px empty`)
+        if (/₹\s*₹/.test(line.parent.textContent)) found.add(`"${text}" has the ₹ sign twice; write it once`)
         if (covered(line)) found.add(`the text "${text}" is hidden behind a shape ${at}; move one of them`)
         if (about && !line.block.closest('.tag, #head') && contrast(line) < 2.5)
           found.add(`the text "${text}" is hard to read on the colour behind it`)
-        if (size < 22) found.add(`the text "${text}" is too small; use at least 34px`)
+        // A label's size is fixed by the page, so mid-way through growing in is not a fault.
+        if (size < 22 && (t === times.at(-1) || !line.block.matches('.tag'))) found.add(`the text "${text}" is too small; use at least 34px`)
       }
       for (let i = 0; i < words.length; i++)
         for (let j = i + 1; j < words.length; j++) {
@@ -674,6 +716,7 @@
         if (about) {
           drifting = false
           seek(about.length)
+          fence()
           aim()
           drifting = true
         }

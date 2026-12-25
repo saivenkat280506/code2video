@@ -34,8 +34,9 @@ export function createSarvam(options: Options) {
         if (response.status === 402) throw new SarvamError('Sarvam credits have run out.', 402)
         if (response.status === 401 || response.status === 403)
           throw new SarvamError('The Sarvam key was refused.', response.status)
-        if ((response.status === 429 || response.status === 503) && attempt < 2) {
-          await delay(250 * 2 ** attempt)
+        // A busy service needs seconds, not milliseconds. The random part keeps a video's scenes from all returning at once.
+        if ((response.status === 429 || response.status === 503) && attempt < 3) {
+          await delay(1000 * 2 ** attempt * (0.75 + Math.random() / 2))
           continue
         }
         if (!response.ok)

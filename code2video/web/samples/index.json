@@ -1,13 +1,69 @@
 [
   {
-    "id": "solar",
-    "title": "How a Solar Panel Powers a Home",
-    "detail": "English, 34 seconds",
+    "id": "save100",
+    "title": "Daily Saving Magic",
+    "detail": "English, 31 seconds",
+    "lang": "en",
     "look": {
-      "bg": "#f4f4f0",
-      "ink": "#1a1a1a",
-      "accent": "#e67e22",
-      "soft": "#d0d0c8"
+      "style": "poster",
+      "bg": "#ffc233",
+      "ink": "#1c1a17",
+      "accent": "#d1381f",
+      "soft": "#ffdf8a",
+      "pop": "#1d4e89"
+    }
+  },
+  {
+    "id": "upi-hindi",
+    "title": "UPI पेमेंट कैसे काम करता है?",
+    "detail": "Hindi, 30 seconds",
+    "lang": "hi",
+    "look": {
+      "style": "blueprint",
+      "bg": "#16323a",
+      "ink": "#eefaf6",
+      "accent": "#ff9f6b",
+      "soft": "#5a9aa0",
+      "pop": "#f7e27a"
+    }
+  },
+  {
+    "id": "rain-kannada",
+    "title": "ಮಳೆ ಹೇಗೆ ಬರುತ್ತದೆ?",
+    "detail": "Kannada, 30 seconds",
+    "lang": "kn",
+    "look": {
+      "style": "glow",
+      "bg": "#0e1030",
+      "ink": "#f7f3ff",
+      "accent": "#ff8a5c",
+      "soft": "#5257c0",
+      "pop": "#5ce1e6"
+    }
+  },
+  {
+    "id": "rocket-tamil",
+    "title": "ராக்கெட் விண்வெளிப் பயணம்",
+    "detail": "Tamil, 25 seconds",
+    "lang": "ta",
+    "look": {
+      "style": "blueprint",
+      "bg": "#123a7a",
+      "ink": "#f1f7ff",
+      "accent": "#ffd166",
+      "soft": "#6b9ae0",
+      "pop": "#7fe0d0"
+    }
+  },
+  {
+    "id": "seed",
+    "title": "విత్తనం చెట్టుగా ఎలా మారుతుంది?",
+    "detail": "Telugu, 36 seconds",
+    "look": {
+      "bg": "#f4f1de",
+      "ink": "#2c2c2c",
+      "accent": "#2e8b57",
+      "soft": "#87ceeb"
     }
   },
   {
@@ -22,14 +78,17 @@
     }
   },
   {
-    "id": "seed",
-    "title": "విత్తనం చెట్టుగా ఎలా మారుతుంది?",
-    "detail": "Telugu, 36 seconds",
+    "id": "solar",
+    "title": "Solar Power at Home",
+    "detail": "English, 20 seconds",
+    "lang": "en",
     "look": {
-      "bg": "#f4f1de",
-      "ink": "#2c2c2c",
-      "accent": "#2e8b57",
-      "soft": "#87ceeb"
+      "style": "blueprint",
+      "bg": "#123a7a",
+      "ink": "#f1f7ff",
+      "accent": "#ffd166",
+      "soft": "#6b9ae0",
+      "pop": "#7fe0d0"
     }
   }
 ]

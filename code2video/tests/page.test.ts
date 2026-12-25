@@ -13,3 +13,15 @@ test('the video page has one stylesheet, in place before anything is drawn', asy
   // A class added by app.js would restyle a page the viewer has already seen.
   assert.doesNotMatch(await readFile(new URL('app.js', web), 'utf8'), /document\.body\.classList\.add/)
 })
+test('a picture behind the heading is serious enough to reject a scene', async () => {
+  const app = await readFile(new URL('app.js', web), 'utf8'),
+    stage = await readFile(new URL('stage.js', web), 'utf8')
+  const serious = new RegExp(app.match(/const serious = .*?\/(.+)\/\.test/)![1])
+  const message = stage.match(/'(the picture runs behind the heading[^']*)'/)![1]
+  assert.match(message, serious)
+})
+test('labels are moved inside before their lines are aimed, and a growing label is not too small', async () => {
+  const stage = await readFile(new URL('stage.js', web), 'utf8')
+  assert.match(stage, /seek\(about\.length\)\s+fence\(\)\s+aim\(\)/)
+  assert.match(stage, /size < 22 && \(t === times\.at\(-1\) \|\| !line\.block\.matches\('\.tag'\)\)/)
+})

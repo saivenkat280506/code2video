@@ -52,7 +52,7 @@ export function plainScene(scene, duration, props = []) {
   const at = (i) => ((i + 0.5) * w) / Math.max(1, shown.length)
   const items = scene.items.slice(0, 3)
   return {
-    style: `.items{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:16px;justify-content:center}.items b{font-size:36px;font-weight:700;padding:5px 20px 3px;background:var(--ink);color:var(--bg)}`,
+    style: `.items{position:absolute;left:0;right:0;bottom:20px;display:flex;flex-wrap:wrap;gap:16px;justify-content:center}.items b{font-size:36px;font-weight:700;padding:5px 20px 3px;background:var(--ink);color:var(--bg)}`,
     stage: `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${
       shown.length ? '' : `<circle class="p0" cx="${w / 2}" cy="${h / 2 - 20}" r="${h * 0.36}" fill="url(#g-accent)"/>`
     }${shown

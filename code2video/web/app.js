@@ -132,6 +132,14 @@ async function makeScene(scene, index, board, art, card, signal) {
       result = { code, ...(await load(code, board.look, about, signal)) }
     } catch (error) {
       if (signal.aborted) throw error
+      // Being told to wait says nothing about the code, so it does not use up an attempt.
+      if (error.message.includes('(429)')) {
+        say('Sarvam is busy. Waiting to try again')
+        await new Promise((resolve) => setTimeout(resolve, 3000))
+        signal.throwIfAborted()
+        attempt--
+        continue
+      }
       log.push(`Attempt ${attempt}: ${error.message}`)
       continue
     }
@@ -169,7 +177,7 @@ const ATTEMPTS = 3
 /** No new attempt starts after this, so one slow scene cannot hold up the video. */
 const BUDGET_MS = 40_000
 /** Problems a viewer would notice at once; anything else is a small flaw. */
-const serious = (problem) => /blank|failed|did not|could not|matches it|leaves the stage|overlap|hidden behind|points at/.test(problem)
+const serious = (problem) => /blank|failed|did not|could not|matches it|leaves the stage|overlap|hidden behind|behind the heading|points at nothing|that is hidden|sign twice/.test(problem)
 const score = (problems) => problems.length + 10 * problems.filter(serious).length
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 
@@ -349,18 +357,26 @@ function status(text, bad = false) {
   $('status').classList.toggle('bad', bad)
 }
 
+/** The longest caption that stays on one line, in letters and the vowel signs that take up room. Tamil and Malayalam words reach it well before six words. */
+const CAPTION = 34
+const letters = (line) => [...line.map((w) => w.text).join(' ').replace(/\p{Mn}/gu, '')].length
+
 /** Caption lines of up to six words, broken at sentence ends. */
 function lines(words) {
   const out = []
   let line = []
   for (const word of words) {
+    if (line.length && letters([...line, word]) > CAPTION) {
+      out.push(line)
+      line = []
+    }
     line.push(word)
     if (line.length === 6 || /[.!?।]$/.test(word.text)) {
       out.push(line)
       line = []
     }
   }
-  if (line.length === 1 && out.length && out.at(-1).length < 7) out.at(-1).push(...line)
+  if (line.length === 1 && out.length && out.at(-1).length < 7 && letters([...out.at(-1), ...line]) <= CAPTION) out.at(-1).push(...line)
   else if (line.length) out.push(line)
   return out
 }

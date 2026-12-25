@@ -4,7 +4,7 @@
 
 No video model. No GPU. Just code.
 
-**[Open the web version](https://code2video-inky.vercel.app)**: chat and Code2Video, nothing to install. The sample videos play at once. Making new videos and chatting there are not switched on yet, to protect the project's credits.
+**[Open the web version](https://code2video-inky.vercel.app)**: chat and Code2Video, nothing to install. The [seven sample videos](https://code2video-inky.vercel.app/demo) play at once, and there is a [48-second demo clip](https://code2video-inky.vercel.app/code2video-demo.mp4). Making new videos and chatting there are not switched on yet, to protect the project's credits.
 
 Sarvam Harness is an AI agent app for desktop and web, made by a student in India and centred on Sarvam's models. **Code2Video is its new video generator.** A video model generates pixels. Code2Video writes the video as code, and your browser plays it, with narration and captions.
 
@@ -17,7 +17,7 @@ Sarvam Harness is an AI agent app for desktop and web, made by a student in Indi
 
 Type a topic and choose one of 11 languages: English, Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi or Odia. The script, the voice, the captions and the words on screen are all meant to be in that language.
 
-> Status on 25 December: the 11 languages and the new art directions are built and tested with stand-in answers. They have not been tested with real Sarvam voices yet. The three sample videos (two in English, one in Telugu) were made with real Sarvam models by the first version.
+> Status on 25 December: tested with real Sarvam models in English, Hindi, Telugu, Kannada and Tamil. The other six languages are built but only tested with stand-in answers so far. A video took between 21 and 61 seconds to make on a laptop.
 
 | Feature | What it does | Runs on |
 |---|---|---|
@@ -39,7 +39,7 @@ topic -> Director -> Voice + Smart Captions -> Scene Coder -> Self Review -> Pla
 
 There are five art directions: paper cut-out, bold poster, blueprint, night glow and Indian folk print. Each has colours chosen by hand, its own background, labels and change of scene.
 
-Self Review looks for blank scenes, broken code, tiny or overlapping text, text that leaves the screen or is hidden behind shapes, pictures that are too small, and labels that do not point at the part they name. Each scene gets up to three attempts. If none is good enough, a ready-made layout with the same drawings is used. Every scene shows its review log and its code.
+Self Review looks for blank scenes, broken code, tiny or overlapping text, text that leaves the screen or is hidden behind shapes, pictures that are too small, and labels that do not point at the part they name. Each scene gets up to three attempts. If Sarvam is busy, the page waits and tries again. If no attempt is good enough, a ready-made layout with the same drawings is used. Every scene shows its review log and its code.
 
 ### Where to look
 

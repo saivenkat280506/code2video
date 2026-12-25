@@ -63,7 +63,7 @@ The parts are ready-made selectors: a label can point at one, and tl can move or
 LABELS
 - Only the labels you are given, word for word, plus short numbers that the narration says. Each one is <div class="tag" data-for="SELECTOR" data-means="ENGLISH WORD" style="left:..px;top:..px">text</div> after the svg. The page styles it (about 50px high, 34px type) and draws a line from it to the part that data-for names, so data-for must be a selector for exactly the thing the label talks about, and that thing must be visible when the label is. data-means is the label in plain English. When a label names one part of a cast object, use the part, never the whole object: data-for=".boat-hull" data-means="hull".
 - Put a label beside its part, on empty space, never on top of the main object or another label. Leave out a label that has nothing to point at.
-- For one large number use <div class="figure" style="left:..px;top:..px">, and tl.count.
+- For one large number use <div class="figure" style="left:..px;top:..px">, and tl.count. Show a number only when the narration says it, and write ₹ once: in the prefix or in the text, not both.
 - No other text.
 
 MOTION

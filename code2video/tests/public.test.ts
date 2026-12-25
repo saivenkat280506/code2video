@@ -1,3 +1,4 @@
+import { SarvamError } from '../src/sarvam.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createCounters, memoryCounters } from '../src/limits.ts'
@@ -11,7 +12,12 @@ const storyboard = {
   cast: [{ id: 'boat', draw: 'a small wooden boat' }],
   scenes: Array.from({ length: 4 }, (_, i) => ({
     id: `s${i + 1}`,
-    narration: `Scene ${i + 1} explains one useful thing.`,
+    narration: [
+      'A small boat floats because the water under it pushes upward with enough force.',
+      'Heavy iron sinks fast, yet shaping it like a bowl lets it trap plenty of air.',
+      'That hollow hull spreads weight across more water, so each part presses down gently.',
+      'Load too many sacks and the boat dips lower until waves finally spill inside it.',
+    ][i],
     heading: `Idea ${i + 1}`,
     items: ['one'],
     visual: 'A simple picture moves.',
@@ -273,4 +279,18 @@ test('counter store uses one atomic EVAL and validates REST errors', async () =>
     fetch: async () => new Response('{}', { status: 500 }),
   })
   await assert.rejects(() => bad.take('k', 1, 2))
+})
+
+test('a scene that Sarvam was too busy to make does not use up the allowance', async () => {
+  const f = fake()
+  const busy = { ...f.sarvam, chatJson: async () => { throw new SarvamError('Sarvam request failed (429).', 429, true) } }
+  const counters = memoryCounters()
+  const created = await handlePublic('/api/plan', { topic: 'Explain a useful idea', language: 'en-IN' }, context, { sarvam: f.sarvam, counters, secret })
+  const { ticket, scenes, look, language } = created.body as any
+  const body = { ticket, scene: scenes[0], look, language, duration: 6 }
+  for (let i = 0; i < 5; i++) {
+    const result = await handlePublic('/api/scene', body, context, { sarvam: busy as any, counters, secret })
+    assert.equal(result.status, 500)
+    assert.match((result.body as any).error, /\(429\)/)
+  }
 })
