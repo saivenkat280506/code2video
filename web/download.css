@@ -1,0 +1,64 @@
+/* The button beside the title under the player. download.js brings this file with it. */
+#title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 20px;
+  margin: 28px 0 14px;
+}
+#title-row h2 {
+  margin: 0;
+  flex: 1 1 320px;
+}
+#download {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--quiet);
+}
+#download[hidden],
+#download [hidden] {
+  display: none;
+}
+#download button {
+  min-height: 44px;
+  padding: 8px 16px;
+  color: var(--ink);
+  border-radius: 99px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+}
+#download button:hover {
+  border-color: var(--accent);
+}
+#download-progress {
+  font-variant-numeric: tabular-nums;
+}
+#download-status {
+  flex-basis: 100%;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+#download-status:empty {
+  display: none;
+}
+/* The scenes being filmed are laid out at full size, but take up no place on the page. */
+#download-room {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  visibility: hidden;
+}
+#download-room iframe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 720px;
+  border: 0;
+}
