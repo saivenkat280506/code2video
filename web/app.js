@@ -268,7 +268,7 @@ async function mount({ board, symbols, scenes }, signal) {
   scenes.forEach((scene, i) => Object.assign(scene, loaded[i]))
 }
 
-/** Puts a version on the screen, at the scene that was there. Answers false when the viewer has chosen another one meanwhile. */
+/** Puts a version on the screen, at the moment that was there. Answers false when the viewer has chosen another one meanwhile. */
 async function present(version) {
   const mine = film
   const url = silent.on ? undefined : (version.url ??= URL.createObjectURL(await version.sound()))
@@ -278,7 +278,9 @@ async function present(version) {
   let place
   if (video) {
     const { scene, local } = sceneAt(poster ?? now())
-    place = { index: video.scenes.indexOf(scene), part: local / scene.length }
+    // While a waiting picture is shown, the voice waits somewhere else in the same scene.
+    const heard = silent.on || poster === undefined ? local : Math.max(0, posterFor - scene.start)
+    place = { index: video.scenes.indexOf(scene), part: heard / scene.length }
     if (!calm.matches) turning = { frame: scene.frame, t: pictureTime(scene, local), from: performance.now() }
   }
   pause()
@@ -327,9 +329,11 @@ async function present(version) {
         scene.frame = undefined
       }
   const scene = video.scenes[place?.index ?? 0]
-  // The voice starts its scene again; without it the same picture stays and only the words change.
-  const at = place ? scene.start + (silent.on ? place.part * scene.length : 0.01) : 0
-  poster = goes ? at : scene.start + Math.min(2.5, scene.length - 0.2)
+  // The voice goes on from the start of the line at the same point; without it the same picture stays and only the words change.
+  const same = place ? place.part * scene.length : 0
+  const line = scene.lines.findLast((l) => l[0].start <= same)
+  const at = place ? scene.start + (silent.on ? same : Math.max(0.01, line?.[0].start ?? 0)) : 0
+  poster = goes ? at : Math.max(at, scene.start + Math.min(2.5, scene.length - 0.2))
   posterFor = at
   $('making').textContent = ''
   $('play').disabled = false
@@ -779,20 +783,22 @@ if (demoMode) {
     .catch(() => {})
 }
 
-/** Tells the demos page which voice plays, because a version may be missing. */
+/** Tells the demos page which language and voice play, because a version may be missing. Says nothing while another one is on its way. */
 function tellVoice() {
   if (!demoMode || hero || !film?.shown || parent === window) return
-  parent.postMessage({ code2video: 'voice', sample: film.sample, voice: voiceOf(film.shown) }, location.origin)
+  const { language } = film.shown.board
+  if (film.wanted !== keyOf(language, voiceOf(film.shown))) return
+  parent.postMessage({ code2video: 'voice', sample: film.sample, lang: LANGUAGES[language].lang, voice: voiceOf(film.shown) }, location.origin)
 }
-/** The demos page switches the voice without loading the player again, so the scene stays. */
+/** The demos page switches the language and voice without loading the player again, so the video goes on. */
 function playDemo(sample) {
   const opened = playSample(sample, params.get('lang'), params.get('voice'))
   window.addEventListener('message', async ({ source, origin, data }) => {
-    if (source !== parent || parent === window || origin !== location.origin || data?.code2video !== 'voice') return
+    if (source !== parent || parent === window || origin !== location.origin || data?.code2video !== 'watch') return
     await opened
-    const code = film?.shown?.board.language
-    if (!code) return
-    if (['natural', 'expressive'].includes(data.voice) && exists(film, code, data.voice)) watchIn(code, data.voice)
+    if (!film?.shown) return
+    const code = codeOf(data.lang)
+    if (code && ['natural', 'expressive'].includes(data.voice) && exists(film, code, data.voice)) watchIn(code, data.voice)
     else tellVoice()
   })
 }

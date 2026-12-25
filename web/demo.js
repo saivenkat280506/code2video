@@ -55,13 +55,27 @@ function chooseLanguage(sample, code) {
   lang = code
   const url = shareUrl(sample)
   history.replaceState({ video: sample.id }, '', `${url.pathname}${url.search}`)
+  if (listens) {
+    showLanguage()
+    showVoice()
+    updateLinks()
+    return tellPlayer()
+  }
   choose(sample, { writeHistory: false })
   $('player-languages').querySelector(`[data-lang="${code}"]`)?.focus()
 }
 
+function showLanguage() {
+  for (const button of $('player-languages').children) button.setAttribute('aria-pressed', String(button.dataset.lang === codeFor(playing)))
+}
+
+/** The player is told, not loaded again, so the video goes on from the same moment. */
+const tellPlayer = () =>
+  player.contentWindow.postMessage({ code2video: 'watch', lang: codeFor(playing), voice: voiceFor(playing) || 'natural' }, location.origin)
+
 /** The video on the player. */
 let playing
-/** It listens once it has said which voice plays. Before that it is simply opened again. */
+/** It listens once it has said what plays. Before that it is simply opened again. */
 let listens = false
 
 function showVoice() {
@@ -71,11 +85,10 @@ function showVoice() {
   $('player-share').href = `${pathname}${search}`
 }
 
-/** The player is told, not loaded again, so it stays at the same scene. */
 for (const button of $('player-voice').children)
   button.addEventListener('click', () => {
     setVoice(button.dataset.voice)
-    if (listens) player.contentWindow.postMessage({ code2video: 'voice', voice: button.dataset.voice }, location.origin)
+    if (listens) tellPlayer()
     else choose(playing, { writeHistory: false })
   })
 
@@ -90,6 +103,12 @@ function setVoice(next) {
 addEventListener('message', ({ origin, source, data }) => {
   if (origin !== location.origin || source !== player.contentWindow || data?.code2video !== 'voice' || data.sample !== playing?.id) return
   listens = true
+  // The player could not open the language that was asked for.
+  if (data.lang !== codeFor(playing) && languagesOf(playing).includes(data.lang)) {
+    lang = data.lang
+    showLanguage()
+    setVoice(data.voice)
+  }
   // A video with one voice says nothing about the voice for the others.
   if (!isExpressiveIn(playing, codeFor(playing))) return
   // The player could not open the voice that was asked for.
