@@ -31,3 +31,8 @@ test('the look choices are the ones the server knows', async () => {
   const styles = [...html.matchAll(/name="style" value="([a-z]*)"/g)].map((x) => x[1])
   assert.deepEqual(styles, ['', ...Object.keys(ART_STYLES)])
 })
+test('the voice choice is closed until the server says that it has both', async () => {
+  const html = await readFile(new URL('video.html', web), 'utf8')
+  assert.match(html, /<fieldset [^>]*data-when-expressive hidden disabled>/)
+  assert.deepEqual([...html.matchAll(/name="voice" value="([a-z]*)"/g)].map((x) => x[1]), ['natural', 'expressive'])
+})

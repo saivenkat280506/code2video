@@ -2,12 +2,17 @@
 const framed = parent !== window
 const params = new URLSearchParams(location.search)
 if (!globalThis.code2videoHost && params.get('demo') !== '1') {
-  const { making, chat } = await fetch('/api/status')
+  const { making, chat, expressive } = await fetch('/api/status')
     .then((r) => (r.ok ? r.json() : {}))
     .catch(() => ({}))
   // No answer changes nothing: the server still decides.
   for (const el of document.querySelectorAll('[data-when-open]')) el.hidden = making !== true
   for (const el of document.querySelectorAll('[data-when-closed]')) el.hidden = making !== false
+  if (expressive === true) {
+    for (const el of document.querySelectorAll('[data-when-expressive]')) el.hidden = el.disabled = false
+    document.documentElement.dataset.expressive = 'true'
+    dispatchEvent(new CustomEvent('code2video:expressive'))
+  }
   const form = document.getElementById('form')
   if (form && making === false && !framed) {
     // The recording buttons are added a moment later, so new parts are closed too.

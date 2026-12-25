@@ -11,6 +11,9 @@ export const short = (code) => String(code ?? '').split('-')[0]
 export const languagesOf = (sample) =>
   Array.isArray(sample?.languages) ? [...new Set(sample.languages.map(short).filter((code) => Object.hasOwn(NAMES, code)))] : []
 
+/** Whether a sample also has the expressive voice in a language. */
+export const isExpressiveIn = (sample, code) => Array.isArray(sample?.expressive) && sample.expressive.includes(short(code))
+
 /** One button per language, the current one pressed. */
 export const languageButtons = (codes, current, choose) =>
   codes.map((code) => {

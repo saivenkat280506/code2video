@@ -1,6 +1,8 @@
 /** The requests behind a video. No Node code here: the local server and the Sarvam Harness page both use it. */
 import { SarvamError } from './sarvam.ts'
-import { plan } from './director.ts'
+import { direct, plan, scriptFrom } from './director.ts'
+import { deliveryFrom } from './delivery.ts'
+import { expressiveVoice } from './expressive.ts'
 import { editFrom, editScenes } from './edit.ts' // edit hook
 import { voiceover } from './voice.ts'
 import { ownVoice } from './inputs.ts' // inputs hook
@@ -45,6 +47,7 @@ function validCode(v: any): SceneCode {
     if (typeof v[k] !== 'string' || v[k].length > 20000) throw new Error('previous code is invalid.')
   return v as SceneCode
 }
+export const isVoice = (v: unknown): v is 'natural' | 'expressive' => v === 'natural' || v === 'expressive'
 export async function handleApi(path: string, body: unknown, sarvam: any) {
   try {
     if (!obj(body)) return json(400, { error: 'Request body must be a JSON object.' })
@@ -53,7 +56,10 @@ export async function handleApi(path: string, body: unknown, sarvam: any) {
       const topic = text(body.topic, 3, 1500, 'topic')
       if (!isLanguage(body.language)) throw new Error(LANGUAGE_ERROR)
       if (body.style !== undefined && !isArtStyle(body.style)) throw new Error(STYLE_ERROR)
-      return json(200, await plan({ topic, language: body.language, style: body.style }, sarvam))
+      if (body.voice !== undefined && !isVoice(body.voice)) throw new Error('voice must be natural or expressive.')
+      // Without that voice there is nothing to write moods for, and the video is made with the usual one.
+      const voice = sarvam.perform ? body.voice : undefined
+      return json(200, await plan({ topic, language: body.language, style: body.style, voice }, sarvam))
     }
     if (path === '/api/edit') { // edit hook
       const request = editFrom(body)
@@ -62,10 +68,17 @@ export async function handleApi(path: string, body: unknown, sarvam: any) {
       return await editScenes(request, sarvam)
     }
     if (path === '/api/translate') return json(200, await translateBoard(translationFrom(body), sarvam))
+    if (path === '/api/delivery') {
+      const script = scriptFrom(body)
+      if (!sarvam.perform) return json(503, { error: 'The expressive voice is not available right now.' })
+      return json(200, await direct(script, sarvam))
+    }
     if (path === '/api/voice') {
       const value = text(body.text, 1, 600, 'text')
       if (!isLanguage(body.language)) throw new Error(LANGUAGE_ERROR)
       if (body.ref !== undefined) return json(200, await ownVoice({ text: value, language: body.language }, body.ref, sarvam)) // inputs hook
+      if (body.delivery !== undefined)
+        return json(200, await expressiveVoice({ text: value, language: body.language, delivery: deliveryFrom(body.delivery) }, sarvam))
       return json(200, await voiceover({ text: value, language: body.language }, sarvam))
     }
     if (path === '/api/art') {
@@ -115,7 +128,7 @@ export async function handleApi(path: string, body: unknown, sarvam: any) {
     if (!known) console.error('Unexpected failure:', e)
     const message = known ? (e as Error).message : 'Something went wrong on the server. Try again.'
     const status =
-      /^message|^instruction |^style |^target |^board |^title |^topic |^text |^language |^duration |^scene |^look |^cast |^previous |^problems |^heading |^visual |^narration |^item |^ref /.test(
+      /^message|^instruction |^style |^target |^board |^title |^topic |^text |^language |^duration |^scene |^look |^cast |^previous |^problems |^heading |^visual |^narration |^item |^ref |^voice |^delivery /.test(
         message,
       )
         ? 400

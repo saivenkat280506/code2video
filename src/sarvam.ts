@@ -17,6 +17,8 @@ type Options = {
   fetch?: typeof fetch
   delay?: (ms: number) => Promise<void>
   voice?: { model?: string; speakers?: Partial<Record<Language, string>> }
+  /** The model id of the expressive voice. Without it there is no perform(). */
+  expressive?: string
 }
 export function createSarvam(options: Options) {
   const fetcher = options.fetch ?? fetch
@@ -132,20 +134,31 @@ export function createSarvam(options: Options) {
       throw new SarvamError('Sarvam returned an empty reply. Please try again.', undefined, true)
     return content.trim()
   }
-  async function speak(input: { text: string; language: Language }): Promise<{ audios: string[] }> {
-    const response = await call('/text-to-speech', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        text: input.text,
-        language_code: input.language,
-        speaker: options.voice?.speakers?.[input.language] ?? LANGUAGES[input.language].speaker,
-        model: options.voice?.model ?? 'bulbul:v4-flash',
-      }),
-    })
+  type Speech = { text: string; language: Language; /** In Hz. Left out, the model decides. */ rate?: number }
+  async function say({ text, language, rate }: Speech, speaker: string, model: string, timeout?: number): Promise<{ audios: string[] }> {
+    const response = await call(
+      '/text-to-speech',
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          text,
+          language_code: language,
+          speaker,
+          model,
+          ...(rate ? { speech_sample_rate: rate, output_audio_codec: 'wav' } : {}),
+        }),
+      },
+      timeout,
+    )
     const value: any = await response.json()
     return { audios: Array.isArray(value?.audios) ? value.audios : [] }
   }
+  const speak = (input: Speech, timeout?: number) =>
+    say(input, options.voice?.speakers?.[input.language] ?? LANGUAGES[input.language].speaker, options.voice?.model ?? 'bulbul:v4-flash', timeout)
+  const { expressive } = options
+  /** Sarvam's latest TTS model, which acts out the tags in the text. */
+  const perform = expressive && ((input: Speech, timeout?: number) => say(input, LANGUAGES[input.language].performer, expressive, timeout))
   async function words(input: { wav: Blob; language: Language }, timeout = 20_000, retry = true): Promise<Word[]> {
     const form = new FormData()
     form.append('file', input.wav, 'voice.wav')
@@ -195,5 +208,5 @@ export function createSarvam(options: Options) {
     const value: any = await response.json()
     return value?.answers ?? {}
   }
-  return { call, chatJson, chatText, speak, words, translate, decide }
+  return { call, chatJson, chatText, speak, words, translate, decide, ...(perform ? { perform } : {}) }
 }

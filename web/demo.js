@@ -1,4 +1,4 @@
-import { languageButtons, languagesOf, short } from '/langs.js'
+import { isExpressiveIn, languageButtons, languagesOf, short } from '/langs.js'
 
 const $ = (id) => document.getElementById(id)
 const player = $('demo-player')
@@ -7,13 +7,18 @@ const empty = $('empty-player')
 let samples = []
 /** The language chosen for the videos, as a short code. Empty means each video's own. */
 let lang = ''
+/** The voice asked for: 'expressive' or empty. Each video uses it where it can. */
+let voice = ''
 
 const languageFor = (sample) => (languagesOf(sample).includes(lang) ? lang : '')
+const codeFor = (sample) => languageFor(sample) || short(sample.lang)
+const voiceFor = (sample) => (voice && isExpressiveIn(sample, codeFor(sample)) ? voice : '')
 
 function shareUrl(sample) {
   const url = new URL('/demo', location.origin)
   url.searchParams.set('video', sample.id)
   if (languageFor(sample)) url.searchParams.set('lang', lang)
+  if (voiceFor(sample)) url.searchParams.set('voice', voice)
   return url
 }
 
@@ -32,13 +37,16 @@ function choose(sample, { writeHistory = true, scroll = false } = {}) {
   player.title = `Playing ${sample.title}`
   const code = languageFor(sample)
   // replace() keeps the player out of the browser's history, so Back goes to the demo before this one.
-  const address = `/video.html?demo=1&sample=${encodeURIComponent(sample.id)}${code ? `&lang=${code}` : ''}`
+  const address = `/video.html?demo=1&sample=${encodeURIComponent(sample.id)}${code ? `&lang=${code}` : ''}${voiceFor(sample) ? `&voice=${voice}` : ''}`
+  playing = sample
+  listens = false
   if (player.contentWindow) player.contentWindow.location.replace(address)
   else player.src = address
   const codes = languagesOf(sample)
   const row = $('player-languages')
   row.hidden = codes.length < 2
   row.replaceChildren(...languageButtons(codes, code || short(sample.lang), (next) => chooseLanguage(sample, next)))
+  showVoice()
   updateLinks()
   if (scroll) panel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
 }
@@ -50,6 +58,41 @@ function chooseLanguage(sample, code) {
   choose(sample, { writeHistory: false })
   $('player-languages').querySelector(`[data-lang="${code}"]`)?.focus()
 }
+
+/** The video on the player. */
+let playing
+/** It listens once it has said which voice plays. Before that it is simply opened again. */
+let listens = false
+
+function showVoice() {
+  $('player-voice').hidden = !isExpressiveIn(playing, codeFor(playing))
+  for (const button of $('player-voice').children) button.setAttribute('aria-pressed', String(button.dataset.voice === (voiceFor(playing) || 'natural')))
+  const { pathname, search } = shareUrl(playing)
+  $('player-share').href = `${pathname}${search}`
+}
+
+/** The player is told, not loaded again, so it stays at the same scene. */
+for (const button of $('player-voice').children)
+  button.addEventListener('click', () => {
+    setVoice(button.dataset.voice)
+    if (listens) player.contentWindow.postMessage({ code2video: 'voice', voice: button.dataset.voice }, location.origin)
+    else choose(playing, { writeHistory: false })
+  })
+
+function setVoice(next) {
+  voice = next === 'expressive' ? next : ''
+  showVoice()
+  updateLinks()
+  const url = shareUrl(playing)
+  history.replaceState({ video: playing.id }, '', `${url.pathname}${url.search}`)
+}
+
+addEventListener('message', ({ origin, source, data }) => {
+  if (origin !== location.origin || source !== player.contentWindow || data?.code2video !== 'voice' || data.sample !== playing?.id) return
+  listens = true
+  // The player could not open the voice that was asked for.
+  if (data.voice !== (voiceFor(playing) || 'natural')) setVoice(data.voice)
+})
 
 function updateLinks() {
   for (const card of document.querySelectorAll('.demo-card')) {
@@ -130,6 +173,7 @@ function showFromUrl() {
   const params = new URLSearchParams(location.search)
   const sample = samples.find((item) => item.id === params.get('video'))
   lang = short(params.get('lang'))
+  voice = params.get('voice') === 'expressive' ? 'expressive' : ''
   if (sample) choose(sample, { writeHistory: false })
   // Nobody should land on an empty player.
   else if (samples.length) choose(samples[0], { writeHistory: false })

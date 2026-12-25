@@ -40,16 +40,17 @@ export function requestOriginAllowed(host: string, origin: string | undefined, e
     return false
   }
 }
-export function createAppServer(options: { apiKey?: string; webRoot?: string; port?: number } = {}) {
+export function createAppServer(options: { apiKey?: string; expressive?: string; webRoot?: string; port?: number } = {}) {
   const apiKey = options.apiKey ?? process.env.SARVAM_API_KEY
-  const sarvam = apiKey ? createSarvam({ apiKey }) : null
+  const expressive = options.expressive ?? process.env.SARVAM_EXPRESSIVE_MODEL
+  const sarvam = apiKey ? createSarvam({ apiKey, expressive }) : null
   const webRoot = resolve(options.webRoot ?? fileURLToPath(new URL('../web/', import.meta.url)))
   return createServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`)
       if (url.pathname.startsWith('/api/')) {
         if (req.method === 'GET' && url.pathname === '/api/status')
-          return send(res, 200, { making: !!sarvam, chat: !!sarvam }, { 'Content-Type': 'application/json; charset=utf-8' })
+          return send(res, 200, { making: !!sarvam, chat: !!sarvam, ...(sarvam && expressive ? { expressive: true } : {}) }, { 'Content-Type': 'application/json; charset=utf-8' })
         if (req.method !== 'POST') return send(res, 405, { error: 'Use POST for API requests.' })
         const expectedPort = String(options.port ?? process.env.PORT ?? 4848)
         if (!requestOriginAllowed(req.headers.host ?? '', req.headers.origin, expectedPort))
