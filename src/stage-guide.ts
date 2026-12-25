@@ -19,6 +19,7 @@ ${COLOURS}
 
 EACH OBJECT
 - Coordinates run from 0 to 400 both ways. Fill that space: the object is 320 to 390 units in its longer direction, and centred.
+- Give each object the palette colour nearest to its real one: a sun, a fire or a mango is warm, a leaf is green if there is a green, water is the coolest colour. Never a green or blue sun. Two objects in one video should not have the same main colour.
 - Somebody must know what it is at a glance. Get the silhouette and the proportions right first, then the parts that make it that thing.
 - 12 to 35 shapes, back to front: main body, a darker shade shape on the right and bottom, a light shape on the top left, then details such as seams, windows, handles, leaves or grain. Use smooth curves (C, Q, S and A in paths), not only boxes and circles.
 - Put the shapes of each part that somebody could point at in one group with a plain English name: <g data-part="hull">...</g>. Name 3 to 6 parts, all those in the description first, such as hull, sail, wheel, leaf or handle. Give each part its own shade and detail shapes inside its group. No transform on these groups.
@@ -44,6 +45,7 @@ export function stageGuide(look: Look, layout: Layout, cast: Prop[], parts: Reco
 THE PICTURE BOX
 - Your HTML goes into a box of exactly ${w} x ${h} pixels. 0,0 is its top left corner. Start with <svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">.
 - The page already draws the background, the heading (${LAYOUTS[layout].heading}, outside your box) and the captions. Never repeat them. Do not draw a background, a frame or a card.${toEdge}
+- Draw what the words say, where they say it. When one thing is between two others, in front, inside, above or bigger, the picture shows exactly that, and it stays true until the scene ends.
 - Compose it like a poster: one main thing that takes at least half of the box, then smaller things around it. Use the whole box, overlap things for depth, and put labels and important parts at least 56px from its edges.
 
 STYLE: ${look.style}
