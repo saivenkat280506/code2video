@@ -10,6 +10,7 @@ import { PART, codeScene, drawCast } from './coder.ts'
 import { chat } from './chat.ts'
 import { LANGUAGE_ERROR, isLanguage } from './languages.ts'
 import { translateBoard, translationFrom } from './translate.ts'
+import { codeSimulation, designFrom, designSimulation, type CodeRequest } from './simulate.ts'
 import { ART_STYLES, STYLE_ERROR, isArtStyle, isLayout } from './looks.ts'
 import type { Look, Prop, Scene, SceneCode, SceneRequest } from './types.ts'
 
@@ -81,6 +82,28 @@ export async function handleApi(path: string, body: unknown, sarvam: any) {
         return json(200, await expressiveVoice({ text: value, language: body.language, delivery: deliveryFrom(body.delivery) }, sarvam))
       return json(200, await voiceover({ text: value, language: body.language }, sarvam))
     }
+    if (path === '/api/simulate') {
+      const topic = text(body.topic, 3, 500, 'topic')
+      if (!isLanguage(body.language)) throw new Error(LANGUAGE_ERROR)
+      return json(200, { design: await designSimulation({ topic, language: body.language }, sarvam) })
+    }
+    if (path === '/api/simulate-code') {
+      if (!obj(body.design) || !isLanguage(body.design.language)) throw new Error('design must be a plan made here.')
+      let design
+      try {
+        design = designFrom(body.design, body.design.language)
+      } catch (error) {
+        throw new Error(`design is not valid: ${(error as Error).message}.`)
+      }
+      const request: CodeRequest = { design }
+      if ((body.previous === undefined) !== (body.problems === undefined)) throw new Error('previous and problems must be supplied together.')
+      if (body.previous !== undefined) {
+        request.previous = text(body.previous, 1, 16000, 'previous')
+        if (!Array.isArray(body.problems) || body.problems.length > 12) throw new Error('problems must be a short list.')
+        request.problems = body.problems.map((x: unknown) => text(x, 1, 400, 'problem'))
+      }
+      return json(200, await codeSimulation(request, sarvam))
+    }
     if (path === '/api/art') {
       const cast = validCast(body.cast)
       if (!cast.length) throw new Error('cast must name at least one object.')
@@ -128,7 +151,7 @@ export async function handleApi(path: string, body: unknown, sarvam: any) {
     if (!known) console.error('Unexpected failure:', e)
     const message = known ? (e as Error).message : 'Something went wrong on the server. Try again.'
     const status =
-      /^message|^instruction |^style |^target |^board |^title |^topic |^text |^language |^duration |^scene |^look |^cast |^previous |^problems |^heading |^visual |^narration |^item |^ref |^voice |^delivery /.test(
+      /^message|^instruction |^style |^target |^board |^title |^topic |^text |^language |^duration |^scene |^look |^cast |^previous |^design |^problems |^heading |^visual |^narration |^item |^ref |^voice |^delivery /.test(
         message,
       )
         ? 400

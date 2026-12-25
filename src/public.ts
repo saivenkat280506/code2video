@@ -7,6 +7,7 @@ import { isLanguage } from './languages.ts'
 import { guess, type Tally } from './guesses.ts'
 import type { Counters } from './limits.ts'
 import { isArtStyle } from './looks.ts'
+import { spoken, type Design } from './simulate.ts'
 import { translationFrom } from './translate.ts'
 import type { Delivery, Language, Storyboard, TranslatedBoard } from './types.ts'
 
@@ -344,6 +345,30 @@ export async function handlePublic(path: string, body: any, context: Context, op
     )
     return json(200, { ...board, ticket })
   }
+  // A simulation counts as one video. Its ticket is good for its own code, and for reading its own words aloud.
+  if (path === '/api/simulate') {
+    if (!body || typeof body !== 'object' || typeof body.topic !== 'string' || body.topic.trim().length < 3 || body.topic.length > 500 || !isLanguage(body.language))
+      return await handleApi(path, body, options.sarvam)
+    const quota = await reserveVideo()
+    if ('response' in quota) return quota.response
+    const result = await handleApi(path, body, options.sarvam)
+    if (result.status >= 500) await quota.refund()
+    if (result.status !== 200) return result
+    const { design } = result.body as { design: Design }
+    const ticket = sign(
+      {
+        id: randomBytes(16).toString('hex'),
+        exp: now + 30 * 60 * 1000,
+        voices: spoken(design).map((text) => voiceDigest(text, design.language)),
+        scenes: [],
+        simulation: digest(design),
+        props: [],
+        art: '',
+      },
+      options.secret,
+    )
+    return json(200, { design, ticket })
+  }
   if (path === '/api/plan') {
     if (
       !body ||
@@ -383,7 +408,7 @@ export async function handlePublic(path: string, body: any, context: Context, op
   }
   if (path === '/api/edit') return await publicEdit(body, options, now)
   if (path === '/api/delivery') return await publicDelivery(body, options, now)
-  if (path !== '/api/voice' && path !== '/api/scene' && path !== '/api/art') return await handleApi(path, body, options.sarvam)
+  if (path !== '/api/voice' && path !== '/api/scene' && path !== '/api/art' && path !== '/api/simulate-code') return await handleApi(path, body, options.sarvam)
   const ticket = readTicket(body?.ticket, options.secret, now)
   if (!ticket) return json(401, { error: expired })
   let index = -1
@@ -393,6 +418,7 @@ export async function handlePublic(path: string, body: any, context: Context, op
     index = ticket.scenes.findIndex(
       (hash: string) => hash === digest({ scene: body.scene, look: body.look, language: body.language }),
     )
+  if (path === '/api/simulate-code' && typeof ticket.simulation === 'string' && digest(body.design) === ticket.simulation) index = 0
   if (path === '/api/art' && digest({ cast: body.cast, look: body.look }) === ticket.art) index = 0
   // The scene's cast is not part of its own hash, because a drawing that failed is left out. It may only be shorter.
   if (path === '/api/scene' && index >= 0) {
@@ -402,7 +428,7 @@ export async function handlePublic(path: string, body: any, context: Context, op
   if (index < 0) return json(403, { error: 'This request is not part of this video.' })
   const key = `public:ticket:${ticket.id}:${path.slice(5)}:${index}`
   try {
-    if (!(await options.counters.take(key, path === '/api/scene' ? 3 : 2, 1800)))
+    if (!(await options.counters.take(key, path === '/api/scene' || path === '/api/simulate-code' ? 3 : 2, 1800)))
       return json(429, { error: 'This step has been used too many times. Create the video again.', limited: true })
   } catch {
     return json(503, { error: paused })

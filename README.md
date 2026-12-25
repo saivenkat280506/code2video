@@ -25,7 +25,8 @@ Code2Video writes a narrated video as code, and your browser plays it. No video 
 - **Real listeners judge it:** in the Voice Lab's [listening game](https://code2video-inky.vercel.app/voices#game) you hear a clip and choose the feeling. The answers are counted, so the page can show how often people hear a whisper as a whisper, and what they mistake it for.
 - **A picture that feels the voice:** with the expressive voice, the page measures the recording and moves the picture with it. A frightened line dims it and moves in, a shout shakes it. Each language has its own recording, so each one moves in its own way. The download has it too, and it stays still for people who ask for less motion.
 - **It listens to its own acting:** a whisper or a shout that does not measure like one is recorded once more, and the better take stays.
-- **Beyond video:** the [Simulation Lab](https://code2video-inky.vercel.app/simulations) has a fluid, a ripple tank and a flock of birds, worked out live on the viewer's own device. A finger moves them, or a voice clip does: its loudness, pitch and breath are the numbers that push them. A clip can be recorded with its sound.
+- **Ask, predict, try:** in the [Simulation Lab](https://code2video-inky.vercel.app/simulations) a question becomes a simulation with sliders, meters and three experiments. Sarvam 105B plans it and GLM on Token Factory writes it as code. Self Review then runs every experiment and checks that the meter really goes the way the answer says. An experiment that does not is sent back, or left out.
+- **Simulations that hear the voice:** the same page has a fluid, a ripple tank and a flock of birds, worked out live on the viewer's own device. A finger moves them, or a voice clip does: its loudness, pitch and breath are the numbers that push them. A clip can be recorded with its sound.
 - **Your look, your voice:** five art directions, and narration in your own voice if you agree to it.
 
 ## Nine Sarvam products, each with a job
@@ -70,6 +71,7 @@ Self Review looks for blank scenes, broken code, tiny or overlapping text, text 
 |---|---|
 | [`src`](src) | Every step above, and the local server |
 | [`feel.js`](web/feel.js) | Measures the voice, moves the picture with it, and tells when a take missed its feeling |
+| [`simulate.ts`](src/simulate.ts), [`maker.js`](web/maker.js), [`sim-worker.js`](web/sim-worker.js) | A question becomes a tested simulation: the plan and the code, the page, and Self Review |
 | [`simulations.js`](web/simulations.js), [`sim-fluid.js`](web/sim-fluid.js), [`sim-waves.js`](web/sim-waves.js), [`sim-flock.js`](web/sim-flock.js) | The Simulation Lab, written without a library |
 | [`guesses.ts`](src/guesses.ts), [`guess.js`](web/guess.js) | The listening game and its counts |
 | [`edit.ts`](src/edit.ts) | Changes one or two scenes of a finished video |
@@ -102,6 +104,8 @@ The code in this repository was written from 25 December 2026, with one exceptio
 
 ## Safety
 
+- A simulation's code runs in a worker inside a sandboxed frame, so code that hangs can be ended without freezing the page.
+- The three ready simulations were written while building the site, not by visitors' requests. They pass the same Self Review, on the viewer's device, each time they are opened.
 - Code written by the AI runs in a sandboxed frame. It cannot use the network or read the page.
 - Your Sarvam key stays on the server side and is never sent to the browser.
 - Topics, scripts, recordings and pages are sent to Sarvam. Document AI keeps an uploaded page for up to 8 days.

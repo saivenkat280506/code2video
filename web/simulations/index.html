@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Simulation Lab: water, waves and birds that hear the voice</title>
-<meta name="description" content="Real simulations in your browser, stirred by your finger and by a voice that whispers and shouts.">
+<title>Simulation Lab: ask how something works, and try it</title>
+<meta name="description" content="Ask a question and get a simulation you can change. Predict what happens, then see if you were right.">
 <meta name="theme-color" content="#f5f5f5">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Simulation Lab: water, waves and birds that hear the voice">
-<meta property="og:description" content="Real simulations in your browser, stirred by your finger and by a voice that whispers and shouts.">
+<meta property="og:title" content="Simulation Lab: ask how something works, and try it">
+<meta property="og:description" content="Ask a question and get a simulation you can change. Predict what happens, then see if you were right.">
 <meta property="og:url" content="https://code2video-inky.vercel.app/simulations">
 <meta property="og:image" content="https://code2video-inky.vercel.app/images/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -34,8 +34,42 @@
 </header>
 
 <main>
-  <h1>Simulations that hear the voice</h1>
-  <p class="lede">These are not videos. Your browser works them out as you watch. Move your finger through them, or let a voice do it.</p>
+  <h1>Do not just watch it. Try it.</h1>
+  <p class="lede">Ask how something works and get a simulation you can change. Predict what will happen, then see if you were right.</p>
+  <form id="ask">
+    <label for="topic" class="ask-title">What do you want to understand?</label>
+    <div class="ask-row">
+      <input id="topic" maxlength="500" required minlength="3" autocomplete="off" placeholder="Why does a tsunami grow near the coast?">
+      <button class="all" id="build">Build a simulation</button>
+    </div>
+    <div id="ask-languages" class="langs small" role="radiogroup" aria-label="Language"></div>
+    <p class="status" data-when-closed hidden>Building your own opens here soon. The ready ones work now.</p>
+    <p class="status" data-when-open hidden>Each one counts as one of your free videos for today.</p>
+  </form>
+  <div class="ready"><span>Or try a ready one:</span><div id="ready" class="langs small"></div></div>
+  <p id="work" class="work" role="status"></p>
+
+  <section id="made" hidden aria-labelledby="made-title">
+    <div class="bench">
+      <div>
+        <div class="tank" id="made-tank"></div>
+        <div class="made-tools tools"><button id="made-move" type="button">Pause</button><button id="made-again" type="button">Start again</button><button id="made-reset" type="button">Reset the sliders</button></div>
+      </div>
+      <div class="desk">
+        <h2 id="made-title"></h2>
+        <p id="made-idea" class="about"></p>
+        <div id="made-controls"></div>
+        <dl id="made-meters" class="numbers"></dl>
+      </div>
+    </div>
+    <h2 class="predict">Predict first</h2>
+    <ol id="made-experiments" class="experiments"></ol>
+    <p id="made-limits" class="status"></p>
+    <details class="proof"><summary>How Self Review tested it, and the code</summary><ul id="made-log"></ul><pre id="made-code" tabindex="0"></pre></details>
+  </section>
+
+  <h2 class="hear-title" id="hear">Simulations that hear the voice</h2>
+  <p class="lede">Ink, waves and birds, worked out live in your browser. Move your finger through them, or let a voice do it.</p>
   <div id="kinds" class="langs" role="group" aria-label="Simulation">
     <button type="button" data-kind="fluid" aria-pressed="true">Fluid</button>
     <button type="button" data-kind="waves" aria-pressed="false">Waves</button>
@@ -70,7 +104,7 @@
     <div>
       <h2>What is real here</h2>
       <p id="science"></p>
-      <p class="limits">These are simplified models for seeing an idea, not tools for engineering. They run on the graphics chip of your own device. No video model is used, and nothing is sent to a server.</p>
+      <p class="limits">These are simplified models for seeing an idea, not tools for engineering. They run on the graphics chip of your own device. No video model is used.</p>
     </div>
   </section>
 </main>
@@ -78,6 +112,8 @@
   <span>Made with Code2Video. All voices here are AI-generated.</span>
   <a href="https://github.com/saivenkat280506/code2video">View the source on GitHub <span aria-hidden="true">↗</span></a>
 </footer>
+<script type="module" src="/maker.js"></script>
 <script type="module" src="/simulations.js"></script>
+<script type="module" src="/ready.js"></script>
 </body>
 </html>
