@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Lab: one line, eight feelings, eleven languages</title>
+<meta name="description" content="Hear Sarvam's latest TTS model act one sentence in eight feelings and eleven languages, and see what changed, measured.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Voice Lab: one line, eight feelings, eleven languages">
+<meta property="og:description" content="Hear one sentence acted eight ways, then see what changed, measured.">
+<meta property="og:url" content="https://code2video-inky.vercel.app/voices">
+<meta property="og:image" content="https://code2video-inky.vercel.app/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23161616'/%3E%3Cpath d='M12 10 7 16l5 6M20 10l5 6-5 6' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/anek-devanagari.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/demo.css">
+<link rel="stylesheet" href="/voices.css">
+</head>
+<body class="voices">
+<header class="topbar">
+  <a class="brand" href="/" aria-label="Code2Video home"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Code2Video</span></a>
+  <nav aria-label="Main">
+    <a class="nav-link" href="/demo">Demos</a>
+    <a class="nav-link" href="/voices" aria-current="page">Voice Lab</a>
+    <a class="make-own" href="/video.html">Make a video</a>
+  </nav>
+</header>
+
+<main>
+  <section class="lab" aria-labelledby="headline">
+    <h1 id="headline">One line. Eight feelings. Eleven languages.</h1>
+    <p class="lede">We asked Sarvam's latest TTS model to act the same sentence, then measured what changed.</p>
+    <div id="languages" class="langs" role="group" aria-label="Language of the sentence"><button type="button" lang="en" aria-pressed="false" disabled>English</button><button type="button" lang="hi" aria-pressed="true" disabled>हिन्दी</button><button type="button" lang="te" aria-pressed="false" disabled>తెలుగు</button><button type="button" lang="ta" aria-pressed="false" disabled>தமிழ்</button><button type="button" lang="kn" aria-pressed="false" disabled>ಕನ್ನಡ</button><button type="button" lang="ml" aria-pressed="false" disabled>മലയാളം</button><button type="button" lang="mr" aria-pressed="false" disabled>मराठी</button><button type="button" lang="gu" aria-pressed="false" disabled>ગુજરાતી</button><button type="button" lang="bn" aria-pressed="false" disabled>বাংলা</button><button type="button" lang="pa" aria-pressed="false" disabled>ਪੰਜਾਬੀ</button><button type="button" lang="or" aria-pressed="false" disabled>ଓଡ଼ିଆ</button></div>
+    <div class="now">
+      <p id="line" class="line"></p>
+      <button id="all" class="all" type="button" disabled>Play all eight</button>
+    </div>
+    <div id="moods" class="moods" role="group" aria-label="Eight feelings">
+      <button type="button" data-mood="calm" disabled></button>
+      <button type="button" data-mood="happy" disabled></button>
+      <button type="button" data-mood="sad" disabled></button>
+      <button type="button" data-mood="angry" disabled></button>
+      <button type="button" data-mood="fear" disabled></button>
+      <button type="button" data-mood="confused" disabled></button>
+      <button type="button" data-mood="whisper" disabled></button>
+      <button type="button" data-mood="shout" disabled></button>
+    </div>
+    <p class="key">Line: pitch. Shade: loudness. Dashes: the calm pitch. All eight share one scale.</p>
+    <p id="status" class="status" role="status"></p>
+  </section>
+
+  <section class="part" aria-labelledby="changed-title">
+    <h2 id="changed-title">What changed</h2>
+    <p class="sub">Averages over the eleven languages, each compared with its own calm take.</p>
+    <div class="changed">
+      <p class="big"><strong id="shout-up">&nbsp;</strong><span>semitones above calm when it shouts. Twelve semitones is one octave.</span></p>
+      <dl id="facts"></dl>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="table-title">
+    <h2 id="table-title">Every language</h2>
+    <p class="sub">Semitones above that language's calm take. Whisper shows the share of the clip with voiced sound instead: lower is more of a whisper.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="table-title"><table id="table"></table></div>
+    <p id="feedback" class="feedback"></p>
+  </section>
+
+  <section class="part two" aria-label="Method and use">
+    <div>
+      <h2>How we tested</h2>
+      <ul>
+        <li>One sentence of two short clauses, with one speaker per language.</li>
+        <li>One take for each feeling, with no retries.</li>
+        <li>Pitch comes from autocorrelation on 40 ms windows.</li>
+        <li>Saaras v4, Sarvam's speech-to-text, checked the words.</li>
+      </ul>
+      <p class="limits"><strong>Limits.</strong> One line and one take per feeling is a small test. The numbers show that the sound changed, not how it feels to a listener. Voices differ by language.</p>
+    </div>
+    <div>
+      <h2>Where it is used</h2>
+      <p>The Director in Code2Video marks how every sentence should feel, and the expressive voice acts it.</p>
+      <p class="links"><a class="make-own" href="/demo?video=seed-story">Hear it in a story</a> <a href="/demo?video=save100&amp;voice=expressive">Compare both voices</a></p>
+      <p class="ai">All voices here are AI-generated.</p>
+      <p><a href="/lab/lab.json">Raw data (lab.json)</a></p>
+    </div>
+  </section>
+</main>
+<footer>
+  <span>Made with Code2Video</span>
+  <a href="https://github.com/saivenkat280506/code2video">View the source on GitHub <span aria-hidden="true">↗</span></a>
+</footer>
+<script type="module" src="/voices.js"></script>
+</body>
+</html>
