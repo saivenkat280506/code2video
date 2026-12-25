@@ -204,7 +204,7 @@ export function setupInputs({ form, topic, setLanguage, post }) {
     picker.value = ''
     if (!chosen) return
     busy(true)
-    say(note, 'Reading the page. This can take a minute.')
+    say(note, 'Reading the page with Sarvam Document AI, which keeps files for up to 8 days.')
     try {
       const signal = new AbortController().signal
       const language = new FormData(form).get('language')
