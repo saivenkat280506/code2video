@@ -62,6 +62,7 @@ Self Review looks for blank scenes, broken code, tiny or overlapping text, text 
 | [`src`](src) | Every step above, and the local server |
 | [`api`](api), [`public.ts`](src/public.ts) | The public site's function, with its limits and signed tickets |
 | [`web`](web) | The page, the timeline and Self Review ([`stage.js`](web/stage.js)) |
+| [`download.js`](web/download.js), [`mux.js`](web/mux.js) | "Download video": the viewer's own browser makes the MP4 (Chrome and Edge for now) |
 
 ## Run it
 

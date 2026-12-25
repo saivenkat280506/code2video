@@ -214,6 +214,7 @@ function begin(message) {
   video = film = turning = poster = undefined
   editor?.update() // edit hook
   $('languages').hidden = $('checks').hidden = true
+  showDownload?.()
   sayLanguage('')
   $('sound').removeAttribute('src')
   for (const id of ['frames', 'clips', 'scenes', 'caption', 'title']) $(id).replaceChildren()
@@ -329,6 +330,7 @@ async function present(version) {
   $('making').textContent = ''
   $('play').disabled = false
   $('big-play').hidden = false
+  showDownload?.()
   draw()
   if (turning) go()
   if (url) await listen(url, at)
@@ -544,6 +546,20 @@ if (!demoMode && params.get('hero') !== '1' && !host)
         if (radio) radio.checked = true
       },
       post,
+    })
+  })
+
+// download hook: a video file, made in this browser. Not in the picture on the home page or inside the harness app.
+let showDownload
+if (!hero && !host)
+  import('./download.js').then(({ setupDownload }) => {
+    showDownload = setupDownload({
+      title: $('title'),
+      current: () =>
+        video && film?.shown && { board: film.shown.board, symbols: film.shown.symbols, sound: film.shown.sound, scenes: video.scenes, length: video.length, turn: video.turn, signal: run.signal },
+      stageScript,
+      loadFont,
+      turn: TURN,
     })
   })
 
