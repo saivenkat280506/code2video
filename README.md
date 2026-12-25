@@ -4,7 +4,7 @@
 
 No video model. No GPU. Just code.
 
-**[Open the web version](https://code2video-inky.vercel.app)**: chat and Code2Video, nothing to install. The sample videos play at once. New videos and chat messages are limited, to protect the project's credits.
+**[Open the web version](https://code2video-inky.vercel.app)**: chat and Code2Video, nothing to install. The sample videos play at once. Making new videos and chatting there are not switched on yet, to protect the project's credits.
 
 Sarvam Harness is an AI agent app for desktop and web, made by a student in India and centred on Sarvam's models. **Code2Video is its new video generator.** A video model generates pixels. Code2Video writes the video as code, and your browser plays it, with narration and captions.
 
@@ -15,7 +15,9 @@ Sarvam Harness is an AI agent app for desktop and web, made by a student in Indi
 
 ## New in the hackathon: Code2Video
 
-Type a topic and choose one of 11 languages: English, Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi or Odia. The script, the voice, the captions and the words on screen are all in that language.
+Type a topic and choose one of 11 languages: English, Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi or Odia. The script, the voice, the captions and the words on screen are all meant to be in that language.
+
+> Status on 25 December: the 11 languages and the new art directions are built and tested with stand-in answers. They have not been tested with real Sarvam voices yet. The three sample videos (two in English, one in Telugu) were made with real Sarvam models by the first version.
 
 | Feature | What it does | Runs on |
 |---|---|---|
