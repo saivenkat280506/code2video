@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { handleApi } from './api.ts'
+import { validateMessages } from './chat.ts'
 import type { Counters } from './limits.ts'
 import type { Language, Look, Scene, Storyboard } from './types.ts'
 
@@ -15,6 +16,7 @@ const json = (status: number, body: unknown) => ({ status, body })
 const expired = 'This video has expired. Create it again.'
 const paused = 'Video making is paused right now. The samples below still play.'
 const validLang = (x: unknown): x is Language => x === 'te-IN' || x === 'hi-IN' || x === 'en-IN'
+type QuotaResult = { acquired: string[] } | { response: ReturnType<typeof json> }
 function canonical(value: any): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`
   if (value && typeof value === 'object')
@@ -78,6 +80,46 @@ function readTicket(ticket: unknown, secret: string | Buffer, now: number): any 
   }
 }
 
+async function reserveQuota(
+  options: Options,
+  now: number,
+  context: Context,
+  config: {
+    prefix: string
+    visitorLimit: number
+    dailyLimit: number
+    totalLimit: number
+    refused: [string, string]
+    paused: string
+  },
+): Promise<QuotaResult> {
+  const day = dayAt(now)
+  const visitor = context.ip ? ipv6Prefix(context.ip) : 'unknown'
+  const visitorId = createHmac('sha256', options.secret).update(`${day}\0${visitor}`).digest('hex')
+  const base = `${config.prefix}:${day}`
+  const keys = [`${base}:visitor:${visitorId}`, `${base}:daily`, `${config.prefix}:total`]
+  const caps = [config.visitorLimit, config.dailyLimit, config.totalLimit]
+  const shifted = now + 19800000
+  const nextMidnight = Math.floor(shifted / 86400000) * 86400000 + 86400000 - 19800000
+  const dayTtl = Math.max(1, Math.ceil((nextMidnight - now) / 1000))
+  const ttls = [dayTtl, dayTtl, 10 * 365 * 86400]
+  const acquired: string[] = []
+  try {
+    for (let i = 0; i < keys.length; i++) {
+      const ok = await options.counters.take(keys[i], caps[i], ttls[i])
+      if (!ok) {
+        await Promise.all(acquired.map((key) => options.counters.give(key)))
+        return { response: json(429, { error: config.refused[i === 0 ? 0 : 1], limited: true }) }
+      }
+      acquired.push(keys[i])
+    }
+  } catch {
+    await Promise.allSettled(acquired.map((key) => options.counters.give(key)))
+    return { response: json(503, { error: config.paused }) }
+  }
+  return { acquired }
+}
+
 export async function handlePublic(path: string, body: any, context: Context, options: Options) {
   if (context.origin) {
     try {
@@ -89,6 +131,28 @@ export async function handlePublic(path: string, body: any, context: Context, op
   }
   const now = options.now?.() ?? Date.now()
   const limits = { visitor: 3, daily: 40, total: 300, ...options.limits }
+  if (path === '/api/chat') {
+    try {
+      validateMessages(body?.messages)
+    } catch {
+      return await handleApi(path, body, options.sarvam)
+    }
+    const quota = await reserveQuota(options, now, context, {
+      prefix: 'public:chat',
+      visitorLimit: options.limits?.visitor ?? 20,
+      dailyLimit: options.limits?.daily ?? 400,
+      totalLimit: options.limits?.total ?? 3000,
+      refused: [
+        'You have sent 20 messages today. Come back tomorrow, or run Sarvam Harness on your own computer.',
+        "Today's free chat is used up. Come back tomorrow, or run Sarvam Harness on your own computer.",
+      ],
+      paused: 'Chat is paused right now. Please try again later.',
+    })
+    if ('response' in quota) return quota.response
+    const result = await handleApi(path, body, options.sarvam)
+    if (result.status >= 500) await Promise.allSettled(quota.acquired.map((key) => options.counters.give(key)))
+    return result
+  }
   if (path === '/api/plan') {
     if (
       !body ||
@@ -100,36 +164,20 @@ export async function handlePublic(path: string, body: any, context: Context, op
       !validLang(body.language)
     )
       return await handleApi(path, body, options.sarvam)
-    const day = dayAt(now)
-    const visitor = context.ip ? ipv6Prefix(context.ip) : 'unknown'
-    const visitorId = createHmac('sha256', options.secret).update(`${day}\0${visitor}`).digest('hex')
-    const base = `public:${day}`
-    const keys = [`${base}:visitor:${visitorId}`, `${base}:daily`, 'public:total']
-    const caps = [limits.visitor, limits.daily, limits.total]
-    const shifted = now + 19800000
-    const nextMidnight = Math.floor(shifted / 86400000) * 86400000 + 86400000 - 19800000
-    const dayTtl = Math.max(1, Math.ceil((nextMidnight - now) / 1000))
-    const ttls = [dayTtl, dayTtl, 10 * 365 * 86400]
-    const acquired: string[] = []
-    try {
-      for (let i = 0; i < keys.length; i++) {
-        const ok = await options.counters.take(keys[i], caps[i], ttls[i])
-        if (!ok) {
-          await Promise.all(acquired.map((key) => options.counters.give(key)))
-          const message =
-            i === 0
-              ? `You have made ${limits.visitor} videos today. Come back tomorrow, or watch the samples below.`
-              : "Today's free videos are used up. The samples below still play."
-          return json(429, { error: message, limited: true })
-        }
-        acquired.push(keys[i])
-      }
-    } catch {
-      await Promise.allSettled(acquired.map((key) => options.counters.give(key)))
-      return json(503, { error: paused })
-    }
+    const quota = await reserveQuota(options, now, context, {
+      prefix: 'public',
+      visitorLimit: limits.visitor,
+      dailyLimit: limits.daily,
+      totalLimit: limits.total,
+      refused: [
+        `You have made ${limits.visitor} videos today. Come back tomorrow, or watch the samples below.`,
+        "Today's free videos are used up. The samples below still play.",
+      ],
+      paused,
+    })
+    if ('response' in quota) return quota.response
     const result = await handleApi(path, body, options.sarvam)
-    if (result.status >= 500) await Promise.allSettled(acquired.map((key) => options.counters.give(key)))
+    if (result.status >= 500) await Promise.allSettled(quota.acquired.map((key) => options.counters.give(key)))
     if (result.status !== 200) return result
     const storyboard = result.body as Storyboard
     const ticket = sign(

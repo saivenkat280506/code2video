@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code2Video</title>
+<meta name="description" content="Type a topic and watch a narrated video, written as code by an agent and played by your browser.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="embedded.css">
+</head>
+<body>
+<header>
+  <p class="brand"><a href="./">Code2Video <span>by Sarvam Harness</span></a></p>
+  <a href="https://github.com/saivenkat280506/code2video">Source</a>
+</header>
+<main>
+  <form id="form">
+    <h1>Type a topic.<br>Watch it as a video.</h1>
+    <label for="topic">What should the video explain?</label>
+    <textarea id="topic" rows="3" maxlength="1500" required placeholder="How does compound interest grow ₹10,000 in 3 years?"></textarea>
+    <div class="row">
+      <fieldset>
+        <legend>Language</legend>
+        <label><input type="radio" name="language" value="en-IN" checked><span>English</span></label>
+        <label><input type="radio" name="language" value="hi-IN"><span lang="hi">हिन्दी</span></label>
+        <label><input type="radio" name="language" value="te-IN"><span lang="te">తెలుగు</span></label>
+      </fieldset>
+      <button id="create">Create video</button>
+    </div>
+    <p id="status" role="status"></p>
+  </form>
+  <section id="samples" hidden aria-labelledby="samples-title">
+    <h2 id="samples-title">Watch one now</h2>
+    <div id="sample-list"></div>
+  </section>
+  <section id="studio" hidden aria-label="Your video">
+    <div id="screen">
+      <div id="frames"></div>
+      <p id="caption" aria-hidden="true"></p>
+      <button id="big-play" hidden aria-label="Play video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+      <p id="making"></p>
+    </div>
+    <div id="strip">
+      <button id="play" disabled aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.5v15l12.5-7.5z"/><path class="i-pause" d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg></button>
+      <div id="clips"></div>
+      <output id="time">0:00</output>
+    </div>
+    <h2 id="title"></h2>
+    <ol id="scenes"></ol>
+    <p class="note">Written and narrated by AI, so check facts before you rely on them.</p>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
