@@ -15,7 +15,7 @@
   --ink: #161616;
   --muted: #696969;
   --line: #e5e4e1;
-  --paper: #fbfaf7;
+  --paper: #ffffff;
   --white: #fff;
   --orange: #df5b17;
   --orange-soft: #fff0e7;
@@ -106,7 +106,7 @@ h1 {
 .empty-player { min-height: 300px; display: grid; align-content: center; justify-items: center; padding: 36px; color: var(--muted); text-align: center; }
 .empty-player p { margin: 17px 0 3px; color: var(--ink); font-weight: 600; font-size: 14px; }
 .empty-player small { font-size: 12px; }
-.empty-icon { width: 52px; height: 52px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 16px; background: #f7f6f3; }
+.empty-icon { width: 52px; height: 52px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 16px; background: #fafafa; }
 .empty-icon span { width: 0; height: 0; margin-left: 3px; border-top: 7px solid transparent; border-bottom: 7px solid transparent; border-left: 11px solid var(--orange); }
 .load-error { margin: 12px 0; color: #ad321e; font-size: 13px; }
 footer {

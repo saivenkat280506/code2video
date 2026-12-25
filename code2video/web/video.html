@@ -6,7 +6,11 @@
 <title>Code2Video</title>
 <meta name="description" content="Type a topic and watch a narrated video, written as code by an agent and played by your browser.">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="embedded.css">
+<script>
+// Before the first paint, so nothing shows and then disappears.
+if (parent !== window) document.documentElement.classList.add('framed')
+if (new URLSearchParams(location.search).get('demo') === '1') document.documentElement.classList.add('demo')
+</script>
 </head>
 <body>
 <header>

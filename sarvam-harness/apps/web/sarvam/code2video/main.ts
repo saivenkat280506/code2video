@@ -5,7 +5,6 @@
 import page from '../../../../../code2video/web/video.html?raw'
 import stageScript from '../../../../../code2video/web/stage.js?raw'
 import '../../../../../code2video/web/style.css'
-import '../../../../../code2video/web/embedded.css'
 import { handleApi } from '../../../../../code2video/src/api.ts'
 import { createSarvam } from '../../../../../code2video/src/sarvam.ts'
 
@@ -47,7 +46,6 @@ const sarvam = createSarvam({
 Object.assign(globalThis, { code2videoHost: { stageScript, call: (path: string, body: unknown) => handleApi(path, body, sarvam) } })
 const parsed = new DOMParser().parseFromString(page, 'text/html')
 document.body.replaceChildren(parsed.querySelector('main')!)
-document.body.classList.add('embedded')
 
 /** The page's colour names, and the harness theme colours they follow. */
 const COLOURS = {
