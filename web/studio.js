@@ -21,3 +21,5 @@ window.make = async (job) => {
 }
 for (const job of jobs) try { await window.make(job) } catch (e) { say(`FAILED ${job.id}: ${e.message}`) }
 say('ALL DONE')
+// With no jobs, only check that results can be kept and read back.
+if (!jobs.length) try { await keep('ping.json', '{"ping":"ଓଡ଼ିଆ"}'); say('PING ' + (await (await fetch('api/keep?name=ping.json')).text())) } catch (e) { say('PING FAILED ' + e.message) }
