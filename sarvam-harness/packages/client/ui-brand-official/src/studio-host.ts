@@ -91,6 +91,45 @@ function json(body: unknown): RequestInit {
   return { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }
 }
 
+/** Models the Code2Video page may use; the relay is not a general-purpose proxy. */
+const VIDEO_CHAT = new Set(['sarvam-105b-conversations', 'glm5.3-flash'])
+const VIDEO_VOICE = new Set(['bulbul:v4-flash', 'bulbul:v3'])
+
+/** Code2Video's calls: `chat` writes scripts and scene code, `speak` narrates, `words` times the captions. */
+function video(deps: StudioDeps, key: string, step: string, body: Record<string, unknown>): Promise<unknown> {
+  if (step === 'chat') {
+    const model = text(body, 'model')
+    if (!VIDEO_CHAT.has(model)) throw new Rejected(400, 'This model is not available for Code2Video.')
+    const effort = body['reasoning_effort']
+    return upstream(deps, key, '/v2/chat/completions', json({
+      model,
+      messages: [
+        { role: 'system', content: text(body, 'system', 20_000) },
+        { role: 'user', content: text(body, 'user', 80_000) },
+      ],
+      max_tokens: Math.min(Number(body['max_tokens']) || 2000, 8000),
+      ...effort === 'low' ? { reasoning_effort: effort } : {},
+      response_format: { type: 'json_object' },
+    }))
+  }
+  if (step === 'speak') {
+    const model = text(body, 'model')
+    if (!VIDEO_VOICE.has(model)) throw new Rejected(400, 'This voice is not available for Code2Video.')
+    return upstream(deps, key, '/text-to-speech', json({
+      model, text: text(body, 'text', 600), language_code: text(body, 'language_code'), speaker: text(body, 'speaker'),
+    }))
+  }
+  if (step === 'words') {
+    const form = fileForm(body)
+    form.set('model', 'saaras:v4')
+    form.set('mode', 'codemix')
+    form.set('language_code', text(body, 'language_code'))
+    form.set('timestamp_granularity', 'word')
+    return upstream(deps, key, '/speech-to-text', { method: 'POST', body: form })
+  }
+  throw new Rejected(404, 'Unknown action.')
+}
+
 async function route(req: StudioRequest, deps: StudioDeps, key: string, action: string, id: string): Promise<unknown> {
   if (req.method === 'GET' && (action === 'job' || action === 'results')) {
     if (!JOB_ID.test(id)) throw new Rejected(400, 'Invalid job id.')
@@ -128,6 +167,8 @@ async function route(req: StudioRequest, deps: StudioDeps, key: string, action: 
       form.set('output_format', 'json')
       return upstream(deps, key, '/doc-ai/v1/job/parse', { method: 'POST', body: form })
     }
+    case 'video':
+      return video(deps, key, id, body)
     default:
       throw new Rejected(404, 'Unknown action.')
   }

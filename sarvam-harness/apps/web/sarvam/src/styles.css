@@ -773,3 +773,6 @@ button.card.agent:hover { border-color: var(--line-strong); box-shadow: var(--sh
 }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
+
+/* Code2Video fills the page area; its own page scrolls inside. */
+.code2video { flex: 1; width: 100%; min-height: 0; height: 100%; border: 0; background: var(--sheet); }

@@ -1,32 +1,94 @@
-# Code2Video
+# Sarvam Harness + Code2Video
 
 **No video model. No GPU. Just code.**
 
-Type a topic. An agent writes the script, records the narration and writes every scene as code. Your browser plays it as a video.
+Sarvam Harness is an AI agent app for desktop and web, built on Sarvam's models. **Code2Video is its new video generator.** A video model generates pixels. Code2Video writes the video as code, and your browser plays it, with narration and captions.
 
-Built for the Sarvam Year-End Hackathon (25-30 December 2026) on Sarvam's models, as the video feature of [Sarvam Harness](https://github.com/saivenkat280506/Sarvam-harness). A student project, not an official Sarvam product.
+> [!NOTE]
+> A student project for the Sarvam Year-End Hackathon (25-30 December 2026). It is not an official Sarvam product. Sarvam's name belongs to Sarvam AI.
 
-> Work in progress. Started on 25 December 2026.
+![Code2Video inside Sarvam Harness, playing a video about the moon](docs/screenshots/30-code2video.jpg)
 
-| Part | What it does | Runs on |
+## New in the hackathon: Code2Video
+
+Type a topic in English, Hindi or Telugu. In our test runs a video of 35 to 47 seconds was ready in 12 to 22 seconds.
+
+| Feature | What it does | Runs on |
 |---|---|---|
-| Director | Script and storyboard in simple English, Hindi or Telugu | Sarvam 105B Conversations |
-| Voice | Narration | Bulbul |
-| Smart Captions | Word timings | Saaras |
-| Scene Coder | Writes each scene as HTML, CSS and SVG | GLM 5.3 Flash on Sarvam Token Factory |
-| Self Review | Plays each scene, finds mistakes, asks for a fix | Your browser |
+| **Director** | Writes the script and storyboard | Sarvam 105B Conversations |
+| **Voice** | Narrates each scene | Bulbul v4 Flash |
+| **Smart Captions** | Times every word to the voice | Saaras v4 |
+| **Scene Coder** | Writes each scene as HTML, CSS and SVG | GLM 5.3 Flash on Sarvam Token Factory |
+| **Self Review** | Watches each scene, finds mistakes and asks for a fix | Your browser |
+| **Player** | Plays the scenes in step with the voice | Your browser, with our own timeline |
 
-## Run
+### How it works
 
-Needs Node.js 24 or newer and a [Sarvam API key](https://indus.sarvam.ai). There is nothing to install.
+```
+topic -> Director -> Voice + Smart Captions -> Scene Coder -> Self Review -> Player
+                                                   ^               |
+                                                   +---- fix it ---+
+```
+
+Self Review looks for blank scenes, broken code, tiny or overlapping text, text that leaves the screen and text hidden behind shapes. Each scene gets up to three attempts. If none is good enough, a plain ready-made layout is used. Every scene shows its review log and its code.
+
+### Where to look
+
+| Path | What is there |
+|---|---|
+| [`code2video/src`](code2video/src) | Director, Voice, Scene Coder and the local server |
+| [`code2video/web`](code2video/web) | The page, the timeline and Self Review ([`stage.js`](code2video/web/stage.js)) |
+| [`sarvam-harness/apps/web/sarvam/code2video`](sarvam-harness/apps/web/sarvam/code2video) | Code2Video inside the harness |
+
+## Built before the hackathon: Sarvam Harness
+
+The app that Code2Video lives in was made before 25 December 2026. It has coding and general agents, voice mode, file editing with change review, a terminal, and Sarvam's speech, translation and document tools. It is built on [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (MIT).
+
+[EARLIER-WORK.md](EARLIER-WORK.md) lists exactly what is old and what is new.
+
+![Sarvam Harness home](docs/screenshots/01-home.png)
+
+## Run it
+
+You need Node.js 24 and a [Sarvam API key](https://indus.sarvam.ai).
+
+**Code2Video on its own.** Nothing to install:
 
 ```bash
+git clone https://github.com/saivenkat280506/code2video.git
+cd code2video/code2video
 cp .env.example .env   # then add your key
 npm start
 ```
 
 Open http://127.0.0.1:4848.
 
-## Licence
+**The whole harness**, with Code2Video in the sidebar. This also needs [pnpm](https://pnpm.io) 11:
 
-MIT
+```bash
+cd code2video
+cp .env.example .env   # then add your key
+cd sarvam-harness
+pnpm install
+pnpm run build
+node --env-file-if-exists=../.env --import tsx/esm apps/cli/src/bin.ts web
+```
+
+Tests: `npm test` inside `code2video/code2video`.
+
+## Safety
+
+- Code written by the AI runs in a sandboxed frame. It cannot use the network or read the page.
+- Your Sarvam key stays on the server side and is never sent to the browser.
+- Topics and scripts are sent to Sarvam.
+- The harness can run commands on your computer. Use an ask-first permission mode, and do not put it on the public internet.
+
+## Known limits
+
+- Self Review does not catch everything. Shapes can still leave the screen, and small labels can be wrong.
+- Scripts are written by AI. Check facts before you rely on them.
+- There is no video file download yet.
+
+## Licence and credits
+
+Code2Video is [MIT](LICENSE). Sarvam Harness is built on DeepSeek Harness, used under its [MIT licence](sarvam-harness/LICENSE).

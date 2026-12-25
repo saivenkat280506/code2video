@@ -38,6 +38,24 @@ describe('Studio routes', () => {
     }
   })
 
+  it('relays Code2Video calls for its own models only', async () => {
+    const chat = { model: 'glm5.3-flash', system: 'Write a scene.', user: 'A bar chart.', max_tokens: 99_999, reasoning_effort: 'low' }
+    const reply = await call('video/chat', chat)
+    expect(reply.status).toBe(200)
+    const [url, init] = reply.fetch.mock.calls[0] as unknown as [string, { body: string }]
+    expect(url).toBe('https://api.sarvam.ai/v2/chat/completions')
+    expect(JSON.parse(init.body)).toMatchObject({ model: 'glm5.3-flash', max_tokens: 8000, reasoning_effort: 'low' })
+    for (const [path, body, status] of [
+      ['video/chat', { ...chat, model: 'kimi-k3.1-pro' }, 400],
+      ['video/speak', { model: 'bulbul:v4-flash', text: 'x'.repeat(601), language_code: 'en-IN', speaker: 'a' }, 400],
+      ['video/other', chat, 404],
+    ] as const) {
+      const refused = await call(path, body)
+      expect(refused.status).toBe(status)
+      expect(refused.fetch).not.toHaveBeenCalled()
+    }
+  })
+
   it('reports upstream failures as a gateway error', async () => {
     const reply = await call('translate', translation, {
       reply: new Response('{"error":{"message":"bad key"}}', { status: 403 }),

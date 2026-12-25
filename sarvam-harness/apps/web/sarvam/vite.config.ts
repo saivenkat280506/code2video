@@ -17,7 +17,7 @@ export default defineConfig({
   root: at('.'),
   base: './',
   plugins: [react()],
-  build: { target: 'es2022', outDir: at('../dist-sarvam'), emptyOutDir: true },
+  build: { target: 'es2022', outDir: at('../dist-sarvam'), emptyOutDir: true, rollupOptions: { input: [at('index.html'), at('code2video/index.html')] } },
   resolve: {
     dedupe: ['react', 'react-dom'],
     alias: [

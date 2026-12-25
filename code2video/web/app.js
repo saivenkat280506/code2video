@@ -2,7 +2,9 @@ import { plainScene, sceneDocument } from './scene.js'
 import { join } from './sound.js'
 
 const $ = (id) => document.getElementById(id)
-const stageScript = fetch('stage.js').then((r) => r.text())
+/** Sarvam Harness sets this to run the page inside the app; on its own, the page talks to the local server. */
+const host = globalThis.code2videoHost
+const stageScript = host ? Promise.resolve(host.stageScript) : fetch('stage.js').then((r) => r.text())
 /** A short breath between scenes, in seconds. */
 const TAIL = 0.45
 
@@ -10,6 +12,12 @@ let run
 let video
 
 async function post(path, body, signal) {
+  if (host) {
+    const reply = await host.call(`/api/${path}`, body)
+    signal.throwIfAborted()
+    if (reply.status !== 200) throw new Error(reply.body.error)
+    return reply.body
+  }
   let response
   try {
     response = await fetch(`api/${path}`, {

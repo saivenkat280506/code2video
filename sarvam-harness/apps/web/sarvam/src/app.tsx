@@ -13,6 +13,7 @@ import { applyTheme, THEMES, themeById } from './themes.ts'
 import { Palette, type Entry } from './palette.tsx'
 import { Onboarding } from './onboarding.tsx'
 import { History } from './history.tsx'
+import { Code2Video } from './code2video.tsx'
 
 interface Item { id: string; label: string; icon: string; external?: string }
 interface Area {
@@ -29,7 +30,7 @@ const ext = (label: string, icon: string, url: string): Item => ({ id: `ext:${la
 const STUDIO_URL = 'https://indus.sarvam.ai/creator-studio'
 
 /**
- * Areas of the rail. Code is the home area (no hash prefix); Cowork holds general agent work;
+ * Areas of the rail. Code is the home area (no hash prefix); Cowork holds general agent work; Code2Video makes videos;
  * Sarvam tools are the speech, translation and document capabilities the agent can also call.
  */
 const AREAS: Area[] = [
@@ -41,6 +42,7 @@ const AREAS: Area[] = [
     { id: '', label: 'New chat', icon: 'plus' }, { id: 'history', label: 'History', icon: 'chat' }, { id: 'knowledge', label: 'Knowledge base', icon: 'book' }, { id: 'agents', label: 'Agents', icon: 'agent' },
     { id: 'skills', label: 'Skills', icon: 'skill' }, { id: 'connectors', label: 'Connectors', icon: 'link' }, { id: 'schedules', label: 'Scheduled tasks', icon: 'clock' },
   ] }] },
+  { id: 'video', label: 'Code2Video', glyph: 'film', tone: 'pink', sections: [{ items: [{ id: '', label: 'New video', icon: 'plus' }] }] },
   { id: 'sarvam', label: 'Sarvam tools', glyph: 'voicebot', tone: 'orange', sections: [
     { title: 'Voice', items: [{ id: 'dictate', label: 'Dictate', icon: 'wave' }, { id: 'transcribe', label: 'Speech to text', icon: 'mic' }, { id: 'speech', label: 'Text to speech', icon: 'speaker' }, { id: 'voices', label: 'Voice library', icon: 'book' }] },
     { title: 'Language', items: [{ id: 'translate', label: 'Translate', icon: 'translate' }, { id: 'documents', label: 'Document intelligence', icon: 'file' }] },
@@ -278,6 +280,7 @@ export function App({ harness }: { harness: Harness }) {
     if (Shared) return <Shared />
     switch (`${area.id}:${page}`) {
       case 'cowork:': return <Home key={`cowork-${nonce}`} harness={harness} onOpen={id => openSession(id, 'cowork')} />
+      case 'video:': return <Code2Video />
       case 'sarvam:': case 'sarvam:catalogue': return <Catalogue />
     }
     switch (page) {

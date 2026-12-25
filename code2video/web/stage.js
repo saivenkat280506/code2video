@@ -329,7 +329,7 @@
         const { words: text, box, size } = line
         if (box.left < -6 || box.top < -6 || box.right > W + 6 || box.bottom > H + 6)
           found.add(`the text "${text}" leaves the stage ${at}`)
-        else if (box.top + box.height / 2 > H - CAPTIONS)
+        else if (box.bottom > H - CAPTIONS + 10)
           found.add(`the text "${text}" is in the caption area ${at}; keep the bottom ${CAPTIONS}px empty`)
         if (covered(line)) found.add(`the text "${text}" is hidden behind a shape ${at}; move one of them`)
         if (size < 22) found.add(`the text "${text}" is too small; use at least 34px`)
