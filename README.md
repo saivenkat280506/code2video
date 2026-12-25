@@ -53,7 +53,7 @@ Self Review looks for blank scenes, broken code, tiny or overlapping text, text 
 - **A translator needs to see the whole script.** Line by line, a bee's "Hive" became a skin rash and 36,500 became 32,500. Now numbers stay in digits, and Sarvam 105B reads the whole translation.
 - **A cloned voice can keep talking.** The beta sometimes babbles after the last word. The app listens to it and cuts that off.
 
-> Status on 25 December: scripts were made with real Sarvam models in six languages, and two sample videos were translated into all 11. A new video took between 21 and 74 seconds on a laptop. No native speaker has checked every language yet.
+> Status on 25 December: scripts were made with real Sarvam models in six languages, and two sample videos were translated into all 11. We played the 80 translated narrations back through Saaras: each one matched its script, and every number was heard correctly. A new video took between 21 and 74 seconds on a laptop. No native speaker has checked every language yet.
 
 ### Where to look
 
