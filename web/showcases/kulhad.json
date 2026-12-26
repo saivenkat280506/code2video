@@ -1,0 +1,34 @@
+{
+  "title": "\u0915\u0941\u0932\u094d\u0939\u0921\u093c \u091a\u093e\u092f",
+  "line": "Slow brewed, served in clay",
+  "backdrop": { "from": "#f7e6cf", "to": "#c98f5c" },
+  "parts": [
+    {"shape": "cylinder", "color": "#5d3822", "finish": "gloss", "at": [0, -0.08, 0], "r": 1.45, "h": 0.14, "round": 0.05},
+    {"shape": "torus", "color": "#d6a564", "finish": "metal", "at": [0, -0.012, 0], "r": 1.32, "thick": 0.012, "turn": [90, 0, 0]},
+    {"shape": "lathe", "color": "#a95c39", "finish": "matte", "at": [0, 0, 0], "profile": [[0, 0, 1], [0.42, 0], [0.5, 0.05], [0.62, 0.3], [0.73, 0.68], [0.75, 1.0], [0.715, 1.3], [0.73, 1.5], [0.79, 1.64], [0.8, 1.7], [0.765, 1.73], [0.72, 1.7], [0.69, 1.6], [0.67, 1.45, 1], [0, 1.45]], "smooth": true},
+    {"shape": "torus", "color": "#82402a", "finish": "matte", "at": [0, 0.3, 0], "r": 0.622, "thick": 0.014, "turn": [90, 0, 0]},
+    {"shape": "torus", "color": "#82402a", "finish": "matte", "at": [0, 0.38, 0], "r": 0.65, "thick": 0.008, "turn": [90, 0, 0]},
+    {"shape": "torus", "color": "#82402a", "finish": "matte", "at": [0, 1.18, 0], "r": 0.733, "thick": 0.014, "turn": [90, 0, 0]},
+    {"shape": "torus", "color": "#82402a", "finish": "matte", "at": [0, 1.29, 0], "r": 0.716, "thick": 0.009, "turn": [90, 0, 0]},
+    {"shape": "sphere", "color": "#d99a6a", "finish": "matte", "at": [0, 0.98, 0.748], "r": 0.036, "scale": [0.6, 1.5, 0.35], "turn": [0, 0, 35], "ring": {"count": 18}},
+    {"shape": "cylinder", "color": "#bf8048", "finish": "matte", "at": [0, 1.66, 0], "r": 0.705, "h": 0.04, "round": 0.005},
+    {"shape": "torus", "color": "#d9ae7c", "finish": "gloss", "at": [0, 1.678, 0], "r": 0.66, "thick": 0.035, "turn": [90, 0, 0], "scale": [1, 1, 0.35]},
+    {"shape": "sphere", "color": "#e3bd8c", "finish": "gloss", "at": [0.26, 1.682, 0.36], "r": 0.05, "scale": [1, 0.35, 1]},
+    {"shape": "sphere", "color": "#e3bd8c", "finish": "gloss", "at": [0.15, 1.682, 0.45], "r": 0.03, "scale": [1, 0.35, 1]},
+    {"shape": "sphere", "color": "#e3bd8c", "finish": "gloss", "at": [0.35, 1.682, 0.25], "r": 0.025, "scale": [1, 0.35, 1]},
+    {"shape": "cylinder", "color": "#8a4a22", "finish": "matte", "at": [0.98, 0.06, 0.48], "r": 0.07, "h": 0.82, "turn": [90, 0, 38]},
+    {"shape": "cylinder", "color": "#9a5628", "finish": "matte", "at": [1.1, 0.06, 0.36], "r": 0.065, "h": 0.74, "turn": [90, 0, 31]},
+    {"shape": "sphere", "color": "#8c9b52", "finish": "matte", "at": [-0.55, 0.07, 1.02], "r": 0.085, "scale": [1.7, 1, 1], "turn": [0, 25, 0]},
+    {"shape": "sphere", "color": "#97a65a", "finish": "matte", "at": [-0.28, 0.065, 1.14], "r": 0.075, "scale": [1.7, 1, 1], "turn": [0, -30, 0]},
+    {"shape": "sphere", "color": "#6b3418", "finish": "gloss", "at": [-1.0, 0.04, 0.34], "r": 0.05, "scale": [1, 0.7, 3], "ring": {"count": 8, "about": [-1.0, 0.04, 0.5]}},
+    {"shape": "sphere", "color": "#c98b45", "finish": "metal", "at": [-1.0, 0.07, 0.5], "r": 0.05},
+    {"shape": "box", "color": "#b06a25", "finish": "matte", "at": [-0.9, 0.13, -0.6], "size": [0.34, 0.26, 0.34], "round": 0.07, "turn": [0, 22, 0]},
+    {"shape": "box", "color": "#bd772c", "finish": "matte", "at": [-0.62, 0.1, -0.93], "size": [0.26, 0.2, 0.28], "round": 0.06, "turn": [0, -15, 0]}
+  ],
+  "points": [
+    {"label": "Hand-thrown clay", "at": [0, 0.7, 0.74]},
+    {"label": "Fresh, frothy chai", "at": [0.25, 1.7, 0.4]},
+    {"label": "Whole cinnamon", "at": [1.0, 0.14, 0.48]},
+    {"label": "A bite of jaggery", "at": [-0.9, 0.27, -0.6]}
+  ]
+}

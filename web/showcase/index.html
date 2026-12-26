@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D showcase: a product film, made in your browser</title>
+<meta name="description" content="Put a product on a turntable in a photo studio and save the film as an MP4. Made with code, on your own device.">
+<meta name="theme-color" content="#f5f5f5">
+<meta property="og:type" content="website">
+<meta property="og:title" content="3D showcase: a product film, made in your browser">
+<meta property="og:description" content="Put a product on a turntable in a photo studio and save the film as an MP4. Made with code, on your own device.">
+<meta property="og:url" content="https://code2video-inky.vercel.app/showcase">
+<meta property="og:image" content="https://code2video-inky.vercel.app/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23161616'/%3E%3Cpath d='M12 10 7 16l5 6M20 10l5 6-5 6' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/anek-devanagari.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/demo.css">
+<link rel="stylesheet" href="/simulations.css">
+<link rel="stylesheet" href="/showcase.css">
+<link rel="stylesheet" href="/sarvam-theme.css">
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js" } }</script>
+</head>
+<body class="sims">
+<header class="topbar">
+  <a class="brand" href="/" aria-label="Code2Video home"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Code2Video</span></a>
+  <nav aria-label="Main">
+    <a class="nav-link" href="/demo">Demos</a>
+    <a class="nav-link" href="/voices">Voice Lab</a>
+    <a class="nav-link" href="/simulations">Simulations</a>
+    <a class="nav-link" href="/showcase" aria-current="page">3D showcase</a>
+    <a class="make-own" href="/video.html">Make a video</a>
+  </nav>
+</header>
+
+<main>
+  <h1>A product film from a turntable.</h1>
+  <p class="lede">Describe a product, pick a ready one or open your own 3D model. Choose how it moves, and save the film.</p>
+  <form id="ask">
+    <label for="topic" class="ask-title"><b class="sc-new">New</b> Describe a product</label>
+    <div class="ask-row">
+      <input id="topic" maxlength="300" required minlength="3" autocomplete="off" dir="auto" placeholder="A red steel water bottle with a bamboo lid">
+      <button class="all" id="build">Make it in 3D</button>
+    </div>
+    <div id="ask-languages" class="langs small" role="group" aria-label="Language"></div>
+    <p class="status" data-when-closed hidden>Describing your own opens here soon. The ready ones work now.</p>
+    <p class="status" data-when-open hidden>Each product, and each change, counts as one of your free videos for today.</p>
+    <p id="asked" class="work" role="status"></p>
+  </form>
+  <div id="products" class="langs" role="group" aria-label="Product">
+    <button type="button" data-value="headphones" aria-pressed="true">Headphones</button>
+    <button type="button" data-value="watch" aria-pressed="false">Wrist watch</button>
+    <button type="button" data-value="bottle" aria-pressed="false">Steel bottle</button>
+    <button type="button" data-value="kulhad" aria-pressed="false">Kulhad chai</button>
+    <button type="button" data-value="car" aria-pressed="false">Small car</button>
+  </div>
+
+  <div class="bench sc-bench">
+    <div class="sc-stage">
+      <div id="tank" class="tank sc-tank">
+        <canvas id="screen" tabindex="0" role="img" aria-label="3D film of the product" aria-describedby="how"></canvas>
+        <p id="say" class="say" role="alert" hidden></p>
+      </div>
+      <div class="tools sc-bar"><button id="play" type="button">Pause</button></div>
+      <p id="how" class="status">While paused, drag the picture or use the arrow keys to turn it. Space plays and pauses.</p>
+      <form id="change" class="sc-change" hidden>
+        <label for="wish">Change something</label>
+        <div class="ask-row"><input id="wish" maxlength="300" required minlength="3" autocomplete="off" dir="auto" placeholder="Make it blue"><button class="all" id="rewrite">Change it</button></div>
+        <p id="changed" class="work" role="status"></p>
+      </form>
+    </div>
+    <div class="desk sc-desk">
+      <div class="choice">Motion<div id="motions" class="langs small" role="group" aria-label="Motion"><button type="button" data-value="turntable" aria-pressed="false">Turntable</button><button type="button" data-value="hero" aria-pressed="false">Hero</button><button type="button" data-value="details" aria-pressed="false">Details</button></div></div>
+      <div class="choice">Length<div id="lengths" class="langs small" role="group" aria-label="Length"><button type="button" data-value="6" aria-pressed="false">6 s</button><button type="button" data-value="10" aria-pressed="false">10 s</button><button type="button" data-value="15" aria-pressed="false">15 s</button></div></div>
+      <div class="choice">Shape<div id="shapes" class="langs small" role="group" aria-label="Shape"><button type="button" data-value="16:9" aria-pressed="false">16:9</button><button type="button" data-value="9:16" aria-pressed="false">9:16</button><button type="button" data-value="1:1" aria-pressed="false">1:1</button></div></div>
+      <label class="sc-text">Title<input id="title" maxlength="40" autocomplete="off" dir="auto"></label>
+      <label class="sc-text">Tagline<input id="line" maxlength="70" autocomplete="off" dir="auto"></label>
+      <div class="sc-colours"><label>Backdrop top <input type="color" id="from"></label><label>bottom <input type="color" id="to" aria-label="Backdrop bottom"></label></div>
+      <label class="sc-check"><input type="checkbox" id="labels" checked> Name the details (Details motion)</label>
+      <div class="sc-save">
+        <div class="tools"><button id="download" class="all" type="button">Download MP4</button><button id="snap" type="button">Save picture</button></div>
+        <div id="progress" class="sc-progress" hidden><progress id="bar" max="1" value="0" aria-label="Video progress"></progress><span id="percent">0%</span><span class="tools"><button id="cancel" type="button">Cancel</button></span></div>
+        <p id="work" class="work" role="status"></p>
+      </div>
+      <div class="sc-own">
+        <h2><label for="file">Your own 3D model</label></h2>
+        <p class="about">A .glb file up to 50 MB. It stays in your browser and is never uploaded.</p>
+        <input type="file" id="file" accept=".glb,model/gltf-binary">
+      </div>
+    </div>
+  </div>
+
+  <section class="part two" aria-label="How it works">
+    <div>
+      <h2>How it works</h2>
+      <p>Each product is a short list of shapes, colours and finishes. When you describe one, Sarvam’s coder model writes that list, and it is checked before it is shown. The studio builds it, lights it and turns it. Every frame is worked out from its time alone, so the saved film is exactly the one you previewed, and it loops without a jump.</p>
+    </div>
+    <div>
+      <h2>What is real here</h2>
+      <p>The products are made-up designs, not real brands, and a described one can come out simpler than you imagined. Your description is sent to Sarvam. The picture is rendered live by your own graphics card. No video model is used, and the video has no sound.</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <span>Made with Code2Video. 3D by three.js (MIT).</span>
+  <a href="https://github.com/saivenkat280506/code2video">View the source on GitHub <span aria-hidden="true">↗</span></a>
+</footer>
+<script type="module" src="/showcase.js"></script>
+<script type="module" src="/ready.js"></script>
+</body>
+</html>

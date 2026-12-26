@@ -1,0 +1,39 @@
+{
+  "title": "Gullu",
+  "line": "A small car with a big heart",
+  "backdrop": { "from": "#f4efe6", "to": "#a9bcc4" },
+  "parts": [
+    {"shape": "extrude", "color": "#c8331f", "finish": "gloss", "at": [0, 0, 0], "outline": [[-1.55, 0.34], [-1.38, 0.3, 1], [0, 0.29], [1.4, 0.3, 1], [1.62, 0.38], [1.68, 0.56], [1.63, 0.76], [1.45, 0.88], [1.05, 0.97], [0.75, 1.03], [0, 1.05], [-0.8, 1.07], [-1.32, 1.07], [-1.54, 0.98], [-1.64, 0.76], [-1.63, 0.5]], "depth": 1.32, "bevel": 0.17, "pinch": 0.14, "taper": 0.93, "smooth": true},
+    {"shape": "extrude", "color": "#1a2a36", "finish": "gloss", "at": [0, 0, 0], "outline": [[0.82, 0.99, 1], [0.34, 1.49], [0.05, 1.58], [-0.55, 1.59], [-0.98, 1.5], [-1.36, 1.02, 1]], "depth": 1.25, "bevel": 0.1, "taper": 0.8, "smooth": true},
+    {"shape": "extrude", "color": "#f3ecdd", "finish": "gloss", "at": [0, 0, 0], "outline": [[0.37, 1.475, 1], [0.1, 1.61], [-0.55, 1.65], [-1.0, 1.52, 1], [-0.55, 1.525], [0.05, 1.52]], "depth": 1.08, "bevel": 0.035, "pinch": 0.08, "smooth": true},
+    {"shape": "tube", "color": "#c8331f", "finish": "gloss", "at": [0, 0, 0], "path": [[0.8, 1.02, 0.612], [0.37, 1.45, 0.525]], "r": 0.028, "mirror": "z"},
+    {"shape": "tube", "color": "#15161a", "finish": "gloss", "at": [0, 0, 0], "path": [[-0.27, 1.03, 0.615], [-0.27, 1.52, 0.5]], "r": 0.03, "mirror": "z"},
+    {"shape": "tube", "color": "#c8331f", "finish": "gloss", "at": [0, 0, 0], "path": [[-1.27, 1.05, 0.59], [-1.0, 1.45, 0.515]], "r": 0.045, "mirror": "z"},
+    {"shape": "torus", "color": "#1b1c21", "finish": "rubber", "at": [0.98, 0.37, 0.64], "r": 0.425, "thick": 0.055, "arc": 180, "scale": [1, 1, 1.5], "mirror": "xz"},
+    {"shape": "torus", "color": "#141518", "finish": "rubber", "at": [0.98, 0.37, 0.66], "r": 0.255, "thick": 0.115, "scale": [1, 1, 1.2], "mirror": "xz"},
+    {"shape": "cylinder", "color": "#26282d", "finish": "metal", "at": [0.98, 0.37, 0.69], "r": 0.215, "h": 0.12, "round": 0.02, "turn": [90, 0, 0], "mirror": "xz"},
+    {"shape": "torus", "color": "#d9dcdf", "finish": "metal", "at": [0.98, 0.37, 0.755], "r": 0.2, "thick": 0.022, "mirror": "xz"},
+    {"shape": "box", "color": "#d9dcdf", "finish": "brushed", "at": [0.98, 0.465, 0.76], "size": [0.058, 0.18, 0.03], "round": 0.012, "ring": {"count": 5, "axis": "z", "about": [0.98, 0.37, 0.76]}, "mirror": "xz"},
+    {"shape": "cylinder", "color": "#d9dcdf", "finish": "metal", "at": [0.98, 0.37, 0.77], "r": 0.065, "h": 0.05, "round": 0.02, "turn": [90, 0, 0], "mirror": "xz"},
+    {"shape": "cylinder", "color": "#d9dcdf", "finish": "metal", "at": [1.625, 0.7, 0.39], "r": 0.125, "h": 0.08, "round": 0.025, "turn": [0, 0, 80], "mirror": "z"},
+    {"shape": "sphere", "color": "#fff3cf", "finish": "glow", "at": [1.662, 0.658, 0.39], "r": 0.095, "scale": [0.35, 1, 1], "turn": [0, 0, -10], "mirror": "z"},
+    {"shape": "box", "color": "#8c0a10", "finish": "gloss", "at": [-1.635, 0.78, 0.45], "size": [0.05, 0.24, 0.14], "round": 0.025, "mirror": "z"},
+    {"shape": "box", "color": "#15161a", "finish": "gloss", "at": [1.665, 0.5, 0], "size": [0.06, 0.17, 0.56], "round": 0.028},
+    {"shape": "box", "color": "#d9dcdf", "finish": "metal", "at": [1.7, 0.5, 0], "size": [0.02, 0.018, 0.46]},
+    {"shape": "box", "color": "#d9dcdf", "finish": "brushed", "at": [1.6, 0.33, 0], "size": [0.16, 0.1, 1.02], "round": 0.048},
+    {"shape": "box", "color": "#d9dcdf", "finish": "brushed", "at": [-1.58, 0.34, 0], "size": [0.16, 0.11, 1.02], "round": 0.05},
+    {"shape": "box", "color": "#f5f1e6", "finish": "gloss", "at": [1.69, 0.36, 0], "size": [0.02, 0.085, 0.32]},
+    {"shape": "sphere", "color": "#c8331f", "finish": "gloss", "at": [0.66, 1.13, 0.76], "r": 0.1, "scale": [0.7, 0.75, 1.15], "mirror": "z"},
+    {"shape": "tube", "color": "#15161a", "finish": "rubber", "at": [0, 0, 0], "path": [[0.66, 1.04, 0.62], [0.66, 1.11, 0.73]], "r": 0.022, "mirror": "z"},
+    {"shape": "tube", "color": "#d9dcdf", "finish": "metal", "at": [0, 0, 0], "path": [[-0.48, 0.66, 0.658], [0, 0.66, 0.668], [0.48, 0.66, 0.658]], "r": 0.012, "mirror": "z"},
+    {"shape": "box", "color": "#d9dcdf", "finish": "metal", "at": [-0.08, 0.86, 0.655], "size": [0.17, 0.04, 0.035], "round": 0.015, "mirror": "z"},
+    {"shape": "tube", "color": "#7d1f14", "finish": "matte", "at": [0, 0, 0], "path": [[0.5, 0.34, 0.655], [0.54, 0.62, 0.67], [0.56, 0.98, 0.638]], "r": 0.006, "mirror": "z"},
+    {"shape": "tube", "color": "#7d1f14", "finish": "matte", "at": [0, 0, 0], "path": [[-0.3, 0.34, 0.658], [-0.31, 0.62, 0.672], [-0.31, 0.98, 0.642]], "r": 0.006, "mirror": "z"}
+  ],
+  "points": [
+    {"label": "Round LED headlamps", "at": [1.67, 0.7, 0.39]},
+    {"label": "Five-spoke alloys", "at": [0.98, 0.37, 0.79]},
+    {"label": "Two-tone roof", "at": [-0.3, 1.66, 0.2]},
+    {"label": "Upright tail lamps", "at": [-1.68, 0.78, 0.45]}
+  ]
+}

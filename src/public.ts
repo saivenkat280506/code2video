@@ -7,6 +7,7 @@ import { isLanguage } from './languages.ts'
 import { guess, type Tally } from './guesses.ts'
 import type { Counters } from './limits.ts'
 import { isArtStyle } from './looks.ts'
+import { showcaseFrom, type ShowcaseRequest } from './showcase.ts'
 import { spoken, type Design } from './simulate.ts'
 import { translationFrom } from './translate.ts'
 import type { Delivery, Language, Storyboard, TranslatedBoard } from './types.ts'
@@ -194,6 +195,30 @@ async function publicDelivery(body: any, options: Options, now: number) {
   return json(200, { delivery, ticket: next })
 }
 
+/** What a repair of a showcase is checked against: the request that made it, and what came out. */
+const showcaseDigest = ({ topic, language }: ShowcaseRequest, spec: unknown) => digest({ topic, language, spec })
+const REPAIRS = 2
+
+/** The page drew a showcase and could not see the product. The ticket of that showcase pays for another try, a few times. */
+async function publicRepair(body: any, request: ShowcaseRequest, options: Options, now: number) {
+  const ticket = readTicket(body.ticket, options.secret, now)
+  if (!ticket) return json(401, { error: expired })
+  if (typeof ticket.showcase !== 'string' || showcaseDigest(request, body.previous) !== ticket.showcase)
+    return json(403, { error: 'This request is not part of this video.' })
+  const key = `public:video:${ticket.video}:showcase`
+  try {
+    if (!(await options.counters.take(key, REPAIRS, 1800)))
+      return json(429, { error: 'This showcase has been repaired too many times. Describe the product again.', limited: true })
+  } catch {
+    return json(503, { error: paused })
+  }
+  const clean = { ...body }
+  delete clean.ticket
+  const result = await handleApi('/api/showcase', clean, options.sarvam)
+  await giveBack(key, result, options)
+  return result
+}
+
 /** Compares a code with the owner's, in the same time for every wrong one. Without a long enough code nobody is a guest. */
 export function isGuest(given: string | null | undefined, code: string | undefined): boolean {
   if (!given || !code || code.length < 16) return false
@@ -344,6 +369,28 @@ export async function handlePublic(path: string, body: any, context: Context, op
       options.secret,
     )
     return json(200, { ...board, ticket })
+  }
+  // A showcase, new or changed, counts as one video. Only the repair of one is free, and it needs its ticket.
+  if (path === '/api/showcase') {
+    let request: ShowcaseRequest
+    try {
+      request = showcaseFrom(body)
+    } catch {
+      return await handleApi(path, body, options.sarvam)
+    }
+    if (request.problems) return await publicRepair(body, request, options, now)
+    const quota = await reserveVideo()
+    if ('response' in quota) return quota.response
+    const result = await handleApi(path, body, options.sarvam)
+    if (result.status >= 500) await quota.refund()
+    if (result.status !== 200) return result
+    const { spec } = result.body as { spec: unknown }
+    const id = randomBytes(16).toString('hex')
+    const ticket = sign(
+      { id, video: id, exp: now + 30 * 60 * 1000, voices: [], scenes: [], props: [], art: '', showcase: showcaseDigest(request, spec) },
+      options.secret,
+    )
+    return json(200, { spec, ticket })
   }
   // A simulation counts as one video. Its ticket is good for its own code, and for reading its own words aloud.
   if (path === '/api/simulate') {

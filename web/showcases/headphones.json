@@ -1,0 +1,25 @@
+{
+  "title": "Aaroh One",
+  "line": "Hear every note of the city fade",
+  "backdrop": { "from": "#efe9e1", "to": "#bfae9a" },
+  "parts": [
+    {"shape": "cylinder", "color": "#1d2027", "finish": "matte", "at": [1.0, 0, 0], "r": 0.57, "h": 0.36, "round": 0.16, "turn": [0, 0, 90], "scale": [1.14, 1, 1], "mirror": "x"},
+    {"shape": "torus", "color": "#b98a62", "finish": "fabric", "at": [0.77, 0, 0], "r": 0.39, "thick": 0.17, "turn": [0, 90, 0], "scale": [1, 1.15, 1], "mirror": "x"},
+    {"shape": "cylinder", "color": "#14161a", "finish": "fabric", "at": [0.8, 0, 0], "r": 0.36, "h": 0.08, "turn": [0, 0, 90], "scale": [1.15, 1, 1], "mirror": "x"},
+    {"shape": "cylinder", "color": "#cfd2d6", "finish": "brushed", "at": [1.19, 0, 0], "r": 0.4, "h": 0.07, "round": 0.025, "turn": [0, 0, 90], "scale": [1.14, 1, 1], "mirror": "x"},
+    {"shape": "torus", "color": "#d9a877", "finish": "metal", "at": [1.19, 0, 0], "r": 0.43, "thick": 0.022, "turn": [0, 90, 0], "scale": [1, 1.14, 1], "mirror": "x"},
+    {"shape": "cylinder", "color": "#d9a877", "finish": "metal", "at": [1.23, 0, 0], "r": 0.09, "h": 0.04, "turn": [0, 0, 90], "mirror": "x"},
+    {"shape": "tube", "color": "#cfd2d6", "finish": "metal", "at": [0, 0, 0], "path": [[1.03, 0, 0.6], [1.06, 0.42, 0.55], [1.08, 0.72, 0.28], [1.08, 0.82, 0], [1.08, 0.72, -0.28], [1.06, 0.42, -0.55], [1.03, 0, -0.6]], "r": 0.045, "mirror": "x"},
+    {"shape": "cylinder", "color": "#cfd2d6", "finish": "metal", "at": [1.02, 0, 0.6], "r": 0.085, "h": 0.1, "turn": [90, 0, 0], "mirror": "xz"},
+    {"shape": "cylinder", "color": "#cfd2d6", "finish": "brushed", "at": [1.085, 0.98, 0], "r": 0.07, "h": 0.36, "turn": [0, 0, 4], "scale": [1, 1, 1.5], "mirror": "x"},
+    {"shape": "tube", "color": "#1d2027", "finish": "matte", "at": [0, 0, 0], "path": [[1.075, 1.1, 0], [0.98, 1.52, 0], [0.62, 1.86, 0], [0, 2.02, 0], [-0.62, 1.86, 0], [-0.98, 1.52, 0], [-1.075, 1.1, 0]], "r": 0.075, "scale": [1, 1, 2]},
+    {"shape": "tube", "color": "#b98a62", "finish": "fabric", "at": [0, 0, 0], "path": [[0.72, 1.69, 0], [0.4, 1.84, 0], [0, 1.9, 0], [-0.4, 1.84, 0], [-0.72, 1.69, 0]], "r": 0.11, "scale": [1, 1, 1.7]},
+    {"shape": "cylinder", "color": "#d9a877", "finish": "metal", "at": [1.078, 1.14, 0], "r": 0.092, "h": 0.09, "turn": [0, 0, 4], "scale": [1, 1, 1.7], "mirror": "x"}
+  ],
+  "points": [
+    {"label": "Brushed metal caps", "at": [1.24, 0, 0]},
+    {"label": "Padded headband", "at": [0, 2.08, 0.1]},
+    {"label": "Soft memory cushions", "at": [0.74, -0.05, 0.56]},
+    {"label": "Folding steel yoke", "at": [1.08, 0.72, 0.3]}
+  ]
+}

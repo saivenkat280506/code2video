@@ -10,6 +10,7 @@ import { PART, codeScene, drawCast } from './coder.ts'
 import { chat } from './chat.ts'
 import { LANGUAGE_ERROR, isLanguage } from './languages.ts'
 import { translateBoard, translationFrom } from './translate.ts'
+import { showcaseFrom, writeShowcase } from './showcase.ts'
 import { codeSimulation, designFrom, designSimulation, type CodeRequest } from './simulate.ts'
 import { ART_STYLES, STYLE_ERROR, isArtStyle, isLayout } from './looks.ts'
 import type { Look, Prop, Scene, SceneCode, SceneRequest } from './types.ts'
@@ -103,6 +104,12 @@ export async function handleApi(path: string, body: unknown, sarvam: any) {
         request.problems = body.problems.map((x: unknown) => text(x, 1, 400, 'problem'))
       }
       return json(200, await codeSimulation(request, sarvam))
+    }
+    if (path === '/api/showcase') {
+      const made = await writeShowcase(showcaseFrom(body), sarvam)
+      // Our own words, never the model's.
+      if ('refused' in made) return json(422, { error: 'We do not make weapons, sexual things or real people. Describe an everyday product, such as a bottle or a lamp.' })
+      return json(200, made)
     }
     if (path === '/api/art') {
       const cast = validCast(body.cast)
