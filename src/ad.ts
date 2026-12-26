@@ -66,7 +66,7 @@ const plain = (text: string) => digits(text).toLowerCase().replace(/[^\p{L}\p{M}
  * Puts right what is only untidy, so that a good ad is not lost over its form: the hook and the ending are about no
  * point, a point has one line, and lines too many, or too long together, leave from the middle. What the lines say is not touched.
  */
-export function neaten(raw: any, { labels, language }: AdRequest) {
+export function neaten(raw: any, { labels, language }: AdRequest, names: string[] = labels) {
   if (!Array.isArray(raw?.lines) || raw.lines.length < 3 || !raw.lines.every(obj)) return raw
   // A line that is too long to say keeps its first sentences, and the ending its last ones, where the name is.
   const short = (each: Record<string, any>, end = false) => {
@@ -78,6 +78,13 @@ export function neaten(raw: any, { labels, language }: AdRequest) {
   const first = { ...raw.lines[0], point: null }, last = { ...raw.lines.at(-1), point: null }
   let middle: Record<string, any>[] = raw.lines.slice(1, -1).map((each: any) => ({ ...each, point: typeof each.point === 'string' && /^\d$/.test(each.point) ? Number(each.point) : each.point ?? null }))
   if (labels.length) {
+    // The camera has to go where the voice is. Some ads count the points from 1, so the words of a line decide.
+    const named = (text: string, i: number) =>
+      new Set(plain(`${labels[i]} ${names[i]}`).split(' ').filter((word) => word.length > 2 && plain(text).split(' ').some((said) => said.startsWith(word.slice(0, 5))))).size
+    middle = middle.map((each) => {
+      const scores = labels.map((_, i) => named(String(each.text ?? ''), i)), best = Math.max(...scores)
+      return best > (scores[each.point] ?? 0) ? { ...each, point: scores.indexOf(best) } : each
+    })
     const seen = new Set()
     middle = middle.filter(({ point }) => point !== null && !seen.has(point) && seen.add(point)).slice(0, 3)
     const size = () => [first, ...middle, last].reduce((sum, { text }) => sum + String(text ?? '').length, 0)
@@ -203,7 +210,7 @@ export async function writeAd(request: AdRequest, sarvam: Sarvam, { now = Date.n
       const raw = await within(sarvam.chatJson({ model: 'sarvam-105b-conversations', system: writer(request), user: `Product data: ${product}${again}`, maxTokens: 1500, timeout: Math.min(20_000, timeout) }), timeout)
       if (raw.refused) return { refused: true }
       last = raw.lines
-      return { lines: checkAd(neaten(raw, request), request) }
+      return { lines: checkAd(neaten(raw, request, points), request) }
     } catch (error) {
       if (error instanceof SarvamError) {
         if (!error.retryable) throw error

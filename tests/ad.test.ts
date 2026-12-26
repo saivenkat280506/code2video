@@ -392,3 +392,12 @@ test('the writer of a Hindi ad gets the part names in Hindi, and the English one
   assert.equal((await handleApi('/api/showcase-ad', { ...asked, language: 'hi-IN' }, silent) as any).status, 200)
   assert.ok(silent.calls[0].user.includes(watch.points[0].label))
 })
+
+test('the camera goes to the part that a line names, however the ad counted', async () => {
+  const { neaten } = await import('../src/ad.ts')
+  const labels = ['Sapphire-blue dial', 'Knurled gold crown', 'Stitched leather strap', 'Steel buckle']
+  const names = ['सफायर-ब्लू डायल', 'नूरल्ड गोल्ड क्राउन', 'सिला हुआ लेदर स्ट्रैप', 'स्टील का बकल']
+  const ask = { title: 'Samay 38', line: '', labels, about: '', language: 'hi-IN' as const }
+  const lines = [['सुबह का वक्त', null], ['Samay 38 का सफायर-ब्लू डायल मस्त दिखता है।', 1], ['इसकी नूरल्ड गोल्ड क्राउन छूना अच्छा लगता है।', 2], ['पीछे स्टील का बकल है।', 4], ['Samay 38।', null]].map(([text, point]) => ({ text, point }))
+  assert.deepEqual(neaten({ lines }, ask, names).lines.map((x: any) => x.point), [null, 0, 1, 3, null])
+})

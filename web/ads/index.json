@@ -1,1 +1,23 @@
-[]
+[
+  {
+    "id": "bottle",
+    "showcase": "bottle",
+    "languages": [
+      "ta"
+    ]
+  },
+  {
+    "id": "headphones",
+    "showcase": "headphones",
+    "languages": [
+      "en"
+    ]
+  },
+  {
+    "id": "watch",
+    "showcase": "watch",
+    "languages": [
+      "hi"
+    ]
+  }
+]
