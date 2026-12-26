@@ -37,7 +37,7 @@ export function adFrom(body: any): AdRequest {
 const PACE: Record<Language, number> = {
   'en-IN': 12.8, 'hi-IN': 12.8, 'te-IN': 11.1, 'ta-IN': 13.1, 'kn-IN': 11.1, 'ml-IN': 13.8, 'mr-IN': 12.2, 'gu-IN': 10.7, 'bn-IN': 11.5, 'pa-IN': 13.3, 'od-IN': 11.7,
 }
-const LONGEST = 7.5
+const LONGEST = 9
 
 /** Words an ad may only use when the visitor used them: each one is a promise nobody here can check. */
 const CLAIMS = [
@@ -61,6 +61,23 @@ const digits = (text: string) =>
   })
 const numbers = (text: string) => digits(text).match(/\d+/g) ?? []
 const plain = (text: string) => digits(text).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim()
+
+/**
+ * Puts right what is only untidy, so that a good ad is not lost over its form: the hook and the ending are about no
+ * point, a point has one line, and lines too many, or too long together, leave from the middle. What the lines say is not touched.
+ */
+export function neaten(raw: any, { labels, language }: AdRequest) {
+  if (!Array.isArray(raw?.lines) || raw.lines.length < 3 || !raw.lines.every(obj)) return raw
+  const first = { ...raw.lines[0], point: null }, last = { ...raw.lines.at(-1), point: null }
+  let middle: Record<string, any>[] = raw.lines.slice(1, -1).map((each: any) => ({ ...each, point: typeof each.point === 'string' && /^\d$/.test(each.point) ? Number(each.point) : each.point ?? null }))
+  if (labels.length) {
+    const seen = new Set()
+    middle = middle.filter(({ point }) => point !== null && !seen.has(point) && seen.add(point)).slice(0, 3)
+    const size = () => [first, ...middle, last].reduce((sum, { text }) => sum + String(text ?? '').length, 0)
+    if (middle.length > 2 && size() > PACE[language] * 21) middle.pop()
+  } else middle = middle.map((each) => ({ ...each, point: null })).slice(0, 2)
+  return { ...raw, lines: [first, ...middle, last] }
+}
 
 /** Answers the lines, or throws the reason in words the model can act on. */
 export function checkAd(raw: any, { title, line, labels, about, language }: AdRequest): AdLine[] {
@@ -88,7 +105,7 @@ export function checkAd(raw: any, { title, line, labels, about, language }: AdRe
 
   const all = lines.map(({ text }) => text).join(' ')
   const seconds = all.length / PACE[language]
-  if (seconds < 9 || seconds > 23) throw new Error(`the ad takes about ${Math.round(seconds)} seconds to say; write ${Math.round(PACE[language] * 13)} to ${Math.round(PACE[language] * 18)} characters in all`)
+  if (seconds < 8 || seconds > 27) throw new Error(`the ad takes about ${Math.round(seconds)} seconds to say; write ${Math.round(PACE[language] * 13)} to ${Math.round(PACE[language] * 18)} characters in all`)
 
   const letters = (text: string) => text.replace(/[^\p{L}\p{M}]/gu, '').length
   const inScript = (text: string) => (text.match(script)?.length ?? 0) / Math.max(1, letters(text))
@@ -153,15 +170,16 @@ export async function writeAd(request: AdRequest, sarvam: Sarvam, { now = Date.n
   const { title, line, labels, about } = request
   const product = JSON.stringify({ name: title, tagline: line, points: labels.map((label, point) => ({ point, label })), ...(about ? { description: about } : {}) })
   const began = now()
-  let again = '', fault: SarvamError | undefined
-  for (let attempt = 0; attempt < 2; attempt++) {
+  let again = '', last: unknown, fault: SarvamError | undefined
+  for (let attempt = 0; attempt < 4; attempt++) {
     const left = budget - (now() - began)
     if (attempt && left < budget * 0.2) break
     try {
       const timeout = attempt ? left : Math.round(budget * 0.6)
       const raw = await within(sarvam.chatJson({ model: 'sarvam-105b-conversations', system: writer(request), user: `Product data: ${product}${again}`, maxTokens: 1500, timeout: Math.min(20_000, timeout) }), timeout)
       if (raw.refused) return { refused: true }
-      return { lines: checkAd(raw, request) }
+      last = raw.lines
+      return { lines: checkAd(neaten(raw, request), request) }
     } catch (error) {
       if (error instanceof SarvamError) {
         if (!error.retryable) throw error
@@ -170,7 +188,7 @@ export async function writeAd(request: AdRequest, sarvam: Sarvam, { now = Date.n
       }
       fault = undefined
       console.warn(`Ad ${attempt + 1} was refused:`, (error as Error).message)
-      again = `\nYour last ad was refused: ${(error as Error).message}. Write the whole ad again.`
+      again = `\nYour last ad was ${JSON.stringify(last ?? null).slice(0, 1500)}. It was refused: ${(error as Error).message}. Keep what is good, put that right, and reply with the whole ad.`
     }
   }
   // A busy or silent service is said as it is, so that the visitor knows to wait.

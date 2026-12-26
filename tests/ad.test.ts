@@ -154,7 +154,7 @@ test('what the visitor wrote is only data for the model, and a refusal is in our
   assert.equal((await ad(asked, { sarvam: obeyed, counters: ledger() })).status, 500)
 })
 
-test('there is one more try, with the reason, and then the video is given back', async () => {
+test('there are three more tries, with the reason, and then the video is given back', async () => {
   const bad = changed((x) => (x.lines[1].text = 'It costs only 499 rupees, with this deep blue dial.'))
   const second = stub(bad, AD)
   assert.equal((await handleApi('/api/showcase-ad', asked, second) as any).status, 200)
@@ -163,7 +163,7 @@ test('there is one more try, with the reason, and then the video is given back',
     const counters = ledger(), sarvam = stub(reply)
     const failed = await ad(asked, { sarvam, counters })
     assert.equal(failed.status, 500)
-    assert.ok(sarvam.calls.length <= 2)
+    assert.ok(sarvam.calls.length <= 4)
     assert.equal(counters.used(), 0)
   }
   await assert.rejects(writeAd(request(), { chatJson: () => new Promise(() => {}) }, { budget: 60 }), /too long/)
@@ -363,4 +363,15 @@ test('an ad without points, with one line, or with very short lines still makes 
       for (let t = 0; t < times.total; t += 1 / 30) for (const value of Object.values(film(t)).flat()) assert.ok(Number.isFinite(value))
       assert.equal(film(times.total).title, times.total > 1.4 ? 1 : film(times.total).title)
     }
+})
+
+test('untidy form is put right, and what the lines say is not', async () => {
+  const { neaten } = await import('../src/ad.ts')
+  const ask = { title: 'Samay 38', line: 'Made for the long day', labels: ['Blue dial', 'Leather strap', 'Gold crown', 'Steel buckle'], about: '', language: 'en-IN' as const }
+  const text = (n: number) => `This is line number ${'abcdef'[n]}`
+  const { lines } = neaten({ lines: [0, 1, 1, 2, 3, 0].map((point, i) => ({ text: text(i), point })) }, ask)
+  assert.deepEqual(lines.map((x: any) => x.point), [null, 1, 2, 3, null])
+  assert.deepEqual(lines.map((x: any) => x.text), [0, 1, 3, 4, 5].map(text))
+  const long = neaten({ lines: [null, 0, 1, 2, null].map((point) => ({ text: 'x'.repeat(60), point })) }, ask).lines
+  assert.equal(long.length, 4)
 })
