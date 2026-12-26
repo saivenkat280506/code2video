@@ -1,3 +1,5 @@
+import { BIO } from './bio.ts'
+import { readyDrawing } from './coder.ts'
 import { SarvamError } from './sarvam.ts'
 import { LANGUAGES, LANGUAGE_ERROR, isLanguage } from './languages.ts'
 import { ART_STYLES, LAYOUTS, PALETTES, layoutsFrom, lookFrom } from './looks.ts'
@@ -104,7 +106,8 @@ function normalise(raw: any, language: Language, strict = true, style?: ArtStyle
   const cast: Prop[] = []
   for (const prop of Array.isArray(raw.cast) ? raw.cast : []) {
     const id = propId(prop?.id),
-      draw = String(prop?.draw ?? '').trim()
+      // The library's description replaces the Director's, so the Scene Coder is told the parts that are really drawn.
+      draw = readyDrawing(id)?.draw ?? String(prop?.draw ?? '').trim()
     if (id && draw && cast.length < 4 && !cast.some((x) => x.id === id)) cast.push({ id, draw: draw.slice(0, 300) })
   }
   return { title: title.slice(0, 120), language, look: lookFrom(raw.art, title, style), cast, scenes, ...(sums.length ? { sums } : {}) }
@@ -157,7 +160,8 @@ ${Object.entries(ART_STYLES)
   .filter(([style]) => !input.style || style === input.style)
   .map(([style, { when }]) => `  ${style} (${when}): ${Object.keys(PALETTES[style as keyof typeof PALETTES]).map((x) => `"${style}/${x}"`).join(', ')}`)
   .join('\n')}
-- cast: 2 to 4 objects that the video needs, the main one first. An illustrator draws each one once and every scene reuses it, so the main object must appear in at least 3 scenes. id is one English word, such as "boat". draw says exactly what it looks like: its parts (with every part that an item will name), the side it is seen from and what makes it Indian where that fits. One object each, no scenery, no text.
+- cast: 2 to 4 objects that the video needs, the main one first. An illustrator draws each one once and every scene reuses it, so the main object must appear in at least 3 scenes. id is one English word, such as "boat", or the id of a ready drawing. draw says exactly what it looks like: its parts (with every part that an item will name), the side it is seen from and what makes it Indian where that fits. One object each, no scenery, no text.
+- Ready drawings, for biology, medicine, chemistry and the body: ${BIO.map(({ id }) => id).join(', ')}. When the video needs one of these things, put it in cast with exactly that id and name it by that id in visual. They are scientific figures: for an everyday leaf or a heart shape, use another id, such as mango-leaf.
 - layout: where the picture goes. Never the same one twice in a row.
 ${Object.entries(LAYOUTS)
   .map(([name, { heading, use }]) => `  "${name}": heading ${heading}; for ${use}`)

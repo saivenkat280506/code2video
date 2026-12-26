@@ -856,6 +856,7 @@ const TURNS = {
   blueprint: (p) => ({ clipPath: `inset(0 ${percent(1 - p)} 0 0)` }),
   glow: (p) => ({ opacity: p }),
   folk: (p) => ({ clipPath: `circle(${percent(p * 0.8)} at 50% 46%)` }),
+  science: (p) => ({ opacity: p }),
 }
 
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`

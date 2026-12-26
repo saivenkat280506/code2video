@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import { access, readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { stageGuide } from '../src/stage-guide.ts'
-import { partsOf, symbolFrom } from '../src/coder.ts'
+import { PART, checkCode, drawCast, partsOf, symbolFrom } from '../src/coder.ts'
+import { handleApi } from '../src/api.ts'
+import { BIO } from '../src/bio.ts'
 import { normaliseStoryboard } from '../src/director.ts'
 import { LANGUAGES, LANGUAGE_CODES } from '../src/languages.ts'
 import { LAYOUTS, PALETTES, layoutsFrom, lookFrom } from '../src/looks.ts'
@@ -103,4 +105,50 @@ test('a drawing keeps the names of its parts, so that a label can point at one',
   assert.deepEqual(partsOf('boat', drawing), ['hull', 'main-sail'])
   const guide = stageGuide(lookFrom('paper/mango', 't'), 'left', [{ id: 'boat', draw: 'a boat' }], { boat: ['hull', 'main-sail'] })
   assert.match(guide, /Its parts: \.boat-hull, \.boat-main-sail/)
+})
+
+test('every library drawing passes the same checks as a drawn one, under an id that the whole chain accepts', async () => {
+  for (const { id, draw, svg } of BIO) {
+    const symbol = symbolFrom(id, svg)
+    assert.ok(symbol, id)
+    assert.ok(draw.length <= 300, id)
+    assert.match(id, PART)
+    const parts = partsOf(id, symbol)
+    assert.ok(parts.length && parts.every((x) => PART.test(x)), id)
+  }
+  const cast = [{ id: 'red-blood-cell', draw: 'cells' }]
+  const reply = await handleApi('/api/scene', { scene: { id: 's1', narration: 'n', heading: 'h', items: [], visual: 'v', layout: 'left' }, look: lookFrom('science/journal', 't'), language: 'en-IN', duration: 6, cast, parts: { 'red-blood-cell': ['cell'] } }, {
+    chatJson: async (x: any) => {
+      assert.match(x.system, /<use href="#red-blood-cell".*Its parts: \.red-blood-cell-cell/)
+      return { css: '', html: '<svg><use href="#red-blood-cell"/></svg>', js: "tl.wipe('svg', {}, 0)" }
+    },
+  } as any)
+  assert.equal(reply.status, 200)
+})
+
+test('library drawings are not drawn again, and survive a model that fails', async () => {
+  const shape = '<path d="M20 230H380L330 340Q200 362 70 340Z" fill="var(--accent)"/>'
+  const library = (id: string) => (id === 'lab-thing' ? { id, group: 'lab' as const, draw: 'd', also: [], svg: `<g data-part="body">${shape.repeat(3)}</g>` } : undefined)
+  const look = lookFrom('science/journal', 't')
+  const thing = { id: 'lab-thing', draw: 'd' },
+    boat = { id: 'boat', draw: 'a boat' }
+  let asked: string[] = []
+  const model = { chatJson: async (x: any): Promise<any> => (asked.push(x.user), { boat: shape.repeat(3) }) }
+  assert.deepEqual((await drawCast({ cast: [thing], look }, model, library)).drawn, ['lab-thing'])
+  assert.equal(asked.length, 0)
+  const both = await drawCast({ cast: [boat, thing], look }, model, library)
+  assert.deepEqual(both.drawn, ['boat', 'lab-thing'])
+  assert.deepEqual(both.parts['lab-thing'], ['body'])
+  assert.doesNotMatch(asked[0], /lab-thing/)
+  const failing = { chatJson: async (): Promise<any> => { throw new Error('busy') } }
+  assert.deepEqual((await drawCast({ cast: [boat, thing], look }, failing, library)).drawn, ['lab-thing'])
+  await assert.rejects(drawCast({ cast: [boat], look }, failing, library), /busy/)
+})
+
+test('the new motion is allowed in scene code and explained to the Scene Coder', () => {
+  const guide = stageGuide(lookFrom('science/microscope', 't'), 'top', [])
+  for (const name of ['camera', 'stream', 'morph', 'wipe', 'burst']) {
+    assert.match(guide, new RegExp(`- tl\\.${name}\\(`))
+    assert.deepEqual(checkCode({ style: '.a{top:0}', stage: '<svg></svg>', animation: `tl.${name}('.a', { from: 'top' }, 1)` }), [])
+  }
 })

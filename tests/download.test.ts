@@ -143,7 +143,7 @@ test('every scene change of the player can be drawn on a canvas', async () => {
   assert.deepEqual(cut(turns.glow(0.3), 1280, 720), { alpha: 0.3 })
   const { circle } = cut(turns.folk(0.5), 1280, 720)
   assert.deepEqual(circle.map(Math.round), [640, 331, 415])
-  assert.equal(Object.keys(turns).length, 5)
+  assert.equal(Object.keys(turns).length, 6)
 })
 test('file names keep Indian letters and lose what a disk refuses', () => {
   assert.equal(fileName('தினசரி சேமிப்பு', 'Tamil', 'mp4'), 'தினசரி சேமிப்பு (Tamil).mp4')

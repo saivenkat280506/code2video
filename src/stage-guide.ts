@@ -78,6 +78,12 @@ A timeline named tl exists. Do not create one, and do not use GSAP, CSS animatio
 - tl.along(selector, pathSelector, {duration, ease, stagger}, at)          moves shapes along an SVG path, for flows
 - tl.sway(selector, {x, y, rotation, scale, period})         gentle movement that never stops: floating, breathing, swinging
 - tl.spin(selector, {period})                                turns for ever, for wheels and fans
+- tl.camera(selector, {zoom, duration}, at)                  moves in on one part ({x, y} also works); labels keep their size and follow. tl.camera('all', {}, at) moves back
+- tl.stream(pathSelector, {count, size, colour, speed, spread}, at)   endless particles along a centre line, which may be unpainted: blood, ions, electricity, air
+- tl.morph(pathSelector, toPathSelectorOrD, {duration}, at)  one <path> changes into another shape (the second path is hidden): growing, squeezing, splitting open
+- tl.wipe(selector, {from: 'left'|'right'|'top'|'bottom'|'centre', duration}, at)  reveals a drawing, for a cut-away or a build-up
+- tl.burst(selector, {count, colour, duration}, at)          a short flash of rays when something happens ({x, y} also works)
+Use at most one tl.camera move in (and back) or one tl.morph in a scene, and only where the words ask for it.
 props: x, y, scale, scaleX, scaleY, rotation, opacity, width, height, left, top, color, backgroundColor, fill, stroke, transformOrigin.
 ease: linear, power1-4 .in .out .inOut, back.out, elastic.out, bounce.out, expo.out, sine.inOut. "at" is seconds from the scene start, always a number.
 - data-depth="0.3" to "2" on a <g> makes it drift with the camera: small numbers for far things, large for near ones. Use 2 or 3 layers.

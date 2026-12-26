@@ -18,12 +18,16 @@ export const ART_STYLES: Record<ArtStyle, { when: string; draw: string }> = {
     draw: 'An engineer\'s blueprint. Shapes have 4px var(--ink) or var(--soft) outlines and a see-through fill (fill-opacity 0.16 to 0.35); the one part that matters is solid var(--accent). Cut-away views, dashed construction lines and dimension arrows fit well. Draw lines on with tl.draw.',
   },
   glow: {
-    when: 'glowing shapes in the dark; space, energy, light, the body, computers',
+    when: 'glowing shapes in the dark; space, energy, light, computers',
     draw: 'Glowing shapes in the dark. Fill shapes with the g- gradients, add thin light edges, and put class="lift" on the <g> that gives off light. Use a few small particles, and keep large areas dark.',
   },
   folk: {
     when: 'Indian textile and folk painting; farming, seasons, craft, food, history',
     draw: 'An Indian folk painting (block print and Warli). Flat shapes with 4px var(--ink) outlines, and every large shape decorated inside with a row of dots, small triangles or petals. Rhythm by repeating small figures.',
+  },
+  science: {
+    when: 'clean textbook or journal figure; biology, medicine, chemistry, cells, organs and the body',
+    draw: 'A clean scientific figure, as in a good textbook or journal. Accurate, rounded forms, softly shaded with the g- gradients, a soft highlight, and a thin 2 to 3px edge in the -dark shade of the same colour. Membranes and vessels are smooth double lines. Plenty of quiet space, no thick outlines, no decoration.',
   },
 }
 
@@ -54,6 +58,11 @@ export const PALETTES: Record<ArtStyle, Record<string, Colours>> = {
     kalamkari: { bg: '#f6e7c9', ink: '#3a1c14', accent: '#a63a24', soft: '#d9a45b', pop: '#2f5d62' },
     ajrakh: { bg: '#1d2c54', ink: '#fbeedb', accent: '#e06a4c', soft: '#6480c2', pop: '#e9b44c' },
     warli: { bg: '#7b3524', ink: '#fff3e2', accent: '#f7c873', soft: '#a85c42', pop: '#a9d8c8' },
+  },
+  science: {
+    journal: { bg: '#ffffff', ink: '#1d2b3a', accent: '#d65a6f', soft: '#8db6dd', pop: '#2f9e8f' },
+    atlas: { bg: '#f7f4ee', ink: '#24303a', accent: '#c2553d', soft: '#9bb8a8', pop: '#4a6fb0' },
+    microscope: { bg: '#0b1420', ink: '#eaf4fb', accent: '#ff8fa6', soft: '#4a7fb5', pop: '#6fe3c1' },
   },
 }
 export const ART_CHOICES = Object.entries(PALETTES).flatMap(([style, set]) => Object.keys(set).map((name) => `${style}/${name}`))

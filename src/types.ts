@@ -13,7 +13,7 @@ export type Language =
   | 'pa-IN'
   | 'od-IN'
 
-export type ArtStyle = 'paper' | 'poster' | 'blueprint' | 'glow' | 'folk'
+export type ArtStyle = 'paper' | 'poster' | 'blueprint' | 'glow' | 'folk' | 'science'
 export type Layout = 'left' | 'right' | 'top' | 'wide' | 'low'
 
 /** Shared by every scene: an art direction, and colours as #rrggbb that scenes read as CSS variables. */

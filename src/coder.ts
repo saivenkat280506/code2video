@@ -1,3 +1,4 @@
+import { bioDrawing } from './bio.ts'
 import { SARVAM_CODER, artGuide, stageGuide } from './stage-guide.ts'
 import type { Art, ArtRequest, SceneCode, SceneRequest } from './types.ts'
 export function checkCode(code: SceneCode): string[] {
@@ -48,7 +49,7 @@ export function checkCode(code: SceneCode): string[] {
   // A frame cannot be stopped once it is stuck in a loop, so the code may only use tl calls and array methods.
   if (/(^|[^\w$.])(while|for|do)\s*[({]/.test(anim)) problems.push('Remove loops from js; write the tl calls out or use forEach.')
   if (/\bdocument\s*\.\s*write\b/.test(anim)) problems.push('Remove document.write from animation.')
-  if (!/\btl\s*\.\s*(?:from|to|fromTo|draw|count|along)\s*\(/.test(anim)) problems.push('Animation must use the tl timeline.')
+  if (!/\btl\s*\.\s*(?:from|to|fromTo|draw|count|along|camera|stream|morph|wipe|burst)\s*\(/.test(anim)) problems.push('Animation must use the tl timeline.')
   return problems
 }
 type Coder = { chatJson: (x: any) => Promise<Record<string, unknown>> }
@@ -130,15 +131,34 @@ export function symbolFrom(id: string, svg: unknown): string | undefined {
   return `<symbol id="${id}" viewBox="0 0 400 400" overflow="visible">${inner}</symbol>`
 }
 
-/** Draws the video's objects once. A video still works when some, or all, of them fail. */
-export async function drawCast({ cast, look }: ArtRequest, sarvam: Coder): Promise<Art> {
-  const result = await sarvam.chatJson({
-    ...SARVAM_CODER,
-    system: artGuide(look),
-    user: `Draw these objects: ${JSON.stringify(cast)}`,
-  })
+/** The library's drawing with exactly this id. A synonym is left to the model, which was told what to draw. */
+export function readyDrawing(id: string, library: typeof bioDrawing = bioDrawing) {
+  const drawing = library(id)
+  return drawing?.id === id ? drawing : undefined
+}
+
+/**
+ * Draws the video's objects once. A video still works when some, or all, of them fail.
+ * Objects in the library of scientific drawings are taken from it, and only the rest are drawn by the model.
+ */
+export async function drawCast({ cast, look }: ArtRequest, sarvam: Coder, library: typeof bioDrawing = bioDrawing): Promise<Art> {
+  const ready = new Map(
+    cast.flatMap(({ id }) => {
+      const symbol = symbolFrom(id, readyDrawing(id, library)?.svg)
+      return symbol ? [[id, symbol] as const] : []
+    }),
+  )
+  const rest = cast.filter(({ id }) => !ready.has(id))
+  let result: Record<string, unknown> = {}
+  if (rest.length)
+    try {
+      result = await sarvam.chatJson({ ...SARVAM_CODER, system: artGuide(look), user: `Draw these objects: ${JSON.stringify(rest)}` })
+    } catch (error) {
+      if (!ready.size) throw error
+      console.error('Drawings failed:', error instanceof Error ? error.message : error)
+    }
   const symbols = cast.flatMap(({ id }) => {
-    const symbol = symbolFrom(id, result[id])
+    const symbol = ready.get(id) ?? symbolFrom(id, result[id])
     return symbol ? [{ id, symbol }] : []
   })
   if (!symbols.length) throw new Error('The drawings did not come out right.')

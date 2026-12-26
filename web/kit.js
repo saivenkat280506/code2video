@@ -1,5 +1,5 @@
 /**
- * The five art directions: background, heading, labels, light and shade. Scenes bring only their picture,
+ * The six art directions: background, heading, labels, light and shade. Scenes bring only their picture,
  * so every scene of a video belongs together. Keep in step with src/looks.ts and src/stage-guide.ts.
  */
 
@@ -97,6 +97,16 @@ const STYLES = {
 <rect data-depth=".3" x="-104" y="-104" width="1500" height="940" fill="url(#k-buti)"/></svg>`,
     frame: `<svg width="1280" height="720"><defs><pattern id="k-band" width="30" height="36" patternUnits="userSpaceOnUse"><rect width="30" height="36" fill="var(--accent)"/><path d="M0 0L16 18L0 36Z" fill="var(--ink)"/><circle cx="21" cy="0" r="4" fill="var(--pop)"/><circle cx="21" cy="36" r="4" fill="var(--pop)"/><circle cx="6" cy="18" r="3" fill="var(--bg)"/></pattern></defs>
 <rect width="30" height="720" fill="url(#k-band)"/><rect x="30" width="4" height="720" fill="var(--ink)"/><g transform="translate(1280 0) scale(-1 1)"><rect width="30" height="720" fill="url(#k-band)"/><rect x="30" width="4" height="720" fill="var(--ink)"/></g></svg>`,
+  },
+  science: {
+    css: `.lift{filter:drop-shadow(0 8px 10px color-mix(in srgb,#000 16%,transparent))}
+#stage{background:radial-gradient(110% 100% at 50% 40%,var(--bg) 45%,color-mix(in oklab,var(--soft) 13%,var(--bg)))}
+#head h1{font-weight:700}#head i{height:5px;width:72px;border-radius:3px}
+.l-left #panel,.l-right #panel{background:color-mix(in oklab,var(--soft) 10%,var(--bg));box-shadow:inset calc(var(--side)*1px) 0 0 color-mix(in srgb,var(--ink) 16%,transparent)}
+.tag{background:color-mix(in oklab,var(--bg) 92%,var(--soft));color:var(--ink);border:1.5px solid color-mix(in srgb,var(--ink) 24%,transparent);border-radius:8px;font-weight:600}
+#leaders path:first-child{stroke-width:6px}#leaders path:nth-child(2){stroke-width:2px}#leaders circle{r:5px;stroke-width:2px}`,
+    back: `<svg width="1280" height="720"><defs><pattern id="k-graph" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1.4" fill="var(--ink)" fill-opacity=".09"/></pattern></defs>
+<rect data-depth=".3" x="-80" y="-80" width="1440" height="880" fill="url(#k-graph)"/></svg>`,
   },
 }
 

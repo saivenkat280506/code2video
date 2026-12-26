@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile } from 'node:fs/promises'
 import { PAGE_IDS, normaliseStoryboard, plan } from '../src/director.ts'
+import { BIO } from '../src/bio.ts'
+import { readyDrawing } from '../src/coder.ts'
 
 /** Words no other call shares, so only the rule under test can reject a board. */
 let next = 0
@@ -86,4 +88,22 @@ test('the last try also keeps a script that is short or has a plain heading', as
   const reply = { ...board([fresh(6), fresh(6), fresh(6), fresh(6)], { heading: 'Takeaway' }) }
   const made = await plan({ topic: 'x', language: 'en-IN' }, { chatJson: async () => structuredClone(reply) })
   assert.equal(made.scenes.length, 4)
+})
+
+test('a cast object from the library of scientific drawings takes the library description', () => {
+  const cast = [{ id: 'Animal Cell', draw: 'my own cell' }, { id: 'red-blood-cell', draw: '' }, { id: 'needle', draw: 'a sewing needle' }]
+  const made = normaliseStoryboard({ ...english(), cast }, 'en-IN').cast
+  assert.deepEqual(made.map(({ id }) => id), ['animal-cell', 'red-blood-cell', 'needle'])
+  assert.equal(made[0].draw, readyDrawing('animal-cell')!.draw)
+  assert.equal(made[1].draw, readyDrawing('red-blood-cell')!.draw)
+  // A synonym is not the library's id, so this stays what the Director described.
+  assert.equal(made[2].draw, 'a sewing needle')
+})
+
+test('the Director is told the ids of the ready drawings and when to use the science look', async () => {
+  let system = ''
+  await plan({ topic: 'x', language: 'en-IN' }, { chatJson: async (x: any) => ((system ||= x.system), structuredClone(english())) })
+  for (const { id } of BIO) assert.ok(system.includes(id), id)
+  assert.match(system, /science \([^)]*biology, medicine, chemistry[^)]*\): "science\/journal"/)
+  assert.doesNotMatch(system, /glow \([^)]*body/)
 })

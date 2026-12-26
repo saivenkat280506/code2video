@@ -282,6 +282,9 @@ fieldset[hidden] {
 .swatch.glow {
   background: radial-gradient(circle, #ffd9c7 8%, #ff8a5c 24%, #5257c0 48%, #0e1030 74%);
 }
+.swatch.science {
+  background: radial-gradient(circle at 42% 42%, #d65a6f 16%, #f2c4cc 18% 40%, #8db6dd 42% 47%, #fff 49%);
+}
 .swatch.folk {
   background: radial-gradient(circle, #f6e7c9 14%, #a63a24 16% 40%, transparent 42%), repeating-conic-gradient(#3a1c14 0 20deg, #f6e7c9 20deg 40deg);
 }
