@@ -6,6 +6,7 @@ import { createSarvam } from './sarvam.ts'
 import { guess, guesses } from './guesses.ts'
 import { memoryTally } from './limits.ts'
 import { handleApi } from './api.ts'
+import { TEACHES, createTeacher, startTalk } from './teacher.ts'
 import { bodyLimit, handleInputs, isInputPath } from './inputs.ts' // inputs hook
 
 const mime: Record<string, string> = {
@@ -46,6 +47,7 @@ export function createAppServer(options: { apiKey?: string; expressive?: string;
   const apiKey = options.apiKey ?? process.env.SARVAM_API_KEY
   const expressive = options.expressive ?? process.env.SARVAM_EXPRESSIVE_MODEL
   const sarvam = apiKey ? createSarvam({ apiKey, expressive }) : null
+  const teacher = createTeacher({ key: process.env.SARVAM_AGENT_KEY, agent: process.env.SARVAM_AGENT })
   const tally = memoryTally()
   const webRoot = resolve(options.webRoot ?? fileURLToPath(new URL('../web/', import.meta.url)))
   return createServer(async (req, res) => {
@@ -53,7 +55,7 @@ export function createAppServer(options: { apiKey?: string; expressive?: string;
       const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`)
       if (url.pathname.startsWith('/api/')) {
         if (req.method === 'GET' && url.pathname === '/api/status')
-          return send(res, 200, { making: !!sarvam, chat: !!sarvam, ...(sarvam && expressive ? { expressive: true } : {}) }, { 'Content-Type': 'application/json; charset=utf-8' })
+          return send(res, 200, { making: !!sarvam, chat: !!sarvam, ...(sarvam && expressive ? { expressive: true } : {}), ...(teacher ? { teacher: TEACHES } : {}) }, { 'Content-Type': 'application/json; charset=utf-8' })
         if (req.method === 'GET' && url.pathname === '/api/guesses') return send(res, 200, (await guesses(tally)).body, { 'Content-Type': 'application/json; charset=utf-8' })
         if (req.method !== 'POST') return send(res, 405, { error: 'Use POST for API requests.' })
         const expectedPort = String(options.port ?? process.env.PORT ?? 4848)
@@ -85,6 +87,11 @@ export function createAppServer(options: { apiKey?: string; expressive?: string;
         if (url.pathname === '/api/guess') {
           const { status, body: answer } = await guess(body, tally, async () => true)
           return send(res, status, answer, { 'Content-Type': 'application/json; charset=utf-8' })
+        }
+        if (url.pathname === '/api/teacher') {
+          // Your own computer and your own key, so talks are not counted, as with videos.
+          const { status, body: answer } = await startTalk(body, teacher, async () => ({ giveBack: async () => {} }))
+          return send(res, status, answer, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
         }
         if (!sarvam) return send(res, 503, { error: 'SARVAM_API_KEY is not configured.' })
         const result = await (isInputPath(url.pathname) ? handleInputs : handleApi)(url.pathname, body, sarvam) // inputs hook

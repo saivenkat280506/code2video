@@ -5,6 +5,7 @@
 import { WAYS, canSimulate, openSimulation, serious, shown, stepOf } from '/sim-frame.js'
 import { LANGUAGES } from '/languages.js'
 import { problemsIn, stopAt } from '/play-spec.js'
+import { isTeaching, leaveTeacher, offerTeacher } from '/teacher.js'
 
 const $ = (id) => document.getElementById(id)
 const film = $('film'), player = $('player'), slider = $('slider')
@@ -90,6 +91,7 @@ const trouble = (text) => {
 /** True between leaving a stop and the first moment the film moves again. */
 let leaving = false
 function goOn() {
+  leaveTeacher()
   leave()
   leaving = true
   setTimeout(() => (leaving = false), 600)
@@ -402,6 +404,25 @@ function finish() {
 }
 $('replay').onclick = replay
 
+// ---------- The teacher ----------
+
+/** Whether the film was running when the viewer turned to the teacher. */
+let interrupted = false
+/** The film waits, and so does a question with its simulation. */
+function hold() {
+  interrupted = playing
+  if (playing) tell({ do: 'pause' })
+  touches++
+  move(false)
+}
+/** Back to the same place: the film goes on, or the same question is there again. */
+function resume() {
+  if (interrupted && !open) return goOn()
+  if (!open) return
+  move(!calm.matches || phase !== 'ask')
+  if (phase === 'run') glide(open)
+}
+
 // ---------- The page ----------
 
 const filled = () => document.fullscreenElement === film || film.classList.contains('filled')
@@ -425,9 +446,11 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     if (playing) tell({ do: 'pause' })
     move(false)
-  } else if (open) move(!calm.matches || phase !== 'ask')
+  } else if (open && !isTeaching()) move(!calm.matches || phase !== 'ask')
 })
 document.addEventListener('keydown', (event) => {
+  // The teacher's panel is in front of the film and has its own keys.
+  if (isTeaching()) return
   if (event.key === 'Escape' && film.classList.contains('filled')) fill(false)
   if (event.key !== ' ' || event.target.closest('button, a, summary')) return
   event.preventDefault()
@@ -455,6 +478,7 @@ try {
     design = file.design
     film.lang = LANGUAGES[design.language].lang
     $('limits').textContent = design.limits
+    offerTeacher({ play: id, language: design.language, opened: hold, closed: resume })
     await prepare(file)
   } catch (error) {
     giveUp(error.message)

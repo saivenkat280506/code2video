@@ -9,6 +9,7 @@ import type { Counters } from './limits.ts'
 import { isArtStyle } from './looks.ts'
 import { showcaseFrom, type ShowcaseRequest } from './showcase.ts'
 import { spoken, type Design } from './simulate.ts'
+import { startTalk, type Teacher } from './teacher.ts'
 import { adFrom, type AdLine, type AdRequest } from './ad.ts'
 import { translationFrom } from './translate.ts'
 import type { Delivery, Language, Storyboard, TranslatedBoard } from './types.ts'
@@ -20,6 +21,8 @@ type Options = {
   counters: Counters
   /** Where the answers of the listening game are counted. */
   tally?: Tally
+  /** The voice agent of "Ask the teacher", where it is switched on. */
+  teacher?: Teacher
   secret: string | Buffer
   now?: () => number
   limits?: { visitor?: number; daily?: number; total?: number; guests?: number }
@@ -27,7 +30,7 @@ type Options = {
 const json = (status: number, body: unknown) => ({ status, body })
 const expired = 'This video has expired. Create it again.'
 const paused = 'Video making is paused right now. The samples below still play.'
-type QuotaResult = { refund: () => Promise<void> } | { response: ReturnType<typeof json> }
+type QuotaResult = { refund: () => Promise<void>; giveBack: () => Promise<void> } | { response: ReturnType<typeof json> }
 function canonical(value: any): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`
   if (value && typeof value === 'object')
@@ -264,6 +267,10 @@ async function reserveQuota(
     return { response: json(503, { error: config.paused }) }
   }
   return {
+    /** Gives this use back when it cost nothing at all, however often that happens. */
+    async giveBack() {
+      await Promise.allSettled(acquired.map((key) => options.counters.give(key)))
+    },
     /**
      * Gives this use back after a failure. Only a few times a day, because the calls before a failure were paid for:
      * without a limit, a request that always fails could spend the owner's credits for ever.
@@ -298,6 +305,28 @@ export async function handlePublic(path: string, body: any, context: Context, op
     // Each clip counts once a day for a visitor. The daily limit keeps a script from filling the store.
     return guess(body, options.tally, async (clip) =>
       (await options.counters.take(`guess:${visitor}:${clip}`, 1, 86400)) && (await options.counters.take(`guess:${dayAt(now)}:daily`, 5000, 86400)))
+  }
+  if (path === '/api/teacher') {
+    const talks = { visitor: 2, daily: 20, total: 80, guests: 10, ...options.limits }
+    const quota = {
+      prefix: 'public:talk',
+      visitorLimit: talks.visitor,
+      dailyLimit: talks.daily,
+      totalLimit: talks.total,
+      refused: [
+        `You have talked with the teacher ${talks.visitor === 1 ? 'once' : `${talks.visitor} times`} today. Come back tomorrow. The film still works.`,
+        'The teacher has no more talks for now. The film still works.',
+      ] as [string, string],
+      paused: 'The teacher is not available now. The film still works.',
+    }
+    return startTalk(body, options.teacher, async () => {
+      // As with videos, a guest first uses the talks kept for the private link.
+      if (context.guest) {
+        const kept = await reserveQuota(options, now, context, { ...quota, prefix: 'guest:talk', visitorLimit: talks.guests, dailyLimit: talks.guests, totalLimit: talks.guests })
+        if (!('response' in kept) || kept.response.status !== 429) return kept
+      }
+      return reserveQuota(options, now, context, quota)
+    })
   }
   if (path === '/api/chat') {
     try {

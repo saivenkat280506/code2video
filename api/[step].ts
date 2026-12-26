@@ -3,6 +3,7 @@ import { createSarvam } from '../src/sarvam.ts'
 import { guesses } from '../src/guesses.ts'
 import { createCounters, createTally, memoryCounters, memoryTally } from '../src/limits.ts'
 import { handlePublic, isGuest } from '../src/public.ts'
+import { TEACHES, createTeacher } from '../src/teacher.ts'
 import { bodyLimit } from '../src/inputs.ts' // inputs hook
 
 export const maxDuration = 60
@@ -24,6 +25,8 @@ const guestIn = (request: Request) => isGuest(request.headers.get('x-guest-code'
 /** Preview copies sit behind the owner's Vercel login, so counting inside one server is enough there. Never used on the public site. */
 const previewCounters = process.env.VERCEL_ENV === 'preview' ? memoryCounters() : undefined
 const previewTally = previewCounters && memoryTally()
+
+const teacherHere = () => createTeacher({ key: process.env.SARVAM_AGENT_KEY, agent: process.env.SARVAM_AGENT })
 
 function tallyHere() {
   const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL
@@ -51,6 +54,7 @@ export async function GET(request: Request) {
     chat: making && !!process.env.CHATS_PER_VISITOR && !!process.env.CHATS_PER_DAY && !!process.env.CHATS_TOTAL,
     ...(making && process.env.SARVAM_EXPRESSIVE_MODEL ? { expressive: true } : {}),
     ...(making && guestIn(request) ? { guest: true } : {}),
+    ...((store || previewCounters) && teacherHere() ? { teacher: TEACHES } : {}),
   })
 }
 
@@ -63,7 +67,11 @@ export async function POST(request: Request) {
   const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL
   const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN
   const counters = url && token ? createCounters({ url, token }) : previewCounters
-  if (!apiKey || !counters)
+  const teacher = path === '/api/teacher' ? teacherHere() : undefined
+  if (path === '/api/teacher' && (!teacher || !counters)) return reply(503, { error: 'The teacher is not available now. The film still works.' })
+  // The teacher has a key of its own, and works without the other one.
+  const secretKey = teacher ? process.env.SARVAM_AGENT_KEY : apiKey
+  if (!secretKey || !counters)
     return reply(503, { error: 'Video making is not switched on yet. The samples below still play.' })
   const contentType = request.headers.get('content-type') ?? ''
   if (!contentType.toLowerCase().startsWith('application/json'))
@@ -112,6 +120,12 @@ export async function POST(request: Request) {
     daily: positive('CHATS_PER_DAY', 400),
     total: positive('CHATS_TOTAL', 3000),
   }
+  const talkLimits = {
+    visitor: positive('TALKS_PER_VISITOR', 2),
+    daily: positive('TALKS_PER_DAY', 20),
+    total: positive('TALKS_TOTAL', 80),
+    guests: positive('GUEST_TALKS', 10),
+  }
   try {
     const result = await handlePublic(
       path,
@@ -123,15 +137,17 @@ export async function POST(request: Request) {
         guest: guestIn(request),
       },
       {
-        sarvam: createSarvam({ apiKey, expressive: process.env.SARVAM_EXPRESSIVE_MODEL }),
+        sarvam: apiKey ? createSarvam({ apiKey, expressive: process.env.SARVAM_EXPRESSIVE_MODEL }) : undefined,
+        teacher,
         counters,
         tally: tallyHere(),
-        secret: createHmac('sha256', apiKey).update('code2video-public-ticket-v1').digest(),
-        limits: path === '/api/chat' ? chatLimits : limits,
+        secret: createHmac('sha256', secretKey).update('code2video-public-ticket-v1').digest(),
+        limits: teacher ? talkLimits : path === '/api/chat' ? chatLimits : limits,
       },
     )
     return reply(result.status, result.body)
   } catch {
+    if (teacher) return reply(503, { error: 'The teacher is not available now. The film still works.' })
     return reply(503, { error: 'Video making is paused right now. The samples below still play.' })
   }
 }

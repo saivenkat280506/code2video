@@ -57,12 +57,14 @@
         <div id="marks"></div>
       </div>
       <output id="time">0:00</output>
+      <button type="button" class="ask-teacher" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Ask the teacher</span></button>
       <button id="full" type="button" aria-label="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
     </div>
 
     <div id="idle" class="idle">
       <p id="idle-say">Press play. The film stops by itself.</p>
       <ol id="idle-stops"></ol>
+      <button type="button" class="ask-teacher" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Ask the teacher</span></button>
     </div>
 
     <div id="side" class="side" inert>
@@ -79,6 +81,7 @@
       </div>
       <div class="acts">
         <button id="next" type="button" class="skip">Skip</button>
+        <button type="button" class="ask-teacher" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Ask the teacher</span></button>
         <div id="after" class="after" hidden>
           <button id="replay" type="button" class="all">Replay</button>
           <a id="open-sim" href="/simulations">Open the full simulation</a>
@@ -99,6 +102,37 @@
       </div>
       <ol id="results" class="results" hidden></ol>
     </div>
+
+    <dialog id="teacher" class="teacher" aria-labelledby="teacher-title" data-phase="ready">
+      <header>
+        <h2 id="teacher-title">Ask the teacher</h2>
+        <span id="teacher-left" class="left"></span>
+      </header>
+      <div class="talker">
+        <div id="teacher-orb" class="orb" aria-hidden="true"><i></i><i></i><i></i></div>
+        <p id="teacher-state" class="state"></p>
+        <p id="teacher-message" class="message"></p>
+        <label class="language" for="teacher-language"><span>Language</span><select id="teacher-language"></select></label>
+      </div>
+      <div class="words">
+        <div class="ideas">
+          <p>Say it aloud, in your own words. You can interrupt the answer. For example:</p>
+          <ul>
+            <li>Why does a narrow artery raise the pressure?</li>
+            <li>What happens when I run?</li>
+            <li>What does the heart do between two beats?</li>
+          </ul>
+        </div>
+        <div id="teacher-log" class="log" role="group" aria-label="What was said" tabindex="0"></div>
+      </div>
+      <p class="warning">Your voice goes to Sarvam to answer you. Do not share personal details.</p>
+      <div class="ways">
+        <button id="teacher-start" type="button" class="all">Start talking</button>
+        <button id="teacher-mute" type="button" class="skip" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Mute</span></button>
+        <button id="teacher-back" type="button" class="skip">Back to the film</button>
+      </div>
+      <p id="teacher-say" class="unseen" role="status"></p>
+    </dialog>
   </section>
 
   <section class="how" aria-labelledby="how-title">
@@ -109,6 +143,7 @@
       <li><b>Only what was tested is shown.</b> While you watch, Self Review runs every experiment. If one does not do what the film says, its question is left out.</li>
     </ol>
     <p id="limits" class="status"></p>
+    <p id="teacher-privacy" class="status" hidden><b>Ask the teacher:</b> the microphone opens only after you press Start talking, and closes when the talk ends. Your voice goes to Sarvam, whose voice agent answers. This site stores neither the sound nor the words, but Sarvam may keep a record of the talk that the maker of this site can open. The teacher is an AI and can be wrong. It is not a doctor.</p>
   </section>
 </main>
 <footer>

@@ -26,6 +26,7 @@ Code2Video writes a narrated video as code, and your browser plays it. No video 
 - **A picture that feels the voice:** with the expressive voice, the page measures the recording and moves the picture with it. A frightened line dims it and moves in, a shout shakes it. Each language has its own recording, so each one moves in its own way. The download has it too, and it stays still for people who ask for less motion.
 - **It listens to its own acting:** a whisper or a shout that does not measure like one is recorded once more, and the better take stays.
 - **Play the video:** a [playable video](https://code2video-inky.vercel.app/play) stops by itself and asks what happens next. The picture opens into the live simulation, you guess and move one slider, and the film goes on from the same place. A question is only asked if Self Review proved its answer on your device. In the first one, about the heart, Sarvam's models made the script, the voice and the first scene; the other four pictures were redrawn by hand.
+- **Ask the teacher:** on the same page, press a button and the film waits while you talk aloud with a voice agent on Sarvam Voice Agents. It answers by voice in any of the 11 languages, and you can interrupt it. Then the film goes on from the same place.
 - **Ask, predict, try:** in the [Simulation Lab](https://code2video-inky.vercel.app/simulations) a question becomes a simulation with sliders, meters and three experiments. Sarvam 105B plans it and GLM on Token Factory writes it as code. Self Review then runs every experiment and checks that the meter really goes the way the answer says. An experiment that does not is sent back, or left out.
 - **Simulations to touch:** the same page opens on a live water tank, wind tunnel, ink and a murmuration of birds in three dimensions, worked out on the viewer's own device, with controls and live measurements. A finger moves them, or a voice clip does: its loudness, pitch and breath are the numbers that push them. A clip can be recorded with its sound.
 - **3D product films:** on the [3D showcase](https://code2video-inky.vercel.app/showcase) you describe a product and GLM on Token Factory writes it as data: shapes, colours and finishes, never code. It turns in studio light in your browser and is saved as an MP4. You can also open your own `.glb` model, which stays on your device.
@@ -33,7 +34,7 @@ Code2Video writes a narrated video as code, and your browser plays it. No video 
 - **Science figures:** a science look, 30 drawings of cells, organs and molecules made for this project, and motion for them: a camera that zooms into a part, flowing particles, shapes that change into each other and cut-aways.
 - **Your look, your voice:** six art directions, and narration in your own voice if you agree to it.
 
-## Nine Sarvam products, each with a job
+## Ten Sarvam products, each with a job
 
 | Sarvam product | Its job here | Code |
 |---|---|---|
@@ -46,6 +47,7 @@ Code2Video writes a narrated video as code, and your browser plays it. No video 
 | **Dictate** | Turns a spoken topic into a clean sentence | [`inputs.ts`](src/inputs.ts) |
 | **Document AI** | Reads a photo or PDF page | [`inputs.ts`](src/inputs.ts) |
 | **Content Studio** (instant voice cloning) | Narrates in your own voice. The clip is not saved as a voice | [`inputs.ts`](src/inputs.ts) |
+| **Voice Agents** (Samvaad) | The teacher you talk with while the film waits | [`teacher.ts`](src/teacher.ts), [`teacher.js`](web/teacher.js) |
 
 ## How it works
 
@@ -77,6 +79,7 @@ Self Review looks for blank scenes, broken code, tiny or overlapping text, text 
 | [`feel.js`](web/feel.js) | Measures the voice, moves the picture with it, and tells when a take missed its feeling |
 | [`simulate.ts`](src/simulate.ts), [`maker.js`](web/maker.js), [`sim-worker.js`](web/sim-worker.js) | A question becomes a tested simulation: the plan and the code, the page, and Self Review |
 | [`play.js`](web/play.js), [`play-spec.js`](web/play-spec.js), [`plays`](web/plays) | The playable video: the page, what one may contain, and the ready ones |
+| [`teacher.ts`](src/teacher.ts), [`teacher.js`](web/teacher.js), [`teacher-agent.js`](web/teacher-agent.js) | "Ask the teacher": the server's request for a one-time link, the panel, and the talk on Sarvam's SDK |
 | [`showcase.ts`](src/showcase.ts), [`showcase-spec.js`](web/showcase-spec.js), [`showcase-stage.js`](web/showcase-stage.js) | The 3D showcase: the request, what a product may be made of, and the studio |
 | [`ad.ts`](src/ad.ts), [`showcase-ad-spec.js`](web/showcase-ad-spec.js), [`showcase-talk.js`](web/showcase-talk.js) | Talking ads: the words and their check, the timing, and the page. [`save-ad.mjs`](scripts/save-ad.mjs) keeps one as a ready ad |
 | [`bio.ts`](src/bio.ts) | The science drawings |
@@ -117,6 +120,7 @@ The code in this repository was written from 25 December 2026, with one exceptio
 - Code written by the AI runs in a sandboxed frame. It cannot use the network or read the page.
 - Your Sarvam key stays on the server side and is never sent to the browser.
 - Topics, scripts, recordings and pages are sent to Sarvam. Document AI keeps an uploaded page for up to 8 days.
+- In "Ask the teacher" the microphone opens only after you press Start talking. Your voice goes from your browser straight to Sarvam, over a link that works once. This site stores neither the sound nor the words; Sarvam may keep a record of the talk that the owner of the agent can open. A talk ends by itself after 110 seconds, after 20 seconds of silence, or when the page is hidden.
 - Your own voice is used only after you tick a box to agree. The clip stays in your browser tab and is sent with each scene; no voice is saved.
 
 ## The web version
@@ -126,11 +130,14 @@ The site has Code2Video, its demos and a small chat.
 Strangers must not be able to spend the project's Sarvam credits, so the server checks every request:
 
 - 3 videos and 20 chat messages per visitor per day, 40 videos and 400 messages in total per day, and 300 videos and 3,000 messages overall. Each number is a setting.
+- 2 talks with the teacher per visitor per day, 20 a day and 80 overall, counted separately (`TALKS_PER_VISITOR`, `TALKS_PER_DAY`, `TALKS_TOTAL`; `GUEST_TALKS` for the private link, 10). If Sarvam gives no link, the talk is not counted.
 - Each script comes with a signed ticket. The server only voices and codes the scenes it wrote for that ticket.
 - Visitor addresses are never stored, only a code that changes every day.
 - If the limits cannot be checked, no video is made.
 
 To run your own copy, deploy this repository to Vercel, add an Upstash Redis store, and set `SARVAM_API_KEY`.
+
+"Ask the teacher" needs two more settings: `SARVAM_AGENT_KEY`, and `SARVAM_AGENT` as `org/workspace/app`. The agent must have a committed version, allow the 11 languages, and should have its own time limit (ours stops at two minutes), because the page's limit is only as good as the browser that keeps it. Without both settings the button is not shown.
 
 ## Known limits
 
@@ -141,6 +148,6 @@ To run your own copy, deploy this repository to Vercel, add an Upstash Redis sto
 
 ## Licence and credits
 
-The 3D showcase uses [three.js](https://threejs.org) (MIT), kept in [`web/vendor/three`](web/vendor/three) with its licence.
+The 3D showcase uses [three.js](https://threejs.org) (MIT), kept in [`web/vendor/three`](web/vendor/three) with its licence. "Ask the teacher" uses Sarvam's [Voice Agents SDK](https://www.npmjs.com/package/@sarvam/voice-agents-sdk) (MIT), kept in [`web/vendor/sarvam-voice`](web/vendor/sarvam-voice) with its licence and a list of our changes.
 
 Code2Video is [MIT](LICENSE). Its letters are [Anek](https://github.com/EkType/Anek) by Ek Type, under the [SIL Open Font License](web/fonts/ANEK-LICENSE.txt).
