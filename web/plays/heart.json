@@ -1,0 +1,10 @@
+{
+  "id": "heart",
+  "title": "Why your heart works so hard",
+  "sample": "heart-play",
+  "sim": "heart",
+  "moments": [
+    { "after": 2, "experiment": 1, "control": "narrow", "ask": "The arteries get 15% narrower. What happens to the highest pressure?", "hint": "The heart still has to push the blood through.", "from": [28, 28] },
+    { "after": 3, "experiment": 0, "control": "rate", "ask": "At 2 times the heart rate, what happens to the blood pumped a minute?", "hint": "Each beat now has less time.", "from": [71, 54] }
+  ]
+}

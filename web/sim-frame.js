@@ -82,3 +82,20 @@ export async function openSimulation({ design, code }, room, hear, signal) {
     },
   }
 }
+
+// ---------- What the pages that show a simulation share ----------
+
+export const WAYS = { up: 'Goes up', same: 'Stays the same', down: 'Goes down' }
+/** Problems that make a simulation useless or untrue. Others are small flaws. */
+export const serious = (problem) => /not a number|too slow|almost blank|nothing moves|changes nothing|did not answer|could not start|^error/.test(problem)
+export const shown = (value) => {
+  const size = Math.abs(value)
+  return value.toLocaleString('en-IN', { maximumFractionDigits: size >= 100 ? 0 : size >= 10 ? 1 : 2 })
+}
+
+/** A round step for a slider, small enough that its start value is one of the stops. */
+export const stepOf = ({ min, max, start }) => {
+  const steps = [10, 5, 2, 1, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01].filter((step) => (max - min) / step >= 20)
+  const fits = (value, step) => Math.abs(value / step - Math.round(value / step)) < 1e-6
+  return steps.find((step) => fits(start - min, step) && fits(max - min, step)) ?? 'any'
+}

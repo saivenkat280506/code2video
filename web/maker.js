@@ -2,29 +2,15 @@
 import { guestHeaders } from '/guest.js'
 import { languageButtons, languagesOf } from '/langs.js'
 import { LANGUAGES, codeOf } from '/languages.js'
-import { canSimulate, openSimulation } from '/sim-frame.js'
+import { WAYS, canSimulate, openSimulation, serious, shown, stepOf } from '/sim-frame.js'
 
 const $ = (id) => document.getElementById(id)
 const ATTEMPTS = 3
-const WAYS = { up: 'Goes up', same: 'Stays the same', down: 'Goes down' }
-/** Problems that make a simulation useless or untrue. Others are small flaws. */
-const serious = (problem) => /not a number|too slow|almost blank|nothing moves|changes nothing|did not answer|could not start|^error/.test(problem)
 const score = (problems) => problems.length + 10 * problems.filter(serious).length
 const element = (tag, props = {}, ...children) => {
   const made = Object.assign(document.createElement(tag), props)
   made.append(...children)
   return made
-}
-const shown = (value) => {
-  const size = Math.abs(value)
-  return value.toLocaleString('en-IN', { maximumFractionDigits: size >= 100 ? 0 : size >= 10 ? 1 : 2 })
-}
-
-/** A round step for a slider, small enough that its start value is one of the stops. */
-const stepOf = ({ min, max, start }) => {
-  const steps = [10, 5, 2, 1, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01].filter((step) => (max - min) / step >= 20)
-  const fits = (value, step) => Math.abs(value / step - Math.round(value / step)) < 1e-6
-  return steps.find((step) => fits(start - min, step) && fits(max - min, step)) ?? 'any'
 }
 
 let run, live, language = 'en-IN'

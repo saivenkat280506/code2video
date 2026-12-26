@@ -17,6 +17,7 @@ if (parent !== window) document.documentElement.classList.add('framed')
 const query = new URLSearchParams(location.search)
 if (query.get('demo') === '1') document.documentElement.classList.add('demo')
 if (query.get('demo') === '1' && query.get('hero') === '1') document.documentElement.classList.add('hero')
+if (query.get('demo') === '1' && query.get('film') === '1') document.documentElement.classList.add('hero', 'film')
 </script>
 </head>
 <body>

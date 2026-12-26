@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playable video: a film you can change</title>
+<meta name="description" content="The video stops and asks what happens next. Guess, move one slider, see the result, and the film goes on.">
+<meta name="theme-color" content="#f5f5f5">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Playable video: a film you can change">
+<meta property="og:description" content="The video stops and asks what happens next. Guess, move one slider, see the result, and the film goes on.">
+<meta property="og:url" content="https://code2video-inky.vercel.app/play">
+<meta property="og:image" content="https://code2video-inky.vercel.app/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23161616'/%3E%3Cpath d='M12 10 7 16l5 6M20 10l5 6-5 6' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/demo.css">
+<link rel="stylesheet" href="/simulations.css">
+<link rel="stylesheet" href="/play.css">
+<link rel="stylesheet" href="/sarvam-theme.css">
+</head>
+<body class="sims play">
+<header class="topbar">
+  <a class="brand" href="/" aria-label="Code2Video home"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Code2Video</span></a>
+  <nav aria-label="Main">
+    <a class="nav-link" href="/demo">Demos</a>
+    <a class="nav-link" href="/play" aria-current="page">Playable</a>
+    <a class="nav-link" href="/voices">Voice Lab</a>
+    <a class="nav-link" href="/simulations">Simulations</a>
+    <a class="nav-link" href="/showcase">3D showcase</a>
+    <a class="make-own" href="/video.html">Make a video</a>
+  </nav>
+</header>
+
+<main>
+  <div class="intro">
+    <h1 id="title">Playable video</h1>
+    <p class="lede" id="lede">The video stops and asks you. Change it and see.</p>
+    <div id="picks" class="langs small" role="group" aria-label="Playable videos" hidden></div>
+  </div>
+
+  <section id="film" class="film" data-view="film" aria-label="Playable video">
+    <div id="picture" class="picture">
+      <iframe id="player" title="The video" allow="autoplay; fullscreen"></iframe>
+      <div id="sim" class="sim"></div>
+      <button id="tap" class="tap" type="button" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+      <p id="trouble" class="trouble" role="status"></p>
+    </div>
+
+    <div class="bar">
+      <button id="play" type="button" aria-label="Play" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.5v15l12.5-7.5z"/><path class="i-pause" d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg></button>
+      <div class="line">
+        <input id="line" type="range" min="0" max="1" step="0.1" value="0" aria-label="Place in the video" disabled>
+        <div id="marks"></div>
+      </div>
+      <output id="time">0:00</output>
+      <button id="full" type="button" aria-label="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+    </div>
+
+    <div id="idle" class="idle">
+      <p id="idle-say">Press play. The film stops by itself.</p>
+      <ol id="idle-stops"></ol>
+    </div>
+
+    <div id="side" class="side" inert>
+      <div id="asking">
+        <p id="count" class="count"></p>
+        <h2 id="question" tabindex="-1"></h2>
+        <p id="hint" class="hint"></p>
+        <div id="guesses" class="guesses" role="group" aria-label="Your guess"></div>
+        <div id="verdict" class="verdict" aria-live="polite"></div>
+      </div>
+      <div id="ending" hidden>
+        <h2 id="score" tabindex="-1"></h2>
+        <p id="score-say" class="hint"></p>
+      </div>
+      <div class="acts">
+        <button id="next" type="button" class="skip">Skip</button>
+        <div id="after" class="after" hidden>
+          <button id="replay" type="button" class="all">Replay</button>
+          <a id="open-sim" href="/simulations">Open the full simulation</a>
+          <a href="/video.html">Make your own video</a>
+        </div>
+      </div>
+    </div>
+
+    <div id="under" class="under" inert>
+      <div id="trying">
+        <label class="slide" for="slider"><span><b id="slider-name"></b><output id="slider-value" for="slider"></output></span>
+          <span class="rail"><i id="target" aria-hidden="true"></i><input id="slider" type="range"></span></label>
+        <div class="compare" id="compare">
+          <p><b id="meter-name"></b><span id="now"></span></p>
+          <div class="row"><span id="label-before"></span><i><i id="bar-before"></i></i><b id="value-before"></b></div>
+          <div class="row two-tone"><span id="label-after"></span><i><i id="bar-after"></i></i><b id="value-after"></b></div>
+        </div>
+      </div>
+      <ol id="results" class="results" hidden></ol>
+    </div>
+  </section>
+
+  <section class="how" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <ol>
+      <li><b>The film explains, then stops.</b> The picture you are watching opens into a live simulation of the same thing.</li>
+      <li><b>You guess and change it.</b> One slider moves, and the numbers are measured from the model while it runs on your device.</li>
+      <li><b>Only what was tested is shown.</b> While you watch, Self Review runs every experiment. If one does not do what the film says, its question is left out.</li>
+    </ol>
+    <p id="limits" class="status"></p>
+  </section>
+</main>
+<footer>
+  <span>Made with Code2Video. The voice is AI-generated.</span>
+  <a href="https://github.com/saivenkat280506/code2video">View the source on GitHub <span aria-hidden="true">↗</span></a>
+</footer>
+<script type="module" src="/play.js"></script>
+</body>
+</html>

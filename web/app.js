@@ -10,6 +10,8 @@ const params = new URLSearchParams(location.search)
 const demoMode = params.get('demo') === '1'
 /** Only the picture, for a frame on the home page: silent until the page around it asks for sound. */
 const hero = demoMode && params.get('hero') === '1'
+/** Only the picture too, but with its voice. The page around it has the controls, and may ask for stops (see play.js). */
+const filmed = demoMode && !hero && params.get('film') === '1'
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 /** Sarvam Harness sets this to run the page inside the app; on its own, the page talks to the local server. */
 const host = globalThis.code2videoHost
@@ -664,7 +666,7 @@ for (const radio of $('form').elements.voice) radio.addEventListener('change', n
 
 // download hook: a video file, made in this browser. Not in the picture on the home page or inside the harness app.
 let showDownload
-if (!hero && !host)
+if (!hero && !filmed && !host)
   import('./download.js').then(({ setupDownload }) => {
     showDownload = setupDownload({
       title: $('title'),
@@ -774,7 +776,7 @@ if (demoMode) {
   $('samples').hidden = true
   const sample = params.get('sample')
   // Let the normal player setup below add its audio element before the sample starts.
-  if (sample && /^[a-z0-9-]+$/.test(sample)) queueMicrotask(() => (hero ? playHero(sample) : playDemo(sample)))
+  if (sample && /^[a-z0-9-]+$/.test(sample)) queueMicrotask(() => (hero ? playHero(sample) : filmed ? playFilm(sample) : playDemo(sample)))
 } else if (!host) {
   samples()
     .then((list) => {
@@ -798,7 +800,7 @@ if (demoMode) {
 
 /** Tells the demos page which language and voice play, because a version may be missing. Says nothing while another one is on its way. */
 function tellVoice() {
-  if (!demoMode || hero || !film?.shown || parent === window) return
+  if (!demoMode || hero || filmed || !film?.shown || parent === window) return
   const { language } = film.shown.board
   if (film.wanted !== keyOf(language, voiceOf(film.shown))) return
   parent.postMessage({ code2video: 'voice', sample: film.sample, lang: LANGUAGES[language].lang, voice: voiceOf(film.shown) }, location.origin)
@@ -946,6 +948,7 @@ async function play() {
     // Another language took over before the sound began.
     if (error.name === 'AbortError') return
     if (hero) hush()
+    else if (filmed) report('blocked')
     else status('Your browser blocked the sound. Tap play again.', true)
   }
 }
@@ -975,8 +978,10 @@ function tick() {
   ticking = !!video && (playing() || !!turning)
   if (!ticking) return
   if (silent.on && silent.going && now() >= video.length) seek(0)
+  if (filmed) atStop()
   draw()
   if (performance.now() - told > 500) tell()
+  if (filmed) report('time')
   requestAnimationFrame(tick)
 }
 function go() {
@@ -1059,6 +1064,44 @@ async function playHero(sample) {
   })
 }
 
+// ---------- A film that stops (see play.js) ----------
+
+/** Moments, in seconds, at which the film pauses by itself. `passed` is the last moment that was played or chosen. */
+let stops = [],
+  passed = 0
+const report = (is, more) => parent.postMessage({ code2video: 'film', is, t: poster === undefined ? now() : posterFor, playing: playing(), ...more }, location.origin)
+function atStop() {
+  const t = now(),
+    stop = stops.find((s) => s > passed && s <= t)
+  // A sound may start again a little before the place where it was put.
+  passed = Math.max(passed, t)
+  if (stop === undefined) return
+  pause()
+  passed = stop
+  seek(stop)
+  report('stop', { t: stop })
+}
+async function playFilm(sample) {
+  window.addEventListener('message', ({ source, origin, data }) => {
+    // Scenes send messages here as well.
+    if (source !== parent || parent === window || origin !== location.origin || data?.code2video !== 'film') return
+    if (data.do === 'stops') stops = data.stops
+    if (!film?.shown) return
+    if (data.do === 'play') play()
+    if (data.do === 'pause') pause()
+    if (data.do === 'seek') {
+      poster = undefined
+      passed = Math.min(Math.max(0, data.t), video.length - 0.05)
+      seek(passed)
+    }
+  })
+  for (const event of ['play', 'pause', 'seeked', 'ended']) $('sound').addEventListener(event, () => video && report(event === 'ended' ? 'ended' : 'time'))
+  await playSample(sample, params.get('lang'), params.get('voice'))
+  if (!film?.shown) return report('failed')
+  const { board } = film.shown
+  report('ready', { language: board.language, length: video.length, scenes: video.scenes.map(({ start, length }) => ({ start, length })) })
+}
+
 document.body.append(element('audio', { id: 'sound', preload: 'auto' }))
 $('sound').addEventListener('play', () => {
   $('big-play').hidden = true
@@ -1079,7 +1122,8 @@ $('sound').addEventListener('ended', () => {
     seek(0)
     return play()
   }
-  $('big-play').hidden = false
+  // The page around a film says what comes next.
+  $('big-play').hidden = filmed
 })
 $('play').onclick = $('big-play').onclick = toggle
 

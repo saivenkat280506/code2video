@@ -702,6 +702,10 @@ pre {
 .hero #big-play {
   display: none;
 }
+/* A film shows its button for the first tap: a tap inside the player always lets it speak. */
+.hero.film #big-play:not([hidden]) {
+  display: grid;
+}
 .hero #screen {
   width: min(100vw, calc(100vh * 16 / 9));
   border-radius: 0;
