@@ -1,0 +1,63 @@
+{
+ "en": {
+  "plan": "Read the story aloud in class, pausing after each part. Ask the children why the little seed was scared in the dark soil. Then talk about the friendly root that said it was only holding space, and the worm that brought news of wet earth. End by asking what the dark really was: not a monster, but a quiet home for roots and worms. Finish with the last line: now the seed sleeps without fear.",
+  "quiz": [
+   {
+    "question": "Why was the little seed scared?",
+    "options": [
+     "It thought the dark would eat it",
+     "It thought the root would push it",
+     "It thought the worm would bite it",
+     "It thought the rain would wash it away"
+    ],
+    "answer": 0,
+    "reason": "The script says the seed thought the dark would eat it."
+   },
+   {
+    "question": "Where did the little seed hide?",
+    "options": [
+     "In the dark soil",
+     "Under a green leaf",
+     "Inside a flower",
+     "On a cold stone"
+    ],
+    "answer": 0,
+    "reason": "The script says it hid in the dark soil."
+   },
+   {
+    "question": "What did the friendly root say it was doing?",
+    "options": [
+     "Eating the seed",
+     "Only holding space",
+     "Digging a deep tunnel",
+     "Bringing the rain"
+    ],
+    "answer": 1,
+    "reason": "The script says the root said it was only holding space."
+   },
+   {
+    "question": "What news did the worm bring?",
+    "options": [
+     "News of dry sand",
+     "News of bright sun",
+     "News of wet earth",
+     "News of cold wind"
+    ],
+    "answer": 2,
+    "reason": "The script says the worm brought news of wet earth."
+   },
+   {
+    "question": "What was the dark really, as the story says?",
+    "options": [
+     "A monster",
+     "A quiet home for roots and worms",
+     "An empty hole",
+     "A cold river"
+    ],
+    "answer": 1,
+    "reason": "The script says the dark was not a monster but a quiet home for roots and worms."
+   }
+  ],
+  "homework": "Draw a small picture of the little seed in the dark soil with the friendly root and the worm. Under it, write two short lines: one about why the seed was scared, and one about why it now sleeps without fear."
+ }
+}

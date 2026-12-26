@@ -732,6 +732,7 @@ form.closed > div {
   --good: #1b7a43;
   --good-soft: #e9f6ee;
   margin-top: 18px;
+  scroll-margin-top: 16px;
 }
 #lesson h3 {
   font-size: 15px;

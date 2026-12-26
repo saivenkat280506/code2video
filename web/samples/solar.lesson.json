@@ -1,0 +1,63 @@
+{
+ "en": {
+  "plan": "Play the video once and ask students to watch what happens to the light from the sun. Then read the four lines together and explain the three simple steps: the panel turns light into electricity, the battery stores it, and the battery gives out power when the sun goes down. Ask students to name one thing in the home that runs on this power, like the fan. Close by asking why solar power is clean and never runs out, and end with a quick oral check of the quiz questions.",
+  "quiz": [
+   {
+    "question": "What does the panel turn light into?",
+    "options": [
+     "Electricity",
+     "Water",
+     "Sound",
+     "Wind"
+    ],
+    "answer": 0,
+    "reason": "The script says the panel turns light into electricity."
+   },
+   {
+    "question": "Where does the panel store the electricity?",
+    "options": [
+     "In the fan",
+     "In the battery",
+     "In the sun",
+     "In the bill"
+    ],
+    "answer": 1,
+    "reason": "The script says it stores this in the battery."
+   },
+   {
+    "question": "What happens when the sun goes down?",
+    "options": [
+     "The sun gives more light",
+     "The panel stops working forever",
+     "The battery gives out power",
+     "The bill goes up"
+    ],
+    "answer": 2,
+    "reason": "The script says when the sun goes down, the battery gives out power."
+   },
+   {
+    "question": "Which thing starts to spin when the battery gives out power?",
+    "options": [
+     "The panel",
+     "The sun",
+     "The battery",
+     "The fan"
+    ],
+    "answer": 3,
+    "reason": "The script says the battery gives out power and the fan starts to spin."
+   },
+   {
+    "question": "What does solar power do to your bill?",
+    "options": [
+     "It cuts your bill",
+     "It doubles your bill",
+     "It adds a new bill",
+     "It keeps the bill the same"
+    ],
+    "answer": 0,
+    "reason": "The script says solar power cuts your bill."
+   }
+  ],
+  "homework": "Draw three simple boxes in your notebook: the panel, the battery and the fan. Draw arrows to show how light from the sun becomes electricity in the panel, is stored in the battery, and then makes the fan spin when the sun goes down. Write one line under your drawing saying why solar power is clean and never runs out."
+ }
+}

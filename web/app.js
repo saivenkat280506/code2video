@@ -376,7 +376,7 @@ const keyOf = (language, voice) => `${language} ${voice}`
 /** Whether this page can make a new language. An app around it says so when it can pass the translation on. */
 const canTranslate = !demoMode && (!host || !!host.translates)
 
-function openFilm(original, { sample, listed = [], expressive = [] } = {}) {
+function openFilm(original, { sample, listed = [], expressive = [], lessons = [] } = {}) {
   const own = original.board.language,
     voice = voiceOf(original)
   // Videos from before there were art directions have their words drawn into the picture.
@@ -386,6 +386,8 @@ function openFilm(original, { sample, listed = [], expressive = [] } = {}) {
     original,
     sample,
     listed,
+    /** Languages in which the sample comes with a lesson pack. */
+    lessons,
     /** Languages in which the sample also comes with the expressive voice, when it was not made for that voice. */
     expressive: voice === 'natural' ? expressive : [],
     voice,
@@ -705,11 +707,20 @@ if (!demoMode && !hero && !filmed && !host)
         const { title, language, scenes } = shown.board
         return {
           ...(typeof ticket === 'string' && ticket ? { ticket } : {}),
+          ...(film.sample && film.lessons.includes(LANGUAGES[language].lang) ? { ready: `samples/${film.sample}.lesson.json` } : {}),
           board: { title, language, scenes: scenes.map(({ narration }) => ({ narration })) },
         }
       },
     })
     if (film) lesson.update()
+    // A link such as ?sample=bees&lesson=1 opens that sample with its pack, waiting to be played.
+    const sample = params.get('sample')
+    if (params.get('lesson') === '1' && sample && /^[a-z0-9-]+$/.test(sample) && !film)
+      playSample(sample, params.get('lang')).then(() => {
+        if (film?.sample !== sample) return
+        pause()
+        return lesson.open()
+      })
   })
 
 $('form').addEventListener('submit', async (event) => {
@@ -778,11 +789,11 @@ async function playSample(id, short, voice) {
   const signal = begin('Opening the sample')
   $('create').disabled = false
   try {
-    const { languages: listed = [], expressive = [] } = (await samples()).find((sample) => sample.id === id) ?? {}
+    const { languages: listed = [], expressive = [], lessons = [] } = (await samples()).find((sample) => sample.id === id) ?? {}
     const original = { ...(await sampleJson(id, signal)), sound: sampleSound(id) }
     for (const scene of original.scenes) scene.pictureLength ??= scene.length
     signal.throwIfAborted()
-    openFilm(original, { sample: id, listed, expressive })
+    openFilm(original, { sample: id, listed, expressive, lessons })
     const own = original.board.language
     const wanted = listed.includes(short) ? codeOf(short) : own
     const tries = [[wanted, film.voice]]

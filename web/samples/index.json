@@ -37,6 +37,9 @@
       "bn",
       "pa",
       "or"
+    ],
+    "lessons": [
+      "en"
     ]
   },
   {
@@ -64,6 +67,9 @@
       "bn",
       "pa",
       "or"
+    ],
+    "lessons": [
+      "en"
     ]
   },
   {
@@ -80,6 +86,19 @@
       "pop": "#e9724c"
     },
     "languages": [
+      "en",
+      "hi",
+      "te",
+      "ta",
+      "kn",
+      "ml",
+      "mr",
+      "gu",
+      "bn",
+      "pa",
+      "or"
+    ],
+    "lessons": [
       "en",
       "hi",
       "te",
@@ -108,7 +127,10 @@
       "accent": "#ff9f6b",
       "soft": "#5a9aa0",
       "pop": "#f7e27a"
-    }
+    },
+    "lessons": [
+      "hi"
+    ]
   },
   {
     "id": "rain-kannada",
@@ -125,7 +147,10 @@
       "accent": "#ff8a5c",
       "soft": "#5257c0",
       "pop": "#5ce1e6"
-    }
+    },
+    "lessons": [
+      "kn"
+    ]
   },
   {
     "id": "rocket-tamil",
@@ -142,7 +167,10 @@
       "accent": "#ffd166",
       "soft": "#6b9ae0",
       "pop": "#7fe0d0"
-    }
+    },
+    "lessons": [
+      "ta"
+    ]
   },
   {
     "id": "solar",
@@ -159,6 +187,9 @@
       "accent": "#ffd166",
       "soft": "#6b9ae0",
       "pop": "#7fe0d0"
-    }
+    },
+    "lessons": [
+      "en"
+    ]
   }
 ]

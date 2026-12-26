@@ -1007,3 +1007,19 @@ test('the create script posts the agent, its first version and the deploy, on th
   await assert.rejects(() => create({ key: KEY, fetch: async () => new Response('plain words', { status: 502 }) }), /\/v2\/agents: Sarvam answered 502\./)
   await assert.rejects(() => create({ key: KEY, fetch: async () => Response.json({}, { status: 200 }) }), /without an agent id/)
 })
+
+test('every sample lists the lesson packs it comes with, and each one is a checked pack in its own language', async () => {
+  const samples = new URL('../web/samples/', import.meta.url)
+  const index = JSON.parse(await readFile(new URL('index.json', samples), 'utf8'))
+  const scripts: Record<string, RegExp> = { hi: /[\u0900-\u097f]/, mr: /[\u0900-\u097f]/, bn: /[\u0980-\u09ff]/, pa: /[\u0a00-\u0a7f]/, gu: /[\u0a80-\u0aff]/, or: /[\u0b00-\u0b7f]/, ta: /[\u0b80-\u0bff]/, te: /[\u0c00-\u0c7f]/, kn: /[\u0c80-\u0cff]/, ml: /[\u0d00-\u0d7f]/, en: /[a-z]/i }
+  for (const { id, lang, languages, lessons } of index) {
+    assert.ok(lessons.includes(lang), `${id} needs a pack in its own language`)
+    const packs = JSON.parse(await readFile(new URL(`${id}.lesson.json`, samples), 'utf8'))
+    assert.deepEqual(Object.keys(packs).sort(), [...lessons].sort(), id)
+    for (const code of lessons) {
+      assert.ok(languages.includes(code), `${id} ${code}`)
+      assert.deepEqual(parseLesson(packs[code]), packs[code], `${id} ${code}`)
+      for (const text of [packs[code].plan, packs[code].homework, ...packs[code].quiz.flatMap((q: any) => [q.question, q.reason])]) assert.match(text, scripts[code], `${id} ${code}`)
+    }
+  }
+})

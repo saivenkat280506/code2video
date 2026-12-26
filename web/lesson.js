@@ -1,6 +1,7 @@
 /**
  * "Lesson pack": a Cowork (Managed Agents) agent on Sarvam turns the finished video's script into a lesson plan,
  * a five-question quiz and one homework task. Everything the agent writes is shown as text, never as markup.
+ * The samples come with packs the same agent made earlier, so they open at once and cost nothing.
  * app.js loads this only where a video can be made.
  */
 import { guestHeaders } from '/guest.js'
@@ -14,6 +15,9 @@ const WAITED = 'The lesson pack is taking longer than it should. Try again.'
 const LOST = 'The lesson pack could not be made. Try again.'
 const AWAY = 'The lesson pack is not available now. The video still works.'
 const EXPIRED = 'This lesson has expired. Make it again.'
+const NOT_OPENED = 'The lesson pack could not be opened. Try again.'
+const MAKE = { button: 'Make a lesson pack', about: "A lesson plan, a quiz and homework from this video's script, made by a Sarvam agent." }
+const READY = { button: 'Open the lesson pack', about: "A lesson plan, a quiz and homework. A Sarvam agent made them earlier from this video's script." }
 const COPIED = 'Copied.'
 const NO_COPY = 'Could not copy it here. Select the text and copy it instead.'
 const LETTERS = ['A', 'B', 'C', 'D']
@@ -32,7 +36,7 @@ const keyOf = (source) => {
   const board = source?.board
   if (!board) return ''
   const scenes = Array.isArray(board.scenes) ? board.scenes : []
-  return [typeof source.ticket === 'string' ? source.ticket : '', board.language ?? '', board.title ?? '', ...scenes.map((scene) => scene?.narration ?? '')].join('\u0000')
+  return [source.ready ?? '', typeof source.ticket === 'string' ? source.ticket : '', board.language ?? '', board.title ?? '', ...scenes.map((scene) => scene?.narration ?? '')].join('\u0000')
 }
 const element = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props)
@@ -72,10 +76,12 @@ export function packText(lesson, title = '') {
 /**
  * `current` answers the video on the screen that a lesson pack can be made from:
  * `{ ticket, board: { title, language, scenes: [{ narration }] } }`, or undefined.
- * Answers what app.js calls when a video starts, or another one is shown.
+ * A sample with a saved pack also has `ready`, the address of its packs by language.
+ * Answers what app.js calls when a video starts, or another one is shown, and what opens a saved pack.
  */
 export function setupLesson({ current }) {
   const box = $('lesson'),
+    about = $('lesson-about'),
     start = $('lesson-start'),
     status = $('lesson-status'),
     pack = $('lesson-pack'),
@@ -94,8 +100,14 @@ export function setupLesson({ current }) {
     status.textContent = text
     status.classList.toggle('bad', bad)
   }
+  /** A saved pack needs no agent. A new one needs a server that has it. */
+  const can = (source) => !!source?.ready || (enabled && usable(source))
   function sync() {
-    const ok = enabled && usable(current())
+    const source = current()
+    const ok = can(source)
+    const words = source?.ready ? READY : MAKE
+    start.textContent = words.button
+    about.textContent = words.about
     box.hidden = !ok
     start.hidden = !ok || working || !!lesson
     start.disabled = working
@@ -115,7 +127,7 @@ export function setupLesson({ current }) {
   }
   function update() {
     const source = current()
-    const next = enabled && usable(source) ? keyOf(source) : ''
+    const next = can(source) ? keyOf(source) : ''
     if (next !== key) {
       key = next
       clear()
@@ -178,9 +190,28 @@ export function setupLesson({ current }) {
     return true
   }
 
+  /** Opens the pack that came with a sample, in the language on the screen. */
+  async function openReady(source) {
+    const mine = ++round
+    working = true
+    title = typeof source.board.title === 'string' ? source.board.title : ''
+    sync()
+    say('')
+    const packs = await fetch(source.ready)
+      .then((response) => (response.ok ? response.json() : undefined))
+      .catch(() => undefined)
+    if (round !== mine) return
+    working = false
+    const got = packs?.[LANGUAGES[source.board.language]?.lang]
+    if (render(got)) lesson = got
+    else say(NOT_OPENED, true)
+    sync()
+  }
+
   start.onclick = async () => {
     const source = current()
-    if (!enabled || working || !usable(source)) return
+    if (working || !can(source)) return
+    if (source.ready) return openReady(source)
     const mine = ++round
     const until = Date.now() + LIMIT_MS
     working = true
@@ -279,5 +310,15 @@ export function setupLesson({ current }) {
       update()
     })
   sync()
-  return { update }
+  return {
+    update,
+    /** For a link that leads straight to a sample's pack. */
+    async open() {
+      const source = current()
+      if (!source?.ready || working || lesson) return
+      await openReady(source)
+      // The parts above it take their final height in the next frame.
+      requestAnimationFrame(() => requestAnimationFrame(() => box.scrollIntoView()))
+    },
+  }
 }

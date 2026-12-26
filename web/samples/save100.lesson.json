@@ -1,0 +1,63 @@
+{
+ "en": {
+  "plan": "Start by asking the class: \"What happens if you put aside 100 rupees every single day?\" Play the video once. Then write on the board: 100 rupees × 365 days = 36,500 rupees, and explain that this is the power of daily saving. Tell students they do not need a big salary to start, because even a small daily habit builds a strong safety net over time. Close by asking them to say aloud what they will do starting today.",
+  "quiz": [
+   {
+    "question": "If you put aside 100 rupees every single day, what does the video say happens?",
+    "options": [
+     "It grows into a very big amount very fast",
+     "It stays the same amount all year",
+     "It slowly becomes smaller",
+     "It only grows if you have a big salary"
+    ],
+    "answer": 0,
+    "reason": "The script says 100 rupees set aside every day grows into a very big amount very fast."
+   },
+   {
+    "question": "How much money do you get in one year by saving 100 rupees every day?",
+    "options": [
+     "3,650 rupees",
+     "36,500 rupees",
+     "365 rupees",
+     "100 rupees"
+    ],
+    "answer": 1,
+    "reason": "The script says 100 rupees times 365 days gives 36,500 rupees."
+   },
+   {
+    "question": "What does the video say you need to start saving?",
+    "options": [
+     "A big salary",
+     "A bank loan",
+     "You do not need a big salary to start",
+     "A lot of money already saved"
+    ],
+    "answer": 2,
+    "reason": "The script says you do not need a big salary to start."
+   },
+   {
+    "question": "What does a small daily habit build over time?",
+    "options": [
+     "A big loan",
+     "A short-term expense",
+     "A daily debt",
+     "A strong safety net"
+    ],
+    "answer": 3,
+    "reason": "The script says even a small daily habit builds a strong safety net over time."
+   },
+   {
+    "question": "With how much money does the video tell you to start today?",
+    "options": [
+     "Just 100 rupees",
+     "Just 36,500 rupees",
+     "Just 365 rupees",
+     "Just 1,000 rupees"
+    ],
+    "answer": 0,
+    "reason": "The script says to start today with just 100 rupees."
+   }
+  ],
+  "homework": "Write your own daily saving plan: if you put aside 100 rupees every single day, work out the amount you would have in one year (100 rupees × 365 days) and write one line on what you would use that money for as a safety net."
+ }
+}
