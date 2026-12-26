@@ -5,7 +5,7 @@ import { SarvamError } from './sarvam.ts'
 import { within } from './showcase.ts'
 import type { Language } from './types.ts'
 
-type Sarvam = { chatJson: (x: any) => Promise<Record<string, unknown>> }
+type Sarvam = { chatJson: (x: any) => Promise<Record<string, unknown>>; translate?: (x: any) => Promise<string> }
 export type AdRequest = { title: string; line: string; labels: string[]; about: string; language: Language }
 export type AdLine = { text: string; point: number | null }
 
@@ -170,10 +170,23 @@ const FAILED = 'The ad did not come out right. Try again, or change the tagline 
 /** Everything has to fit in the 60 seconds a function is allowed. */
 const BUDGET = 50_000
 
+/** The tagline and the points in the language of the ad, by Mayura. What cannot be translated in time stays as it is. */
+async function inLanguage({ line, labels, language }: AdRequest, sarvam: Sarvam) {
+  const { script } = LANGUAGES[language]
+  const say = async (text: string) => {
+    if (language === 'en-IN' || !sarvam.translate || !/[A-Za-z]{2}/.test(text)) return text
+    const said = tidy(await within(sarvam.translate({ text, from: 'en-IN', to: language, model: 'mayura:v1' }), 8000).catch(() => ''))
+    return said && said.match(script) && !/[A-Za-z]{2}/.test(said) ? said : text
+  }
+  const [tagline, ...points] = await Promise.all([line, ...labels].map(say))
+  return { tagline, points }
+}
+
 export async function writeAd(request: AdRequest, sarvam: Sarvam, { now = Date.now, budget = BUDGET } = {}): Promise<{ lines: AdLine[] } | { refused: true }> {
-  const { title, line, labels, about } = request
-  const product = JSON.stringify({ name: title, tagline: line, points: labels.map((label, point) => ({ point, label })), ...(about ? { description: about } : {}) })
+  const { title, about } = request
   const began = now()
+  const { tagline, points } = await inLanguage(request, sarvam)
+  const product = JSON.stringify({ name: title, tagline, points: points.map((label, point) => ({ point, label })), ...(about ? { description: about } : {}) })
   let again = '', last: unknown, fault: SarvamError | undefined
   for (let attempt = 0; attempt < 4; attempt++) {
     const left = budget - (now() - began)

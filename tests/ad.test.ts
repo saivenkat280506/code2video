@@ -375,3 +375,16 @@ test('untidy form is put right, and what the lines say is not', async () => {
   const long = neaten({ lines: [null, 0, 1, 2, null].map((point) => ({ text: 'x'.repeat(60), point })) }, ask).lines
   assert.equal(long.length, 4)
 })
+
+test('the writer of a Hindi ad gets the part names in Hindi, and the English ones when Mayura does not answer', async () => {
+  const names: Record<string, string> = Object.fromEntries(watch.points.map(({ label }: any, i: number) => [label, `हिस्सा ${'कखगघ'[i]}`]))
+  const asks: any[] = []
+  const good: any = { ...stub(HINDI), translate: async (x: any) => (asks.push(x), names[x.text] ?? 'लंबे दिन का साथी') }
+  assert.equal((await handleApi('/api/showcase-ad', { ...asked, language: 'hi-IN' }, good) as any).status, 200)
+  assert.ok(asks.every(({ model, to }) => model === 'mayura:v1' && to === 'hi-IN'))
+  assert.match(good.calls[0].user, /हिस्सा क/)
+  assert.ok(!good.calls[0].user.includes(watch.points[0].label))
+  const silent: any = { ...stub(HINDI), translate: async () => { throw new Error('busy') } }
+  assert.equal((await handleApi('/api/showcase-ad', { ...asked, language: 'hi-IN' }, silent) as any).status, 200)
+  assert.ok(silent.calls[0].user.includes(watch.points[0].label))
+})
