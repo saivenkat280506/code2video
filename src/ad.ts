@@ -112,7 +112,10 @@ export function checkAd(raw: any, { title, line, labels, about, language }: AdRe
   // The product's name may stay in the letters it has on the screen.
   const rest = (text: string) => text.replaceAll(title, ' ')
   lines.forEach(({ text }, i) => {
-    if (letters(rest(text)) && inScript(rest(text)) < (language === 'en-IN' ? 0.95 : 0.7)) throw new Error(`line ${i + 1} must be in ${tongue}`)
+    if (letters(rest(text)) && inScript(rest(text)) < (language === 'en-IN' ? 0.95 : 0.7)) {
+      const latin = language === 'en-IN' ? [] : rest(text).match(/[A-Za-z][A-Za-z' -]*[A-Za-z]/g) ?? []
+      throw new Error(`line ${i + 1} must be in ${tongue}${latin.length ? `; say "${latin.slice(0, 3).join('", "')}" with ${own} words, or write it in that script` : ''}`)
+    }
     if (/(?!\p{Script=Latin})\p{L}/u.test(rest(text).replace(script, ''))) throw new Error(`line ${i + 1} has letters of another language; write in ${own} only`)
   })
   // होते is on the list for Hindi, but Hindi has it too.
@@ -142,7 +145,8 @@ const writer = ({ language, labels }: AdRequest) => {
 
 LANGUAGE
 ${LANGUAGES[language].name}. ${LANGUAGES[language].style}
-It must sound like a person talking to a friend, never like a leaflet or a translation. Short sentences. Contractions and everyday words.
+${language === 'en-IN' ? '' : `The product data may be in English. Never copy it: say what each point means the way people say it at home, and write every word, also an English one such as dial or steel, in the script of ${LANGUAGES[language].name.split(',')[0]}. No Latin letters at all.
+`}It must sound like a person talking to a friend, never like a leaflet or a translation. Short sentences. Contractions and everyday words.
 
 THE AD
 ${labels.length ? `- The first line is a hook: one small true moment from daily life, or a question, that makes people look. "point": null.
