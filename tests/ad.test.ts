@@ -374,6 +374,10 @@ test('untidy form is put right, and what the lines say is not', async () => {
   assert.deepEqual(lines.map((x: any) => x.text), [0, 1, 3, 4, 5].map(text))
   const long = neaten({ lines: [null, 0, 1, 2, null].map((point) => ({ text: 'x'.repeat(60), point })) }, ask).lines
   assert.equal(long.length, 4)
+  const talk = (from: number) => ['The strap is soft and stitched all along the edge.', 'It sits on the wrist all day, from the first chai to the last train.', 'Samay 38, made for the long day.'].slice(from).join(' ')
+  const ends = neaten({ lines: [{ text: text(0) }, { text: talk(0), point: 1 }, { text: text(2), point: 0 }, { text: talk(0) }] }, ask).lines
+  assert.equal(ends.at(-1).text, talk(1))
+  assert.ok(ends[1].text.startsWith('The strap') && !ends[1].text.includes('Samay'))
 })
 
 test('the writer of a Hindi ad gets the part names in Hindi, and the English ones when Mayura does not answer', async () => {

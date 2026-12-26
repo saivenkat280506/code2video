@@ -68,6 +68,13 @@ const plain = (text: string) => digits(text).toLowerCase().replace(/[^\p{L}\p{M}
  */
 export function neaten(raw: any, { labels, language }: AdRequest) {
   if (!Array.isArray(raw?.lines) || raw.lines.length < 3 || !raw.lines.every(obj)) return raw
+  // A line that is too long to say keeps its first sentences, and the ending its last ones, where the name is.
+  const short = (each: Record<string, any>, end = false) => {
+    let parts = String(each.text ?? '').match(/[^.!?।]+[.!?।]*\s*/gu) ?? []
+    while (parts.length > 1 && parts.join('').trim().length > PACE[language] * LONGEST) parts = end ? parts.slice(1) : parts.slice(0, -1)
+    return parts.length ? { ...each, text: parts.join('').trim() } : each
+  }
+  raw = { ...raw, lines: raw.lines.map((each: any, i: number) => short(each, i === raw.lines.length - 1)) }
   const first = { ...raw.lines[0], point: null }, last = { ...raw.lines.at(-1), point: null }
   let middle: Record<string, any>[] = raw.lines.slice(1, -1).map((each: any) => ({ ...each, point: typeof each.point === 'string' && /^\d$/.test(each.point) ? Number(each.point) : each.point ?? null }))
   if (labels.length) {
