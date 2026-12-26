@@ -108,7 +108,7 @@ Tests, which need no key: `npm test`.
 
 To turn on **Lesson pack** on your computer, make the agent once: `node --env-file-if-exists=.env scripts/create-lesson-agent.mjs`. It reads [`agents/lesson-pack.json`](agents/lesson-pack.json), creates the agent, commits its first version, deploys it, and prints only the new agent id, which goes in `SARVAM_LESSON_AGENT`. Lesson packs use `SARVAM_LESSON_KEY`, or `SARVAM_API_KEY` when that is empty.
 
-The lesson pack has only been tested against a stand-in for Sarvam's Cowork (Managed Agents) API. The create script has not been run and no live Sarvam agent has been called yet, so the exact request and response shapes are still to be checked against the real service.
+The automatic tests use a stand-in for Sarvam's Cowork (Managed Agents) API. On 26 December 2026 the create script was also run for real, and the agent made one lesson pack in English (13 seconds) and one in Telugu (25 seconds) from the bees sample. The other nine languages have not been tried with the real agent.
 
 ## Related work
 
