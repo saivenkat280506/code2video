@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Simulation Lab: ask how something works, and try it</title>
-<meta name="description" content="Ask a question and get a simulation you can change. Predict what happens, then see if you were right.">
+<title>Simulation Lab: simulations you can touch</title>
+<meta name="description" content="Water, wind, ink and birds, worked out live in your browser. Press them, change them, or ask a question and get a simulation of your own.">
 <meta name="theme-color" content="#f5f5f5">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Simulation Lab: ask how something works, and try it">
-<meta property="og:description" content="Ask a question and get a simulation you can change. Predict what happens, then see if you were right.">
+<meta property="og:title" content="Simulation Lab: simulations you can touch">
+<meta property="og:description" content="Water, wind, ink and birds, worked out live in your browser. Press them, change them, or ask a question and get a simulation of your own.">
 <meta property="og:url" content="https://code2video-inky.vercel.app/simulations">
 <meta property="og:image" content="https://code2video-inky.vercel.app/images/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -29,13 +29,50 @@
     <a class="nav-link" href="/demo">Demos</a>
     <a class="nav-link" href="/voices">Voice Lab</a>
     <a class="nav-link" href="/simulations" aria-current="page">Simulations</a>
+    <a class="nav-link" href="/showcase">3D showcase</a>
     <a class="make-own" href="/video.html">Make a video</a>
   </nav>
 </header>
 
 <main>
-  <h1>Do not just watch it. Try it.</h1>
-  <p class="lede">Ask how something works and get a simulation you can change. Predict what will happen, then see if you were right.</p>
+  <h1>Simulations you can touch.</h1>
+  <p class="lede">Pick one, press on it, move a control and watch the numbers answer. It is worked out live on your device.</p>
+  <div id="kinds" class="langs" role="group" aria-label="Simulation">
+    <button type="button" data-kind="water" aria-pressed="true">Water tank</button>
+    <button type="button" data-kind="wind" aria-pressed="false">Wind tunnel</button>
+    <button type="button" data-kind="fluid" aria-pressed="false">Ink</button>
+    <button type="button" data-kind="flock" aria-pressed="false">Birds</button>
+  </div>
+
+  <div class="bench lab">
+    <div class="tank">
+      <div id="screen" class="screen"></div>
+      <p id="say" class="say" hidden></p>
+      <button id="start" class="all" type="button" hidden>Start the simulation</button>
+    </div>
+    <div class="desk">
+      <h2 id="name"></h2>
+      <p id="about" class="about"></p>
+      <div id="controls"></div>
+      <dl id="live" class="numbers"></dl>
+      <div class="tools"><button id="reset" type="button">Start again</button></div>
+    </div>
+  </div>
+
+  <section id="hear" class="hear" aria-labelledby="hear-title">
+    <div>
+      <h2 id="hear-title">Let a voice move it</h2>
+      <p>Choose a language and a feeling, and the clip pushes the simulation above.</p>
+      <div class="meters" aria-hidden="true"><span>Loudness</span><i id="loud"></i><span>Pitch</span><i id="tone"></i></div>
+    </div>
+    <div>
+      <div id="languages" class="langs small" role="group" aria-label="Language of the voice"></div>
+      <div id="moods" class="langs" role="group" aria-label="Feeling of the voice"></div>
+      <div class="tools"><button id="record" type="button">Record a clip</button></div>
+      <p id="status" class="status" role="status"></p>
+    </div>
+  </section>
+
   <form id="ask">
     <label for="topic" class="ask-title">What do you want to understand?</label>
     <div class="ask-row">
@@ -46,7 +83,7 @@
     <p class="status" data-when-closed hidden>Building your own opens here soon. The ready ones work now.</p>
     <p class="status" data-when-open hidden>Each one counts as one of your free videos for today.</p>
   </form>
-  <div class="ready"><span>Or try a ready one:</span><div id="ready" class="langs small"></div></div>
+  <div class="ready"><span>Or try a ready one, with a question to predict:</span><div id="ready"></div></div>
   <p id="work" class="work" role="status"></p>
 
   <section id="made" hidden aria-labelledby="made-title">
@@ -68,43 +105,16 @@
     <details class="proof"><summary>How Self Review tested it, and the code</summary><ul id="made-log"></ul><pre id="made-code" tabindex="0"></pre></details>
   </section>
 
-  <h2 class="hear-title" id="hear">Simulations that hear the voice</h2>
-  <p class="lede">Ink, waves and birds, worked out live in your browser. Move your finger through them, or let a voice do it.</p>
-  <div id="kinds" class="langs" role="group" aria-label="Simulation">
-    <button type="button" data-kind="fluid" aria-pressed="true">Fluid</button>
-    <button type="button" data-kind="waves" aria-pressed="false">Waves</button>
-    <button type="button" data-kind="flock" aria-pressed="false">Birds</button>
-  </div>
-
-  <div class="bench">
-    <div class="tank">
-      <div id="screen" class="screen"></div>
-      <p id="say" class="say" hidden></p>
-      <button id="start" class="all" type="button" hidden>Start the simulation</button>
-    </div>
-    <div class="desk">
-      <h2 id="name"></h2>
-      <p id="about" class="about"></p>
-      <label class="slide"><span id="slide-name"></span><input id="slide" type="range" min="0" max="1" step="0.01"></label>
-      <h3>Let a voice move it</h3>
-      <div id="languages" class="langs small" role="group" aria-label="Language of the voice"></div>
-      <div id="moods" class="langs" role="group" aria-label="Feeling of the voice"></div>
-      <div class="meters" aria-hidden="true"><span>Loudness</span><i id="loud"></i><span>Pitch</span><i id="tone"></i></div>
-      <div class="tools"><button id="record" type="button">Record a clip</button><button id="reset" type="button">Clear</button></div>
-      <p id="status" class="status" role="status"></p>
-    </div>
-  </div>
-
   <section class="part two" aria-label="How it works">
     <div>
-      <h2>What the voice does</h2>
-      <p>Each clip is measured 25 times a second: how loud it is, how high it is, and whether there is any tone at all. Those numbers push the simulation. A shout is loud and high, so it bursts. A whisper has breath but no tone, so it drifts.</p>
-      <p>The clips come from the <a href="/voices">Voice Lab</a>: one line, eight feelings, eleven languages, acted by Sarvam's latest TTS model.</p>
+      <h2>How it works</h2>
+      <p>Each simulation keeps a model of thousands of small parts, moves it on many times a second and draws what it finds. Your finger and the controls change the model, not a recording, and the numbers beside it are measured from the model itself.</p>
+      <p>A voice clip is measured 25 times a second: how loud it is, how high it is, and whether there is any tone at all. Those numbers push the model too. The clips come from the <a href="/voices">Voice Lab</a>: one line, eight feelings, eleven languages, acted by Sarvam's latest TTS model.</p>
     </div>
     <div>
       <h2>What is real here</h2>
       <p id="science"></p>
-      <p class="limits">These are simplified models for seeing an idea, not tools for engineering. They run on the graphics chip of your own device. No video model is used.</p>
+      <p class="limits">These are simplified models for seeing an idea, not tools for engineering. They run on your own device. No video model is used.</p>
     </div>
   </section>
 </main>

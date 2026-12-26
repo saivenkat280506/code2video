@@ -1,35 +1,28 @@
 /** The Simulation Lab: shows one simulation at a time and turns a voice clip into the numbers that push it. */
 import { measure } from '/feel.js'
 import { languageButtons } from '/langs.js'
-import { flock } from '/sim-flock.js'
-import { fluid } from '/sim-fluid.js'
-import { waves } from '/sim-waves.js'
+import { flock, info as flockInfo } from '/sim-flock.js'
+import { fluid, info as fluidInfo } from '/sim-fluid.js'
+import { water, info as waterInfo } from '/sim-water.js'
+import { wind, info as windInfo } from '/sim-wind.js'
 
 const $ = (id) => document.getElementById(id)
 const HOP = 0.04
+/** Each kind: what makes it, and what it says about itself and its controls. */
 const KINDS = {
-  fluid: {
-    make: fluid, name: 'Ink in water', slide: ['Thin', 'Thick'], start: 0.12,
-    about: 'Drag through it and it swirls on by itself. Make it thicker and the swirls die, as in honey.',
-    science: 'The fluid follows the Navier-Stokes equations: ink is carried along, whirls spin on, and pressure keeps the water from piling up. The method is Jos Stam’s “Stable Fluids” from 1999.',
-  },
-  waves: {
-    make: waves, name: 'Two ripples meet', slide: ['Close together', 'Far apart'], start: 0.45,
-    about: 'Two points move the water together. Where the waves meet they add up, or cancel into calm lines. Tap to drop a stone.',
-    science: 'The water follows the wave equation: each point is pulled towards the height of its neighbours. A higher voice makes shorter waves, which is also true of sound.',
-  },
-  flock: {
-    make: flock, name: 'Birds without a leader', slide: ['Loose', 'Close'], start: 0.4,
-    about: '850 birds, and none is in charge. Tap to startle them, or try a shout.',
-    science: 'Each bird does three things: keep a little space, fly the way its neighbours fly, and stay near them. The flock appears by itself. Craig Reynolds described these rules in 1987.',
-  },
+  water: { make: water, info: waterInfo },
+  wind: { make: wind, info: windInfo },
+  fluid: { make: fluid, info: fluidInfo },
+  flock: { make: flock, info: flockInfo },
 }
+/** Links to the ripples of before now lead to the water. */
+const OLD = { waves: 'water' }
 const MOODS = {
   calm: [0.16, 0.62, 0.95], happy: [1, 0.66, 0.08], sad: [0.26, 0.36, 1], angry: [1, 0.16, 0.08],
   fear: [0.62, 0.22, 0.95], confused: [0.5, 0.86, 0.16], whisper: [0.62, 0.72, 0.86], shout: [1, 0.38, 0.05],
 }
-/** The colours of the breeze, when no voice speaks. */
-const BREEZE = [[1, 0.36, 0.04], [0.16, 0.2, 0.95], [1, 0.62, 0.04]]
+/** The colour of a finger, and of the simulation when no voice speaks. */
+const PLAIN = [1, 0.42, 0.08]
 const title = (word) => word[0].toUpperCase() + word.slice(1)
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 const audio = new Audio()
@@ -37,60 +30,136 @@ audio.crossOrigin = 'anonymous'
 let lab, lang = 'hi', kind, sim, canvas, running = false, inSight = true, last = 0, clock = 0
 /** The clip that plays: { mood, loud, pitch, usual }. */
 let voice
-let quiet = 0
+/** What the controls of this kind are set to, and the event listeners of its canvas. */
+let values = {}, listening
+let measured = 0
 /** 1, or less on a device that is too slow for the full size. */
 let detail = 1
 let ticking = false, slow = 0, frames = 0
 
+const shown = (value) => (typeof value === 'number' ? value.toLocaleString('en-IN', { maximumFractionDigits: Math.abs(value) >= 100 ? 0 : 2 }) : value)
+const element = (tag, props = {}, ...children) => {
+  const made = Object.assign(document.createElement(tag), props)
+  made.append(...children)
+  return made
+}
+
+/** One slider, or a row of choices, for each control of the kind. */
+function controls(list) {
+  $('controls').replaceChildren(...list.map(({ id, label, min, max, step, unit, options }) => {
+    if (options) {
+      const buttons = options.map((option) => {
+        const button = element('button', { type: 'button', textContent: option.label })
+        button.setAttribute('aria-pressed', String(values[id] === option.value))
+        button.onclick = () => {
+          values[id] = option.value
+          for (const other of buttons) other.setAttribute('aria-pressed', String(other === button))
+          redraw()
+        }
+        return button
+      })
+      const row = element('div', { className: 'langs small' }, ...buttons)
+      row.setAttribute('role', 'group')
+      row.setAttribute('aria-label', label)
+      return element('div', { className: 'choice' }, label, row)
+    }
+    const output = element('output')
+    const input = element('input', { type: 'range', min, max, step })
+    const tell = () => (output.textContent = `${shown(values[id])} ${unit}`)
+    input.value = values[id]
+    input.oninput = () => {
+      values[id] = Number(input.value)
+      tell()
+      redraw(1)
+    }
+    input.onchange = () => redraw()
+    tell()
+    return element('label', { className: 'slide' }, element('span', {}, label, output), input)
+  }))
+}
+
+/** The measurements beside the stage. */
+function read() {
+  const list = sim?.read() ?? []
+  if ($('live').children.length !== list.length)
+    $('live').replaceChildren(...list.map(() => element('div', {}, element('dt'), element('dd'))))
+  list.forEach(({ label, value, unit }, i) => {
+    const [name, number] = $('live').children[i].children
+    name.textContent = label
+    number.textContent = `${shown(value)} ${unit}`
+  })
+}
+
+const silent = () => ({ loud: 0, tone: 0, breath: false, colour: PLAIN, voice: false })
+/**
+ * A simulation that waits to be started still shows what it has: a few seconds pass out of sight, then it holds still.
+ * They are spread over some frames, because a graphics chip hands its measurements back a frame later.
+ */
+let drawing = 0
+async function redraw(steps = 180) {
+  if (running) return
+  const mine = ++drawing, made = canvas
+  made.style.visibility = steps > 1 ? 'hidden' : ''
+  for (let done = 0; done < steps && !running; done++) {
+    if (done && done % 12 === 0) await new Promise(requestAnimationFrame)
+    // A newer call, or another simulation, takes over.
+    if (mine !== drawing || made !== canvas) return
+    sim?.step(1 / 60, clock + done / 60, silent(), values)
+  }
+  made.style.visibility = ''
+  read()
+}
+
 function open(next) {
+  const fresh = next !== kind
   kind = next
-  const about = KINDS[kind]
+  const { make, info } = KINDS[kind]
   for (const button of $('kinds').children) button.setAttribute('aria-pressed', String(button.dataset.kind === kind))
-  $('name').textContent = about.name
-  $('about').textContent = about.about
-  $('science').textContent = about.science
-  $('slide-name').textContent = about.slide.join(' to ')
-  $('slide').value = about.start
-  canvas = Object.assign(document.createElement('canvas'), { width: 1280 * detail, height: 720 * detail })
-  canvas.setAttribute('role', 'img')
-  canvas.setAttribute('aria-label', `${about.name}, a moving simulation`)
-  $('screen').replaceChildren(canvas)
+  $('name').textContent = info.name
+  $('about').textContent = info.about
+  $('science').textContent = info.science
+  // A simulation that is opened again, smaller or after a fault, keeps its settings.
+  if (fresh) values = Object.fromEntries(info.controls.map(({ id, start }) => [id, start]))
+  controls(info.controls)
+  // A browser allows only a few WebGL contexts, so the one before is given back.
+  if (canvas) {
+    listening.abort()
+    canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext()
+  }
+  const made = (canvas = element('canvas', { width: 1280 * detail, height: 720 * detail }))
+  made.setAttribute('role', 'img')
+  made.setAttribute('aria-label', `${info.name}, a moving simulation`)
+  $('screen').replaceChildren(made)
+  listening = new AbortController()
+  made.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault()
+    setTimeout(() => canvas === made && open(kind), 500)
+  }, { once: true, signal: listening.signal })
   sim = undefined
   try {
-    sim = about.make(canvas, detail)
+    sim = make(made, detail)
   } catch (error) {
     console.error(error)
   }
   $('say').hidden = !!sim
-  if (!sim) $('say').textContent = 'This device cannot calculate this one in the browser. Try Birds.'
-  canvas.addEventListener('webglcontextlost', (event) => {
-    event.preventDefault()
-    const lost = kind
-    setTimeout(() => kind === lost && open(lost), 500)
-  }, { once: true })
-  quiet = slow = frames = 0
-  history.replaceState(null, '', kind === 'fluid' ? location.pathname : `#${kind}`)
+  if (!sim) $('say').textContent = 'This device cannot run this simulation in the browser. Try another one.'
+  slow = frames = measured = 0
+  $('live').replaceChildren()
+  redraw()
+  read()
+  history.replaceState(null, '', location.pathname + location.search + (kind === 'water' ? '' : `#${kind}`))
 }
 
-/** What the voice does now. Without one, a soft breeze keeps the picture from standing still. */
-function hear(dt) {
-  if (voice && !audio.paused) {
-    quiet = 0
-    const at = Math.min(voice.loud.length - 1, Math.floor(audio.currentTime / HOP))
-    const db = voice.loud[at]
-    const loud = Math.min(1, Math.max(0, (db + 42) / 32))
-    const hz = voice.pitch[at]
-    // The gaps between voiced sounds keep the pitch before them. Only a clip without tone is breath.
-    if (hz) voice.tone = Math.min(1, Math.max(-1, Math.log2(hz / voice.usual) * 1.3))
-    return { loud, tone: voice.breath ? 0 : voice.tone, breath: voice.breath, colour: MOODS[voice.mood] }
-  }
-  quiet += dt
-  const n = Math.floor(clock / 7) % BREEZE.length, k = Math.max(0, ((clock / 7) % 1) * 4 - 3)
-  return {
-    loud: quiet > 1.2 ? 0.26 + 0.12 * Math.sin(clock * 0.9) : 0,
-    tone: 0.45 * Math.sin(clock * 0.5), breath: false,
-    colour: BREEZE[n].map((c, i) => c + (BREEZE[(n + 1) % BREEZE.length][i] - c) * k),
-  }
+/** What the voice does now. Without one, everything is quiet. */
+function hear() {
+  if (!voice || audio.paused) return silent()
+  const at = Math.min(voice.loud.length - 1, Math.floor(audio.currentTime / HOP))
+  const db = voice.loud[at]
+  const loud = Math.min(1, Math.max(0, (db + 42) / 32))
+  const hz = voice.pitch[at]
+  // The gaps between voiced sounds keep the pitch before them. Only a clip without tone is breath.
+  if (hz) voice.tone = Math.min(1, Math.max(-1, Math.log2(hz / voice.usual) * 1.3))
+  return { loud, tone: voice.breath ? 0 : voice.tone, breath: voice.breath, colour: MOODS[voice.mood], voice: true }
 }
 
 function frame(now) {
@@ -107,11 +176,14 @@ function frame(now) {
   const dt = last ? Math.min(1 / 30, (now - last) / 1000) : 1 / 60
   last = now
   clock += dt
-  const sound = hear(dt)
-  sim?.step(dt, clock, sound, Number($('slide').value))
-  const heard = voice && !audio.paused
-  $('loud').style.setProperty('--at', heard ? sound.loud : 0)
-  $('tone').style.setProperty('--at', heard && !sound.breath && sound.loud > 0.05 ? (sound.tone + 1) / 2 : 0)
+  const sound = hear()
+  sim?.step(dt, clock, sound, values)
+  if (now - measured > 200) {
+    measured = now
+    read()
+  }
+  $('loud').style.setProperty('--at', sound.loud)
+  $('tone').style.setProperty('--at', sound.voice && !sound.breath && sound.loud > 0.05 ? (sound.tone + 1) / 2 : 0)
   requestAnimationFrame(frame)
 }
 function go() {
@@ -150,6 +222,7 @@ async function speak(mood) {
   const started = audio.play()
   running = true
   $('start').hidden = true
+  reveal()
   go()
   try {
     const [heard] = await Promise.all([clip(name), started])
@@ -166,6 +239,12 @@ function show() {
 }
 audio.addEventListener('pause', show)
 audio.addEventListener('ended', show)
+
+/** The voice buttons sit under the stage, so the stage is brought back into sight when it is out of it. */
+function reveal() {
+  const box = $('screen').getBoundingClientRect()
+  if (box.top < 0 || box.bottom > innerHeight) $('screen').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'nearest' })
+}
 
 // ---------- Recording ----------
 
@@ -186,6 +265,7 @@ $('record').onclick = async () => {
   await mixer.context.resume()
   running = true
   $('start').hidden = true
+  reveal()
   go()
   const type = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t))
   const parts = []
@@ -210,25 +290,29 @@ $('record').onclick = async () => {
   // Another simulation has another canvas, which the recording would not see.
   for (const button of $('kinds').children) button.disabled = true
   tell()
-  $('status').textContent = 'Recording. Now choose a feeling, or stir it yourself.'
+  $('status').textContent = 'Recording. Now choose a feeling, or press on the simulation.'
   made.start(1000)
 }
 
 // ---------- Touch ----------
 
 let before
-$('screen').addEventListener('pointermove', (event) => {
+const spot = (event) => {
   const box = $('screen').getBoundingClientRect()
-  const x = (event.clientX - box.left) / box.width, y = 1 - (event.clientY - box.top) / box.height
-  if (before && running && (kind === 'fluid' || event.buttons)) sim?.touch({ x, y, dx: x - before.x, dy: y - before.y }, voice && !audio.paused ? MOODS[voice.mood] : [1, 0.42, 0.08])
+  return { x: (event.clientX - box.left) / box.width, y: 1 - (event.clientY - box.top) / box.height }
+}
+const colour = () => (voice && !audio.paused ? MOODS[voice.mood] : PLAIN)
+$('screen').addEventListener('pointermove', (event) => {
+  const { x, y } = spot(event)
+  // Ink is stirred by a finger that only passes over it. The others answer to a press.
+  if (before && running && (kind === 'fluid' || event.buttons)) sim?.touch({ x, y, dx: x - before.x, dy: y - before.y, down: false }, colour())
   before = { x, y }
 })
 $('screen').addEventListener('pointerdown', (event) => {
-  const box = $('screen').getBoundingClientRect()
-  before = { x: (event.clientX - box.left) / box.width, y: 1 - (event.clientY - box.top) / box.height }
-  if (running) sim?.touch({ ...before, dx: 0, dy: 0.012 }, [1, 0.42, 0.08])
+  before = spot(event)
+  if (running) sim?.touch({ ...before, dx: 0, dy: 0, down: true }, colour())
 })
-$('screen').addEventListener('pointerleave', () => (before = undefined))
+for (const gone of ['pointerleave', 'pointercancel']) $('screen').addEventListener(gone, () => (before = undefined))
 
 // ---------- The page ----------
 
@@ -240,7 +324,10 @@ $('moods').replaceChildren(...Object.keys(MOODS).map((mood) => {
   button.setAttribute('aria-pressed', 'false')
   return button
 }))
-$('reset').onclick = () => sim?.reset()
+$('reset').onclick = () => {
+  sim?.reset()
+  redraw()
+}
 $('start').onclick = () => {
   running = true
   $('start').hidden = true
@@ -251,14 +338,17 @@ new IntersectionObserver(([entry]) => {
   inSight = entry.isIntersecting
   if (inSight) go()
 }).observe($('screen'))
-const wanted = location.hash.slice(1)
-open(Object.hasOwn(KINDS, wanted) ? wanted : 'fluid')
-addEventListener('hashchange', () => {
-  const next = location.hash.slice(1)
-  if (Object.hasOwn(KINDS, next) && next !== kind && !recorder) open(next)
-})
+const linked = () => {
+  const name = location.hash.slice(1)
+  return Object.hasOwn(KINDS, OLD[name] ?? name) ? OLD[name] ?? name : undefined
+}
 if (still.matches) $('start').hidden = false
 else running = true
+open(linked() ?? 'water')
+addEventListener('hashchange', () => {
+  const next = linked()
+  if (next && next !== kind && !recorder) open(next)
+})
 go()
 
 try {

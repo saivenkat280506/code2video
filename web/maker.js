@@ -266,7 +266,7 @@ $('ask').addEventListener('submit', (event) => {
   else work('This browser cannot run simulations. Try Chrome, Edge or a newer Safari.', true)
 })
 fetch('/sims/index.json').then((r) => (r.ok ? r.json() : [])).then((ready) => {
-  $('ready').replaceChildren(...ready.map(({ id, title }) => element('button', { type: 'button', textContent: title, onclick: () => openReady(id) })))
+  $('ready').replaceChildren(...ready.map(({ id, title, new: fresh }) => element('button', { type: 'button', className: fresh ? 'fresh' : '', onclick: () => openReady(id) }, element('span', {}, ...(fresh ? [element('b', { textContent: 'New' })] : []), title))))
   const wanted = new URLSearchParams(location.search).get('open')
   if (ready.some(({ id }) => id === wanted)) openReady(wanted)
 }).catch(() => {})
