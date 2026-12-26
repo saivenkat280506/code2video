@@ -210,3 +210,18 @@ test('a bad request or a foreign origin takes nothing and calls nobody', async (
   assert.equal(takes + sarvam.calls.length, 0)
   assert.ok(bodyLimit('/api/showcase') > 100_000)
 })
+
+test('a handle that passes under the product is sent back, and the ready products are not', async () => {
+  const { sanity } = await import('../src/showcase.ts')
+  const { checkShowcase } = await import('../web/showcase-spec.js')
+  const { readFile } = await import('node:fs/promises')
+  const pot = (arc: number) => checkShowcase({ parts: [
+    { shape: 'cylinder', r: 0.8, h: 1.4, at: [0, 0.7, 0] },
+    { shape: 'torus', r: 0.9, thick: 0.03, arc, at: [0, 0.75, 0] },
+  ] }).spec
+  assert.ok(sanity(pot(360)).problems.some((x) => /hang below/.test(x)))
+  for (const id of ['headphones', 'watch', 'bottle', 'kulhad', 'car']) {
+    const { spec } = checkShowcase(JSON.parse(await readFile(new URL(`../web/showcases/${id}.json`, import.meta.url), 'utf8')))
+    assert.ok(!sanity(spec).problems.some((x) => /hang below/.test(x)), id)
+  }
+})

@@ -154,6 +154,15 @@ export function sanity(spec: any): { problems: string[]; stray: number[]; loose:
   // A part is left out only when none of its copies belongs to the product.
   stray.push(...[...little].filter((i) => !main.pieces.some((box) => box.part === i)))
 
+  // A bail drawn as a full ring passes under the product and lifts it off the table.
+  const thin = (i: number) => ['torus', 'tube'].includes(spec.parts[i].shape) && (spec.parts[i].thick ?? spec.parts[i].r) < big * 0.04
+  const solid = main.pieces.filter((box) => !thin(box.part))
+  if (solid.length) {
+    const floor = Math.min(...solid.map((box) => box.min[1]))
+    const under = [...new Set(main.pieces.filter((box) => thin(box.part) && box.min[1] < floor - big * 0.08).map((box) => box.part))]
+    if (under.length) problems.push(`These thin parts hang below the product, so it stands on them: ${under.slice(0, 4).map((i) => `part ${i + 1}`).join(', ')}. A handle is a torus with "arc": 180, or a tube, above or beside the body.`)
+  }
+
   spec.points.forEach(({ at }: { at: number[] }, i: number) => {
     const near = Math.min(...main.pieces.map(({ min, max }) => Math.hypot(...at.map((v, k) => Math.max(0, min[k] - v, v - max[k])))))
     if (near > big * 0.08) loose.push(i)
@@ -215,6 +224,7 @@ HOW TO BUILD IT WELL
 - lathe for round things (bottles, cups, lamps, vases), extrude with a bevel for flat or curved outlines (soles, blades, bodies, backs), round the edges of boxes.
 - 10 to 35 parts. 3 or 4 colours in all. Finishes that match the real materials.
 - Then the small details that make it real: seams, trim rings, screws, buttons, stitching, a base.
+- The product stands on its own base. A carrying handle is a torus with "arc": 180 (the upper half) or a tube that starts and ends on the body, never a full ring round it.
 - Every part touches or overlaps another. Nothing floats. Flat details sit just proud of the surface, so that they show.
 - 3 or 4 points, each on the surface of a real part, mostly on the front.
 
