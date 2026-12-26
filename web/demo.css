@@ -222,3 +222,13 @@ footer a:hover { color: var(--orange); }
 }
 /* A phone has no room for this link. The home page leads there too. */
 @media (max-width: 600px) { .nav-link[href="/simulations"]:not([aria-current]) { display: none; } }
+/* With the 3D showcase there too, a phone keeps fewer links. */
+@media (max-width: 600px) {
+  .voices .nav-link[href="/demo"], .topbar nav .nav-link[href^="https://github"], nav:has([href="/simulations"][aria-current]) .nav-link[href="/voices"] { display: none; }
+  .topbar { padding: 0 12px; }
+  .topbar .brand { font-size: 14px; }
+  .topbar .brand-mark { display: none; }
+  .topbar nav { gap: 10px; }
+  .topbar nav a { white-space: nowrap; font-size: 12px; }
+  .topbar nav .make-own { padding: 8px 10px; }
+}

@@ -26,8 +26,10 @@ Code2Video writes a narrated video as code, and your browser plays it. No video 
 - **A picture that feels the voice:** with the expressive voice, the page measures the recording and moves the picture with it. A frightened line dims it and moves in, a shout shakes it. Each language has its own recording, so each one moves in its own way. The download has it too, and it stays still for people who ask for less motion.
 - **It listens to its own acting:** a whisper or a shout that does not measure like one is recorded once more, and the better take stays.
 - **Ask, predict, try:** in the [Simulation Lab](https://code2video-inky.vercel.app/simulations) a question becomes a simulation with sliders, meters and three experiments. Sarvam 105B plans it and GLM on Token Factory writes it as code. Self Review then runs every experiment and checks that the meter really goes the way the answer says. An experiment that does not is sent back, or left out.
-- **Simulations that hear the voice:** the same page has a fluid, a ripple tank and a flock of birds, worked out live on the viewer's own device. A finger moves them, or a voice clip does: its loudness, pitch and breath are the numbers that push them. A clip can be recorded with its sound.
-- **Your look, your voice:** five art directions, and narration in your own voice if you agree to it.
+- **Simulations to touch:** the same page opens on a live water tank, wind tunnel, ink and a murmuration of birds in three dimensions, worked out on the viewer's own device, with controls and live measurements. A finger moves them, or a voice clip does: its loudness, pitch and breath are the numbers that push them. A clip can be recorded with its sound.
+- **3D product films:** on the [3D showcase](https://code2video-inky.vercel.app/showcase) you describe a product and GLM on Token Factory writes it as data: shapes, colours and finishes, never code. It turns in studio light in your browser and is saved as an MP4. You can also open your own `.glb` model, which stays on your device.
+- **Science figures:** a science look, 30 drawings of cells, organs and molecules made for this project, and motion for them: a camera that zooms into a part, flowing particles, shapes that change into each other and cut-aways.
+- **Your look, your voice:** six art directions, and narration in your own voice if you agree to it.
 
 ## Nine Sarvam products, each with a job
 
@@ -72,7 +74,9 @@ Self Review looks for blank scenes, broken code, tiny or overlapping text, text 
 | [`src`](src) | Every step above, and the local server |
 | [`feel.js`](web/feel.js) | Measures the voice, moves the picture with it, and tells when a take missed its feeling |
 | [`simulate.ts`](src/simulate.ts), [`maker.js`](web/maker.js), [`sim-worker.js`](web/sim-worker.js) | A question becomes a tested simulation: the plan and the code, the page, and Self Review |
-| [`simulations.js`](web/simulations.js), [`sim-fluid.js`](web/sim-fluid.js), [`sim-waves.js`](web/sim-waves.js), [`sim-flock.js`](web/sim-flock.js) | The Simulation Lab, written without a library |
+| [`showcase.ts`](src/showcase.ts), [`showcase-spec.js`](web/showcase-spec.js), [`showcase-stage.js`](web/showcase-stage.js) | The 3D showcase: the request, what a product may be made of, and the studio |
+| [`bio.ts`](src/bio.ts) | The science drawings |
+| [`simulations.js`](web/simulations.js), [`sim-water.js`](web/sim-water.js), [`sim-wind.js`](web/sim-wind.js), [`sim-fluid.js`](web/sim-fluid.js), [`sim-flock.js`](web/sim-flock.js) | The Simulation Lab, written without a library |
 | [`guesses.ts`](src/guesses.ts), [`guess.js`](web/guess.js) | The listening game and its counts |
 | [`edit.ts`](src/edit.ts) | Changes one or two scenes of a finished video |
 | [`api`](api), [`public.ts`](src/public.ts) | The public site's function, with its limits and signed tickets |
@@ -105,7 +109,7 @@ The code in this repository was written from 25 December 2026, with one exceptio
 ## Safety
 
 - A simulation's code runs in a worker inside a sandboxed frame, so code that hangs can be ended without freezing the page.
-- The three ready simulations were written while building the site, not by visitors' requests. They pass the same Self Review, on the viewer's device, each time they are opened.
+- The five ready simulations were written while building the site, not by visitors' requests. They pass the same Self Review, on the viewer's device, each time they are opened.
 - Code written by the AI runs in a sandboxed frame. It cannot use the network or read the page.
 - Your Sarvam key stays on the server side and is never sent to the browser.
 - Topics, scripts, recordings and pages are sent to Sarvam. Document AI keeps an uploaded page for up to 8 days.
@@ -132,5 +136,7 @@ To run your own copy, deploy this repository to Vercel, add an Upstash Redis sto
 - Downloading works in Chrome and Edge for now, not yet in Safari, Firefox or on an iPhone.
 
 ## Licence and credits
+
+The 3D showcase uses [three.js](https://threejs.org) (MIT), kept in [`web/vendor/three`](web/vendor/three) with its licence.
 
 Code2Video is [MIT](LICENSE). Its letters are [Anek](https://github.com/EkType/Anek) by Ek Type, under the [SIL Open Font License](web/fonts/ANEK-LICENSE.txt).

@@ -31,6 +31,7 @@ else if (location.hash === '#video') location.replace('/video.html')
     <a class="nav-link" href="/demo">Demos</a>
     <a class="nav-link" href="/voices">Voice Lab</a>
     <a class="nav-link" href="/simulations">Simulations</a>
+    <a class="nav-link" href="/showcase">3D showcase</a>
     <a class="nav-link github" href="#how">How it works</a>
     <a class="nav-link github" href="https://github.com/saivenkat280506/code2video">GitHub</a>
     <a class="make-own" href="/video.html">Make a video</a>
@@ -38,6 +39,26 @@ else if (location.hash === '#video') location.replace('/video.html')
 </header>
 
 <main>
+  <!-- What is new, newest first. A new update goes in as the first item of the list; the last one then moves down into "Earlier updates". List only what works on the live site. -->
+  <section class="news" aria-labelledby="news-title">
+    <h2 id="news-title">New on Code2Video</h2>
+    <ol class="news-list">
+      <li><a href="/showcase"><img src="/images/new/showcase.jpg" width="960" height="540" alt="Headphones turning on a turntable in studio light"><span><time datetime="2026-12-26">26 December</time><strong>3D product films</strong>Describe a product and it turns in studio light, built by Sarvam's models. Or open your own 3D model. Save it as a video.</span></a></li>
+      <li><a href="/simulations#water"><img src="/images/new/water.jpg" width="960" height="540" alt="A pool of water in 3D with a floating ball"><span><time datetime="2026-12-26">26 December</time><strong>A water tank in real 3D</strong>Drag the ball, change the gravity to the Moon's, and see the waves measured.</span></a></li>
+      <li><a href="/video.html"><img src="/images/new/science.jpg" width="960" height="540" alt="Drawings of a cell, DNA, a heart, a brain and a virus"><span><time datetime="2026-12-26">26 December</time><strong>Science videos</strong>30 finished drawings of cells and organs, and a camera that zooms in.</span></a></li>
+      <li><a href="/simulations?open=heart"><img src="/images/new/heart.jpg" width="960" height="540" alt="A beating heart, cut open to show the blood"><span><time datetime="2026-12-26">26 December</time><strong>Heart and tsunami</strong>Two new simulations with real units.</span></a></li>
+    </ol>
+    <details class="news-more"><summary>Earlier updates</summary>
+      <ul>
+        <li><time datetime="2026-12-26">26 December</time><a href="/simulations#wind">Wind tunnel: a ball, a wing, a car and a truck in the wind</a></li>
+        <li><time datetime="2026-12-25">25 December</time><a href="/simulations">Ask a question, get a simulation you can change</a></li>
+        <li><time datetime="2026-12-25">25 December</time><a href="/voices#game">A listening game: can you hear the feeling?</a></li>
+        <li><time datetime="2026-12-25">25 December</time><a href="/demo?video=seed-story">A story whose picture follows the voice</a></li>
+        <li><time datetime="2026-12-25">25 December</time><a href="/demo">Change a video's language while it plays</a></li>
+        <li><time datetime="2026-12-25">25 December</time><a href="/voices">Voice Lab: eight feelings in 11 languages</a></li>
+      </ul>
+    </details>
+  </section>
   <section class="hero" aria-labelledby="headline">
     <div class="hero-words">
       <h1 id="headline">Type a topic. Get a video. <em>In your language.</em></h1>
