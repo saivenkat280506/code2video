@@ -1,4 +1,5 @@
 import { createServer } from 'node:http'
+import { randomBytes } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { resolve, extname, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -7,6 +8,7 @@ import { guess, guesses } from './guesses.ts'
 import { memoryTally } from './limits.ts'
 import { handleApi } from './api.ts'
 import { TEACHES, createTeacher, startTalk } from './teacher.ts'
+import { checkLocalLesson, createLessonAgent, startLocalLesson } from './lesson.ts'
 import { bodyLimit, handleInputs, isInputPath } from './inputs.ts' // inputs hook
 
 const mime: Record<string, string> = {
@@ -48,6 +50,9 @@ export function createAppServer(options: { apiKey?: string; expressive?: string;
   const expressive = options.expressive ?? process.env.SARVAM_EXPRESSIVE_MODEL
   const sarvam = apiKey ? createSarvam({ apiKey, expressive }) : null
   const teacher = createTeacher({ key: process.env.SARVAM_AGENT_KEY, agent: process.env.SARVAM_AGENT })
+  // Its own key, falling back to the general one, and a secret for lesson tickets that lasts as long as this server.
+  const lesson = createLessonAgent({ key: process.env.SARVAM_LESSON_KEY?.trim() || apiKey?.trim(), agent: process.env.SARVAM_LESSON_AGENT })
+  const lessonSecret = randomBytes(32)
   const tally = memoryTally()
   const webRoot = resolve(options.webRoot ?? fileURLToPath(new URL('../web/', import.meta.url)))
   return createServer(async (req, res) => {
@@ -55,7 +60,7 @@ export function createAppServer(options: { apiKey?: string; expressive?: string;
       const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`)
       if (url.pathname.startsWith('/api/')) {
         if (req.method === 'GET' && url.pathname === '/api/status')
-          return send(res, 200, { making: !!sarvam, chat: !!sarvam, ...(sarvam && expressive ? { expressive: true } : {}), ...(teacher ? { teacher: TEACHES } : {}) }, { 'Content-Type': 'application/json; charset=utf-8' })
+          return send(res, 200, { making: !!sarvam, chat: !!sarvam, ...(sarvam && expressive ? { expressive: true } : {}), ...(teacher ? { teacher: TEACHES } : {}), ...(lesson ? { lesson: true } : {}) }, { 'Content-Type': 'application/json; charset=utf-8' })
         if (req.method === 'GET' && url.pathname === '/api/guesses') return send(res, 200, (await guesses(tally)).body, { 'Content-Type': 'application/json; charset=utf-8' })
         if (req.method !== 'POST') return send(res, 405, { error: 'Use POST for API requests.' })
         const expectedPort = String(options.port ?? process.env.PORT ?? 4848)
@@ -92,6 +97,11 @@ export function createAppServer(options: { apiKey?: string; expressive?: string;
           // Your own computer and your own key, so talks are not counted, as with videos.
           const { status, body: answer } = await startTalk(body, teacher, async () => ({ giveBack: async () => {} }))
           return send(res, status, answer, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
+        }
+        if (url.pathname === '/api/lesson' || url.pathname === '/api/lesson-status') {
+          // Your own computer and your own key, so lesson packs are not counted.
+          const answer = url.pathname === '/api/lesson' ? await startLocalLesson(body, lesson, lessonSecret) : await checkLocalLesson(body, lesson, lessonSecret)
+          return send(res, answer.status, answer.body, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
         }
         if (!sarvam) return send(res, 503, { error: 'SARVAM_API_KEY is not configured.' })
         const result = await (isInputPath(url.pathname) ? handleInputs : handleApi)(url.pathname, body, sarvam) // inputs hook

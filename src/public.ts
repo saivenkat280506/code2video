@@ -10,6 +10,18 @@ import { isArtStyle } from './looks.ts'
 import { showcaseFrom, type ShowcaseRequest } from './showcase.ts'
 import { spoken, type Design } from './simulate.ts'
 import { startTalk, type Teacher } from './teacher.ts'
+import {
+  LESSON_AWAY,
+  LESSON_EXPIRED,
+  LESSON_PAUSED,
+  LESSON_WRONG_VIDEO,
+  lessonReply,
+  lessonScript,
+  openLessonTicket,
+  sealLessonTicket,
+  type LessonAgent,
+  type LessonJob,
+} from './lesson.ts'
 import { adFrom, type AdLine, type AdRequest } from './ad.ts'
 import { translationFrom } from './translate.ts'
 import type { Delivery, Language, Storyboard, TranslatedBoard } from './types.ts'
@@ -23,7 +35,11 @@ type Options = {
   tally?: Tally
   /** The voice agent of "Ask the teacher", where it is switched on. */
   teacher?: Teacher
+  /** The Cowork agent of "Lesson pack", where it is switched on. */
+  lesson?: LessonAgent
   secret: string | Buffer
+  /** Where video tickets are signed when the lesson key, which signs lesson tickets, is another one. */
+  videoSecret?: string | Buffer
   now?: () => number
   limits?: { visitor?: number; daily?: number; total?: number; guests?: number }
 }
@@ -199,6 +215,65 @@ async function publicDelivery(body: any, options: Options, now: number) {
   return json(200, { delivery, ticket: next })
 }
 
+/**
+ * A lesson pack for a video this site wrote, made from its script. The ticket proves the script is that video's;
+ * lesson packs are counted apart from videos, and a pack that could not start gives its use back.
+ */
+async function publicLesson(body: any, options: Options, now: number, context: Context, limits: { visitor: number; daily: number; total: number }) {
+  const lesson = options.lesson
+  if (!lesson) return json(503, { error: LESSON_AWAY })
+  const ticket = readTicket(body?.ticket, options.secret, now) ?? (options.videoSecret ? readTicket(body?.ticket, options.videoSecret, now) : null)
+  if (!ticket) return json(401, { error: expired })
+  let script: ReturnType<typeof lessonScript>
+  try {
+    script = lessonScript(body)
+  } catch (error) {
+    return json(400, { error: error instanceof Error ? error.message : 'The script is not valid.' })
+  }
+  if (typeof ticket.script !== 'string' || digest({ title: script.title, language: script.language, narrations: script.narrations }) !== ticket.script)
+    return json(403, { error: LESSON_WRONG_VIDEO })
+  const quota = await reserveQuota(options, now, context, {
+    prefix: 'public:lesson',
+    visitorLimit: limits.visitor,
+    dailyLimit: limits.daily,
+    totalLimit: limits.total,
+    refused: [
+      `You have made ${limits.visitor === 1 ? '1 lesson pack' : `${limits.visitor} lesson packs`} today. Come back tomorrow, or watch the video again.`,
+      "Today's free lesson packs are used up. Come back tomorrow.",
+    ],
+    paused: LESSON_PAUSED,
+  })
+  if ('response' in quota) return quota.response
+  let job: LessonJob | undefined
+  try {
+    job = await lesson.start(script)
+  } catch {}
+  let sealed: string | undefined
+  if (job)
+    try {
+      sealed = sealLessonTicket(job, options.secret, now)
+    } catch {}
+  if (!sealed) {
+    // Nothing was made, so the use goes back in full.
+    await quota.giveBack()
+    return json(503, { error: LESSON_AWAY })
+  }
+  return json(200, { ticket: sealed })
+}
+
+/** How a lesson pack that was started is doing. The sealed ticket is the only proof needed. */
+async function publicLessonStatus(body: any, options: Options, now: number) {
+  const lesson = options.lesson
+  if (!lesson) return json(503, { error: LESSON_AWAY })
+  const ticket = openLessonTicket(body?.ticket, options.secret, now)
+  if (!ticket) return json(401, { error: LESSON_EXPIRED })
+  try {
+    return lessonReply(await lesson.check({ sessionId: ticket.sessionId, responseId: ticket.responseId }))
+  } catch {
+    return json(503, { error: LESSON_AWAY })
+  }
+}
+
 /** What a repair of a showcase is checked against: the request that made it, and what came out. */
 const showcaseDigest = ({ topic, language }: ShowcaseRequest, spec: unknown) => digest({ topic, language, spec })
 const REPAIRS = 2
@@ -296,6 +371,8 @@ export async function handlePublic(path: string, body: any, context: Context, op
   }
   const now = options.now?.() ?? Date.now()
   const limits = { visitor: 3, daily: 40, total: 300, guests: 25, ...options.limits }
+  if (path === '/api/lesson') return publicLesson(body, options, now, context, { visitor: 2, daily: 40, total: 200, ...options.limits })
+  if (path === '/api/lesson-status') return publicLessonStatus(body, options, now)
   if (isInputPath(path)) // inputs hook
     return publicInputs(path, body, { ...options, now }, (config) =>
       // One office is one visitor here, so guests only share a daily limit.

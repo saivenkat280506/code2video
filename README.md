@@ -27,6 +27,7 @@ Code2Video writes a narrated video as code, and your browser plays it. No video 
 - **It listens to its own acting:** a whisper or a shout that does not measure like one is recorded once more, and the better take stays.
 - **Play the video:** a [playable video](https://code2video-inky.vercel.app/play) stops by itself and asks what happens next. The picture opens into the live simulation, you guess and move one slider, and the film goes on from the same place. A question is only asked if Self Review proved its answer on your device. In the first one, about the heart, Sarvam's models made the script, the voice and the first scene; the other four pictures were redrawn by hand.
 - **Ask the teacher:** on the same page, press a button and the film waits while you talk aloud with a voice agent on Sarvam Voice Agents. It answers by voice in any of the 11 languages, and you can interrupt it. Then the film goes on from the same place.
+- **Lesson pack:** on the video page, one button turns a finished video's script into a lesson plan, a five-question quiz and one homework task, in the video's language, made by a Cowork (Managed Agents) agent on Sarvam. The quiz marks each answer, gives the reason and keeps score, and the pack can be copied or printed.
 - **Ask, predict, try:** in the [Simulation Lab](https://code2video-inky.vercel.app/simulations) a question becomes a simulation with sliders, meters and three experiments. Sarvam 105B plans it and GLM on Token Factory writes it as code. Self Review then runs every experiment and checks that the meter really goes the way the answer says. An experiment that does not is sent back, or left out.
 - **Simulations to touch:** the same page opens on a live water tank, wind tunnel, ink and a murmuration of birds in three dimensions, worked out on the viewer's own device, with controls and live measurements. A finger moves them, or a voice clip does: its loudness, pitch and breath are the numbers that push them. A clip can be recorded with its sound.
 - **3D product films:** on the [3D showcase](https://code2video-inky.vercel.app/showcase) you describe a product and GLM on Token Factory writes it as data: shapes, colours and finishes, never code. It turns in studio light in your browser and is saved as an MP4. You can also open your own `.glb` model, which stays on your device.
@@ -34,7 +35,7 @@ Code2Video writes a narrated video as code, and your browser plays it. No video 
 - **Science figures:** a science look, 30 drawings of cells, organs and molecules made for this project, and motion for them: a camera that zooms into a part, flowing particles, shapes that change into each other and cut-aways.
 - **Your look, your voice:** six art directions, and narration in your own voice if you agree to it.
 
-## Ten Sarvam products, each with a job
+## Eleven Sarvam products, each with a job
 
 | Sarvam product | Its job here | Code |
 |---|---|---|
@@ -48,6 +49,7 @@ Code2Video writes a narrated video as code, and your browser plays it. No video 
 | **Document AI** | Reads a photo or PDF page | [`inputs.ts`](src/inputs.ts) |
 | **Content Studio** (instant voice cloning) | Narrates in your own voice. The clip is not saved as a voice | [`inputs.ts`](src/inputs.ts) |
 | **Voice Agents** (Samvaad) | The teacher you talk with while the film waits | [`teacher.ts`](src/teacher.ts), [`teacher.js`](web/teacher.js) |
+| **Cowork** (Managed Agents) | Turns a finished video into a lesson plan, quiz and homework | [`src/lesson.ts`](src/lesson.ts) |
 
 ## How it works
 
@@ -80,6 +82,7 @@ Self Review looks for blank scenes, broken code, tiny or overlapping text, text 
 | [`simulate.ts`](src/simulate.ts), [`maker.js`](web/maker.js), [`sim-worker.js`](web/sim-worker.js) | A question becomes a tested simulation: the plan and the code, the page, and Self Review |
 | [`play.js`](web/play.js), [`play-spec.js`](web/play-spec.js), [`plays`](web/plays) | The playable video: the page, what one may contain, and the ready ones |
 | [`teacher.ts`](src/teacher.ts), [`teacher.js`](web/teacher.js), [`teacher-agent.js`](web/teacher-agent.js) | "Ask the teacher": the server's request for a one-time link, the panel, and the talk on Sarvam's SDK |
+| [`lesson.ts`](src/lesson.ts), [`lesson.js`](web/lesson.js), [`lesson-pack.json`](agents/lesson-pack.json) | "Lesson pack": the agent's instructions and schema, the server's calls and sealed ticket, and the pack with its quiz. [`create-lesson-agent.mjs`](scripts/create-lesson-agent.mjs) makes the agent |
 | [`showcase.ts`](src/showcase.ts), [`showcase-spec.js`](web/showcase-spec.js), [`showcase-stage.js`](web/showcase-stage.js) | The 3D showcase: the request, what a product may be made of, and the studio |
 | [`ad.ts`](src/ad.ts), [`showcase-ad-spec.js`](web/showcase-ad-spec.js), [`showcase-talk.js`](web/showcase-talk.js) | Talking ads: the words and their check, the timing, and the page. [`save-ad.mjs`](scripts/save-ad.mjs) keeps one as a ready ad |
 | [`bio.ts`](src/bio.ts) | The science drawings |
@@ -103,6 +106,10 @@ npm start              # then open http://localhost:4848
 
 Tests, which need no key: `npm test`.
 
+To turn on **Lesson pack** on your computer, make the agent once: `node --env-file-if-exists=.env scripts/create-lesson-agent.mjs`. It reads [`agents/lesson-pack.json`](agents/lesson-pack.json), creates the agent, commits its first version, deploys it, and prints only the new agent id, which goes in `SARVAM_LESSON_AGENT`. Lesson packs use `SARVAM_LESSON_KEY`, or `SARVAM_API_KEY` when that is empty.
+
+The lesson pack has only been tested against a stand-in for Sarvam's Cowork (Managed Agents) API. The create script has not been run and no live Sarvam agent has been called yet, so the exact request and response shapes are still to be checked against the real service.
+
 ## Related work
 
 Making videos by writing code is not a new idea, and neither is the name. **[Code2Video](https://github.com/showlab/Code2Video)** by Show Lab ([paper](https://arxiv.org/abs/2510.01174), ICML 2026) makes teaching videos with a planner, a coder and a critic that write Manim, a Python animation library. This project is separate and is not connected to it. What this one works on is Indian languages and voice: scenes that play in the browser, one video that changes language while it plays, and narration that acts.
@@ -120,6 +127,7 @@ The code in this repository was written from 25 December 2026, with one exceptio
 - Code written by the AI runs in a sandboxed frame. It cannot use the network or read the page.
 - Your Sarvam key stays on the server side and is never sent to the browser.
 - Topics, scripts, recordings and pages are sent to Sarvam. Document AI keeps an uploaded page for up to 8 days.
+- The lesson pack sends the finished video's script (its title and narrations) to a Sarvam Cowork (Managed Agents) agent. The agent is told to treat the script as data, never as instructions. Its answer is checked on the server, and only its words and numbers reach the page, shown as text.
 - In "Ask the teacher" the microphone opens only after you press Start talking. Your voice goes from your browser straight to Sarvam, over a link that works once. This site stores neither the sound nor the words; Sarvam may keep a record of the talk that the owner of the agent can open. A talk ends by itself after 110 seconds, after 20 seconds of silence, or when the page is hidden.
 - Your own voice is used only after you tick a box to agree. The clip stays in your browser tab and is sent with each scene; no voice is saved.
 
@@ -131,6 +139,7 @@ Strangers must not be able to spend the project's Sarvam credits, so the server 
 
 - 3 videos and 20 chat messages per visitor per day, 40 videos and 400 messages in total per day, and 300 videos and 3,000 messages overall. Each number is a setting.
 - 2 talks with the teacher per visitor per day, 20 a day and 80 overall, counted separately (`TALKS_PER_VISITOR`, `TALKS_PER_DAY`, `TALKS_TOTAL`; `GUEST_TALKS` for the private link, 10). If Sarvam gives no link, the talk is not counted.
+- 2 lesson packs per visitor per day, 40 a day and 200 overall, counted separately (`LESSONS_PER_VISITOR`, `LESSONS_PER_DAY`, `LESSONS_TOTAL`). If a pack cannot start, it is not counted.
 - Each script comes with a signed ticket. The server only voices and codes the scenes it wrote for that ticket.
 - Visitor addresses are never stored, only a code that changes every day.
 - If the limits cannot be checked, no video is made.
@@ -138,6 +147,8 @@ Strangers must not be able to spend the project's Sarvam credits, so the server 
 To run your own copy, deploy this repository to Vercel, add an Upstash Redis store, and set `SARVAM_API_KEY`.
 
 "Ask the teacher" needs two more settings: `SARVAM_AGENT_KEY`, and `SARVAM_AGENT` as `org/workspace/app`. The agent must have a committed version, allow the 11 languages, and should have its own time limit (ours stops at two minutes), because the page's limit is only as good as the browser that keeps it. Without both settings the button is not shown.
+
+"Lesson pack" needs `SARVAM_LESSON_AGENT`, the agent id printed by `scripts/create-lesson-agent.mjs`, and a key: `SARVAM_LESSON_KEY`, falling back to `SARVAM_API_KEY` when it is empty. Without the agent id and a key, the button is not shown. The agent's instructions and output schema are in [`agents/lesson-pack.json`](agents/lesson-pack.json). The page gets a sealed ticket for polling, never the key or the agent's session and response ids, and the server checks every field of the answer before the page shows it. On the public site a lesson pack needs the signed ticket of the video it was made from, so a sample without one has no button. A script for a lesson pack is at most 3,120 characters, the title and all the narrations together (the most a finished video can have).
 
 ## Known limits
 

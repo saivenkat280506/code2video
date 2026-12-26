@@ -99,6 +99,17 @@ if (query.get('demo') === '1' && query.get('film') === '1') document.documentEle
       <div id="language-list"></div>
       <p id="language-status" role="status"></p>
     </section>
+    <section id="lesson" hidden lang="en" aria-labelledby="lesson-title">
+      <h3 id="lesson-title">Lesson pack</h3>
+      <p id="lesson-about">A lesson plan, a quiz and homework from this video's script, made by a Sarvam agent.</p>
+      <button id="lesson-start" type="button">Make a lesson pack</button>
+      <p id="lesson-status" role="status"></p>
+      <div id="lesson-actions" hidden>
+        <button id="lesson-copy" type="button">Copy</button>
+        <button id="lesson-print" type="button">Print</button>
+      </div>
+      <div id="lesson-pack" hidden></div>
+    </section>
     <div id="title-row"><h2 id="title"></h2></div>
     <details id="checks" hidden lang="en">
       <summary></summary>
@@ -109,6 +120,7 @@ if (query.get('demo') === '1' && query.get('film') === '1') document.documentEle
     <p class="note">Written by AI and spoken by an AI-generated voice, so check facts before you rely on them.</p>
   </section>
 </main>
+<pre id="lesson-print-text" hidden></pre>
 <script type="module" src="app.js"></script>
 <script type="module" src="/ready.js"></script>
 </body>

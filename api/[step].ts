@@ -4,6 +4,7 @@ import { guesses } from '../src/guesses.ts'
 import { createCounters, createTally, memoryCounters, memoryTally } from '../src/limits.ts'
 import { handlePublic, isGuest } from '../src/public.ts'
 import { TEACHES, createTeacher } from '../src/teacher.ts'
+import { LESSON_AWAY, createLessonAgent } from '../src/lesson.ts'
 import { bodyLimit } from '../src/inputs.ts' // inputs hook
 
 export const maxDuration = 60
@@ -27,6 +28,8 @@ const previewCounters = process.env.VERCEL_ENV === 'preview' ? memoryCounters() 
 const previewTally = previewCounters && memoryTally()
 
 const teacherHere = () => createTeacher({ key: process.env.SARVAM_AGENT_KEY, agent: process.env.SARVAM_AGENT })
+const lessonKey = () => process.env.SARVAM_LESSON_KEY?.trim() || process.env.SARVAM_API_KEY?.trim()
+const lessonHere = () => createLessonAgent({ key: lessonKey(), agent: process.env.SARVAM_LESSON_AGENT })
 
 function tallyHere() {
   const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL
@@ -55,6 +58,7 @@ export async function GET(request: Request) {
     ...(making && process.env.SARVAM_EXPRESSIVE_MODEL ? { expressive: true } : {}),
     ...(making && guestIn(request) ? { guest: true } : {}),
     ...((store || previewCounters) && teacherHere() ? { teacher: TEACHES } : {}),
+    ...((store || previewCounters) && lessonHere() ? { lesson: true } : {}),
   })
 }
 
@@ -69,10 +73,13 @@ export async function POST(request: Request) {
   const counters = url && token ? createCounters({ url, token }) : previewCounters
   const teacher = path === '/api/teacher' ? teacherHere() : undefined
   if (path === '/api/teacher' && (!teacher || !counters)) return reply(503, { error: 'The teacher is not available now. The film still works.' })
-  // The teacher has a key of its own, and works without the other one.
-  const secretKey = teacher ? process.env.SARVAM_AGENT_KEY : apiKey
+  const isLesson = path === '/api/lesson' || path === '/api/lesson-status'
+  const lesson = isLesson ? lessonHere() : undefined
+  if (isLesson && (!lesson || !counters)) return reply(503, { error: LESSON_AWAY })
+  // The teacher and the lesson pack have keys of their own, and work without the other one.
+  const secretKey = teacher ? process.env.SARVAM_AGENT_KEY : isLesson ? lessonKey() : apiKey
   if (!secretKey || !counters)
-    return reply(503, { error: 'Video making is not switched on yet. The samples below still play.' })
+    return reply(503, { error: isLesson ? LESSON_AWAY : 'Video making is not switched on yet. The samples below still play.' })
   const contentType = request.headers.get('content-type') ?? ''
   if (!contentType.toLowerCase().startsWith('application/json'))
     return reply(415, { error: 'Content-Type must be application/json.' })
@@ -126,6 +133,11 @@ export async function POST(request: Request) {
     total: positive('TALKS_TOTAL', 80),
     guests: positive('GUEST_TALKS', 10),
   }
+  const lessonLimits = {
+    visitor: positive('LESSONS_PER_VISITOR', 2),
+    daily: positive('LESSONS_PER_DAY', 40),
+    total: positive('LESSONS_TOTAL', 200),
+  }
   try {
     const result = await handlePublic(
       path,
@@ -139,14 +151,18 @@ export async function POST(request: Request) {
       {
         sarvam: apiKey ? createSarvam({ apiKey, expressive: process.env.SARVAM_EXPRESSIVE_MODEL }) : undefined,
         teacher,
+        lesson,
         counters,
         tally: tallyHere(),
         secret: createHmac('sha256', secretKey).update('code2video-public-ticket-v1').digest(),
-        limits: teacher ? talkLimits : path === '/api/chat' ? chatLimits : limits,
+        // A video's ticket is signed with the video key. When the lesson key is another one, lesson paths take both.
+        ...(isLesson && apiKey && apiKey !== secretKey ? { videoSecret: createHmac('sha256', apiKey).update('code2video-public-ticket-v1').digest() } : {}),
+        limits: teacher ? talkLimits : path === '/api/chat' ? chatLimits : isLesson ? lessonLimits : limits,
       },
     )
     return reply(result.status, result.body)
   } catch {
+    if (isLesson) return reply(503, { error: LESSON_AWAY })
     if (teacher) return reply(503, { error: 'The teacher is not available now. The film still works.' })
     return reply(503, { error: 'Video making is paused right now. The samples below still play.' })
   }

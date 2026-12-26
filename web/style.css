@@ -726,3 +726,175 @@ form.closed .inputs,
 form.closed > div {
   opacity: 0.5;
 }
+
+/* Lesson pack: a lesson plan, a quiz and homework, made from the finished video's script. */
+#lesson {
+  --good: #1b7a43;
+  --good-soft: #e9f6ee;
+  margin-top: 18px;
+}
+#lesson h3 {
+  font-size: 15px;
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+#lesson-about {
+  color: var(--quiet);
+  margin-bottom: 10px;
+}
+#lesson-start,
+#lesson-actions button {
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  font-weight: 650;
+}
+#lesson-start {
+  background: var(--solid);
+  color: var(--on-solid);
+  padding: 12px 24px;
+}
+#lesson-start:hover:enabled {
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+#lesson[hidden],
+#lesson-actions[hidden],
+#lesson-pack[hidden],
+.lesson-reason[hidden],
+.lesson-score[hidden] {
+  display: none;
+}
+#lesson-status {
+  margin-top: 10px;
+  color: var(--quiet);
+}
+#lesson-status:empty {
+  display: none;
+}
+#lesson-status.bad {
+  color: var(--red);
+  font-weight: 600;
+}
+#lesson-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+#lesson-actions button {
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  padding: 8px 18px;
+}
+#lesson-actions button:hover:enabled {
+  border-color: var(--accent);
+}
+#lesson-pack {
+  margin-top: 12px;
+  padding: 18px 20px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+#lesson-pack h4 {
+  margin: 18px 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+#lesson-pack h4:first-child {
+  margin-top: 0;
+}
+.lesson-plan,
+.lesson-homework,
+.lesson-question-text,
+.lesson-option,
+.lesson-reason {
+  overflow-wrap: anywhere;
+}
+.lesson-plan,
+.lesson-homework {
+  white-space: pre-line;
+}
+.lesson-question {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.lesson-question-text {
+  font-weight: 650;
+}
+.lesson-options {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.lesson-option {
+  min-height: 44px;
+  padding: 10px 14px;
+  text-align: left;
+  color: inherit;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+}
+.lesson-option:hover:enabled {
+  border-color: var(--accent);
+}
+.lesson-option:disabled {
+  opacity: 0.55;
+}
+.lesson-option.right {
+  border-color: var(--good);
+  background: var(--good-soft);
+  font-weight: 650;
+}
+.lesson-option.right::after {
+  content: ' \2713';
+  font-weight: 700;
+}
+.lesson-option.wrong {
+  border-color: var(--red);
+  background: #fdecea;
+  color: var(--red);
+}
+.lesson-option.wrong::after {
+  content: ' \2717';
+  font-weight: 700;
+}
+.lesson-option.right:disabled,
+.lesson-option.wrong:disabled {
+  opacity: 1;
+}
+.lesson-reason {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--accent-soft);
+}
+.lesson-score {
+  margin-top: 14px;
+  font-weight: 700;
+}
+
+/* Printing the lesson pack leaves only its plain text on the page. */
+#lesson-print-text {
+  display: none;
+}
+@media print {
+  html[data-print='lesson'] body > :not(#lesson-print-text) {
+    display: none !important;
+  }
+  html[data-print='lesson'] #lesson-print-text {
+    display: block;
+    margin: 0;
+    padding: 0;
+    max-height: none;
+    overflow: visible;
+    border-radius: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 12pt/1.5 'Figtree Variable', Anek, system-ui, sans-serif;
+    white-space: pre-wrap;
+  }
+}
