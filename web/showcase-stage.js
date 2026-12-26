@@ -1,9 +1,7 @@
 /** The photo studio: lights, backdrop, turntable, shadows and reflection. It draws one pose at a time. */
 import * as THREE from 'three'
 import { RoomEnvironment } from '/vendor/three/addons/environments/RoomEnvironment.js'
-
-const FOV = 24
-const slope = Math.tan((FOV * Math.PI) / 360)
+import { FACE, FOV, cameraFor } from '/showcase-motion.js'
 
 /** Lets go of everything an object holds on the graphics card. */
 export function disposeTree(root) {
@@ -251,6 +249,40 @@ export function createStage() {
     scene.background = backdrop
   }
 
+  const caster = new THREE.Raycaster()
+  /**
+   * From where a point can be seen with nothing of the product in front of it: the nearest to straight ahead and level.
+   * Answers { turn, height, cost } with the point right of the middle, and left of it.
+   */
+  function viewsOf(at) {
+    const [x, y, z] = at
+    const solid = []
+    product.traverse((node) => node.isMesh && ![node.material].flat().some((m) => m.transparent || m.transmission > 0) && solid.push(node))
+    /** What a ray from the camera meets, up to `past` behind the point. */
+    const meet = (turn, height, past) => {
+      const way = new THREE.Vector3(0, Math.sin(height), Math.cos(height)).applyAxisAngle(turntable.up, -turn)
+      caster.set(new THREE.Vector3(x, y, z).addScaledVector(way, 6), way.negate())
+      caster.far = 6 + past
+      return caster.intersectObjects(solid, false)[0]
+    }
+    const search = (straight) => [1, -1].map((side) => {
+      let best = { turn: straight + FACE * side, height: 0.2, cost: 9 }
+      for (const height of [0.2, 0.36, 0.55, 0.8])
+        for (const off of [FACE, 0.12, 0.75, 1.15, 1.6, 2.2]) {
+          const cost = Math.abs(off - FACE) + (height - 0.2) * 1.1, turn = straight + off * side
+          if (cost < best.cost && !meet(turn, height, -0.07)) best = { turn, height, cost }
+        }
+      return best
+    })
+    const views = search(Math.hypot(x, z) < 0.08 ? 0 : -Math.atan2(x, z))
+    // Straight ahead is where the surface looks, once it is known: a wheel looks to its side, not away from the middle of the car.
+    const { turn, height } = views[0].cost < views[1].cost ? views[0] : views[1]
+    const hit = meet(turn, height, 0.1), looks = hit?.face?.normal.clone().transformDirection(hit.object.matrixWorld)
+    if (!looks || Math.hypot(looks.x, looks.z) < 0.6) return views
+    const better = search(-Math.atan2(looks.x, looks.z))
+    return Math.min(...better.map(({ cost }) => cost)) < 0.6 ? better : views
+  }
+
   return {
     canvas,
     setBackdrop(next) {
@@ -308,6 +340,7 @@ export function createStage() {
         label,
         at: at.map((v, i) => v * scale + wrap.position.getComponent(i)),
       }))
+      for (const point of points) point.views = viewsOf(point.at)
       return points
     },
     resize(width, height) {
@@ -324,23 +357,12 @@ export function createStage() {
       const aspect = width / height
       turntable.rotation.y = frame.turn
 
-      // Far enough for the whole table and product, with room above for the title.
-      const tall = fit.height + 0.16
-      const half = Math.max((tall / 2 + fit.deck * Math.sin(frame.height) * 0.8) * 1.3, (fit.deck * 1.08) / aspect)
-      let distance = (half / slope) * frame.distance + fit.deck * 0.5
-      const target = new THREE.Vector3(0, fit.height / 2 - 0.08, 0)
-      const spot = points[frame.shown]
-      let place = null
-      if (spot) {
-        place = new THREE.Vector3(...spot.at).applyAxisAngle(turntable.up, frame.turn)
-        target.lerp(place, frame.focus * 0.32)
-        distance *= 1 - 0.13 * frame.focus
-      }
+      const spot = points[frame.shown], at = cameraFor(frame, fit, spot?.at, aspect)
+      const place = spot && new THREE.Vector3(...spot.at).applyAxisAngle(turntable.up, frame.turn)
       camera.aspect = aspect
-      camera.position.set(0, target.y + Math.sin(frame.height) * distance, Math.cos(frame.height) * distance)
-      camera.lookAt(target)
-      // Sits a little low, under the title.
-      camera.setViewOffset(width, height, 0, -height * 0.058 * (1 - frame.focus), width, height)
+      camera.position.set(...at.eye)
+      camera.lookAt(...at.target)
+      camera.setViewOffset(width, height, 0, -height * at.lift, width, height)
       camera.updateMatrixWorld()
 
       const background = scene.background

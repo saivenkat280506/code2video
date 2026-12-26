@@ -39,7 +39,7 @@
 
 <main>
   <h1>A product film from a turntable.</h1>
-  <p class="lede">Describe a product, pick a ready one or open your own 3D model. Choose how it moves, and save the film.</p>
+  <p class="lede">Describe a product, pick a ready one or open your own 3D model. Choose how it moves, or make it talk in any of 11 languages, and save the film.</p>
   <form id="ask">
     <label for="topic" class="ask-title"><b class="sc-new">New</b> Describe a product</label>
     <div class="ask-row">
@@ -63,6 +63,7 @@
     <div class="sc-stage">
       <div id="tank" class="tank sc-tank">
         <canvas id="screen" tabindex="0" role="img" aria-label="3D film of the product" aria-describedby="how"></canvas>
+        <button id="hear" class="all sc-hear" type="button" hidden>Play the ad, with sound</button>
         <p id="say" class="say" role="alert" hidden></p>
       </div>
       <div class="tools sc-bar"><button id="play" type="button">Pause</button></div>
@@ -74,13 +75,29 @@
       </form>
     </div>
     <div class="desk sc-desk">
-      <div class="choice">Motion<div id="motions" class="langs small" role="group" aria-label="Motion"><button type="button" data-value="turntable" aria-pressed="false">Turntable</button><button type="button" data-value="hero" aria-pressed="false">Hero</button><button type="button" data-value="details" aria-pressed="false">Details</button></div></div>
+      <section id="talk" class="sc-talk" aria-labelledby="talk-title">
+        <h2 id="talk-title">Make it talk</h2>
+        <p class="about">Sarvam writes a short ad and speaks it. The camera goes to each part as the voice names it.</p>
+        <div id="talk-languages" class="langs small" role="group" aria-label="Language of the ad"></div>
+        <div class="tools"><button id="talk-ready" class="all" type="button" hidden>Play the ad</button><button id="talk-make" class="all" type="button" disabled>Write and speak the ad</button></div>
+        <p id="talk-others" class="status"></p>
+        <p id="talk-closed" class="status" data-when-closed hidden>Writing a new ad opens here soon. The silent films work now.</p>
+        <p class="status" data-when-open hidden>An ad counts as one of your free videos for today.</p>
+        <p id="talk-say" class="work" role="status"></p>
+        <div id="talk-made" hidden>
+          <p id="talk-old" class="work bad" hidden>This ad is out of date: the name, tagline or details have changed since it was written. Write it again to match.</p>
+          <ol id="talk-lines"></ol>
+          <label class="sc-check"><input type="checkbox" id="captions" checked> Captions</label>
+          <label class="sc-check"><input type="checkbox" id="music"> Soft background music</label>
+        </div>
+      </section>
+      <div class="choice">Motion<div id="motions" class="langs small" role="group" aria-label="Motion"><button type="button" data-value="turntable" aria-pressed="false">Turntable</button><button type="button" data-value="hero" aria-pressed="false">Hero</button><button type="button" data-value="details" aria-pressed="false">Details</button><button type="button" data-value="ad" aria-pressed="false" hidden>Talking ad</button></div></div>
       <div class="choice">Length<div id="lengths" class="langs small" role="group" aria-label="Length"><button type="button" data-value="6" aria-pressed="false">6 s</button><button type="button" data-value="10" aria-pressed="false">10 s</button><button type="button" data-value="15" aria-pressed="false">15 s</button></div></div>
       <div class="choice">Shape<div id="shapes" class="langs small" role="group" aria-label="Shape"><button type="button" data-value="16:9" aria-pressed="false">16:9</button><button type="button" data-value="9:16" aria-pressed="false">9:16</button><button type="button" data-value="1:1" aria-pressed="false">1:1</button></div></div>
       <label class="sc-text">Title<input id="title" maxlength="40" autocomplete="off" dir="auto"></label>
       <label class="sc-text">Tagline<input id="line" maxlength="70" autocomplete="off" dir="auto"></label>
       <div class="sc-colours"><label>Backdrop top <input type="color" id="from"></label><label>bottom <input type="color" id="to" aria-label="Backdrop bottom"></label></div>
-      <label class="sc-check"><input type="checkbox" id="labels" checked> Name the details (Details motion)</label>
+      <label class="sc-check"><input type="checkbox" id="labels" checked> Name the details (Details and ad)</label>
       <div class="sc-save">
         <div class="tools"><button id="download" class="all" type="button">Download MP4</button><button id="snap" type="button">Save picture</button></div>
         <div id="progress" class="sc-progress" hidden><progress id="bar" max="1" value="0" aria-label="Video progress"></progress><span id="percent">0%</span><span class="tools"><button id="cancel" type="button">Cancel</button></span></div>
@@ -101,7 +118,7 @@
     </div>
     <div>
       <h2>What is real here</h2>
-      <p>The products are made-up designs, not real brands, and a described one can come out simpler than you imagined. Your description is sent to Sarvam. The picture is rendered live by your own graphics card. No video model is used, and the video has no sound.</p>
+      <p>The products are made-up designs, not real brands, and a described one can come out simpler than you imagined. Your description is sent to Sarvam. The picture is rendered live by your own graphics card. No video model is used. The turntable films are silent. In an ad, Sarvam 105B writes the words from the name, tagline and details, a Sarvam voice speaks them, and the soft music is made in your browser. Read an ad before you use it.</p>
     </div>
   </section>
 </main>

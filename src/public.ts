@@ -9,6 +9,7 @@ import type { Counters } from './limits.ts'
 import { isArtStyle } from './looks.ts'
 import { showcaseFrom, type ShowcaseRequest } from './showcase.ts'
 import { spoken, type Design } from './simulate.ts'
+import { adFrom, type AdLine, type AdRequest } from './ad.ts'
 import { translationFrom } from './translate.ts'
 import type { Delivery, Language, Storyboard, TranslatedBoard } from './types.ts'
 
@@ -391,6 +392,33 @@ export async function handlePublic(path: string, body: any, context: Context, op
       options.secret,
     )
     return json(200, { spec, ticket })
+  }
+  // An ad counts as one video. Its ticket is good for reading its own lines aloud, and for nothing else.
+  if (path === '/api/showcase-ad') {
+    let request: AdRequest
+    try {
+      request = adFrom(body)
+    } catch {
+      return await handleApi(path, body, options.sarvam)
+    }
+    const quota = await reserveVideo()
+    if ('response' in quota) return quota.response
+    const result = await handleApi(path, body, options.sarvam)
+    if (result.status >= 500) await quota.refund()
+    if (result.status !== 200) return result
+    const { lines } = result.body as { lines: AdLine[] }
+    const ticket = sign(
+      {
+        id: randomBytes(16).toString('hex'),
+        exp: now + 30 * 60 * 1000,
+        voices: lines.map(({ text }) => voiceDigest(text, request.language)),
+        scenes: [],
+        props: [],
+        art: '',
+      },
+      options.secret,
+    )
+    return json(200, { lines, ticket })
   }
   // A simulation counts as one video. Its ticket is good for its own code, and for reading its own words aloud.
   if (path === '/api/simulate') {

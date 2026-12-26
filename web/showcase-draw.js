@@ -40,7 +40,7 @@ export function draw(pen, stage, frame, words) {
 
   if (frame.title > 0.001) {
     pen.globalAlpha = frame.title
-    let y = height * (height > width ? 0.1 : 0.035) + (1 - frame.title) * unit
+    let y = height * (height > width ? frame.top ?? 0.1 : 0.035) + (1 - frame.title) * unit
     if (words.title) {
       const { lines, size } = fitted(pen, words.title, 500, unit * 8.4, SERIF, width * 0.88, 2)
       for (const line of lines) pen.fillText(line, width / 2, (y += size * 1.12))
@@ -57,10 +57,10 @@ export function draw(pen, stage, frame, words) {
   if (words.labels && anchor && point && frame.label > 0.001) {
     const show = frame.label
     // The words go to the side with more room, and up or down away from the middle.
-    const side = anchor.x < width * 0.47 ? -1 : 1
+    const side = frame.side ?? (anchor.x < width * 0.47 ? -1 : 1)
     const tall = height > width
     const endX = width / 2 + side * width * (tall ? 0.06 : 0.25)
-    const endY = tall ? height * 0.27 : Math.max(height * 0.2, Math.min(height * 0.8, anchor.y - height * 0.2))
+    const endY = tall ? (frame.side ? Math.max(height * 0.17, Math.min(height * 0.27, anchor.y - height * 0.08)) : height * 0.27) : Math.max(height * 0.2, Math.min(height * 0.8, anchor.y - height * 0.2))
     const { lines, size } = fitted(pen, point.label, 600, unit * 3.8, SANS, width * (tall ? 0.38 : 0.21), 2)
     const long = Math.max(...lines.map((line) => pen.measureText(line).width))
     const elbow = endX - side * unit * 2
@@ -107,5 +107,47 @@ export function draw(pen, stage, frame, words) {
     pen.fillStyle = ink
     lines.forEach((line, i) => pen.fillText(line, endX, endY - unit * 1.4 - (lines.length - 1 - i) * size * 1.25))
   }
+  pen.restore()
+}
+
+// ---------- Captions of an ad ----------
+
+/** Where captions stand, as shares of the picture. In a tall one they stay above the buttons and words of a Reel. */
+export const captionPlace = (width, height) => (height > width ? { size: 0.056, wide: 0.78, middle: 0.755 } : { size: 0.046, wide: height === width ? 0.84 : 0.62, middle: 0.895 })
+
+/** Sets the caption's letters, and answers whether a text fits on one row. */
+export function captionFits(pen, lang) {
+  const { width, height } = pen.canvas, { size, wide } = captionPlace(width, height)
+  pen.font = `600 ${size * Math.min(width, height)}px ${SANS}`
+  if ('lang' in pen) pen.lang = lang
+  return (text) => pen.measureText(text).width <= width * wide
+}
+
+/** One short line, with the word that is being spoken lit up. `caption` comes from captionOf in showcase-ad-spec.js. */
+export function drawCaption(pen, caption, lang) {
+  if (!caption || caption.show <= 0) return
+  const { width, height } = pen.canvas, { size, wide, middle } = captionPlace(width, height)
+  pen.save()
+  captionFits(pen, lang)
+  const em = size * Math.min(width, height), y = height * middle
+  const long = pen.measureText(caption.words.join(' ')).width
+  pen.globalAlpha = caption.show
+  pen.translate(width / 2, y + (1 - caption.show) * em * 0.25)
+  // Only a single very long word is wider than its row.
+  const scale = Math.min(1, (width * wide) / long)
+  pen.scale(scale, scale)
+  pen.fillStyle = 'rgb(12 12 16 / 0.8)'
+  pen.beginPath()
+  pen.roundRect(-long / 2 - em * 0.6, -em * 0.9, long + em * 1.2, em * 1.8, em * 0.5)
+  pen.fill()
+  pen.textAlign = 'left'
+  pen.textBaseline = 'alphabetic'
+  const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = pen.measureText('x')
+  caption.words.forEach((word, i) => {
+    // Measured with the words before it, so that the row stays still while the light moves along it.
+    const x = i ? pen.measureText(`${caption.words.slice(0, i).join(' ')} `).width : 0
+    pen.fillStyle = i === caption.said ? '#ffb000' : i < caption.said ? '#ffffff' : 'rgb(255 255 255 / 0.72)'
+    pen.fillText(word, x - long / 2, (up - down) / 2)
+  })
   pen.restore()
 }

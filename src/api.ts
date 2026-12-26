@@ -11,6 +11,7 @@ import { chat } from './chat.ts'
 import { LANGUAGE_ERROR, isLanguage } from './languages.ts'
 import { translateBoard, translationFrom } from './translate.ts'
 import { showcaseFrom, writeShowcase } from './showcase.ts'
+import { adFrom, writeAd } from './ad.ts'
 import { codeSimulation, designFrom, designSimulation, type CodeRequest } from './simulate.ts'
 import { ART_STYLES, STYLE_ERROR, isArtStyle, isLayout } from './looks.ts'
 import type { Look, Prop, Scene, SceneCode, SceneRequest } from './types.ts'
@@ -111,6 +112,11 @@ export async function handleApi(path: string, body: unknown, sarvam: any) {
       if ('refused' in made) return json(422, { error: 'We do not make weapons, sexual things or real people. Describe an everyday product, such as a bottle or a lamp.' })
       return json(200, made)
     }
+    if (path === '/api/showcase-ad') {
+      const made = await writeAd(adFrom(body), sarvam)
+      if ('refused' in made) return json(422, { error: 'We do not make ads for weapons, drugs, tobacco, gambling, sexual or hateful things, or real people. Choose an everyday product.' })
+      return json(200, made)
+    }
     if (path === '/api/art') {
       const cast = validCast(body.cast)
       if (!cast.length) throw new Error('cast must name at least one object.')
@@ -158,7 +164,7 @@ export async function handleApi(path: string, body: unknown, sarvam: any) {
     if (!known) console.error('Unexpected failure:', e)
     const message = known ? (e as Error).message : 'Something went wrong on the server. Try again.'
     const status =
-      /^message|^instruction |^style |^target |^board |^title |^topic |^text |^language |^duration |^scene |^look |^cast |^previous |^design |^problems |^heading |^visual |^narration |^item |^ref |^voice |^delivery /.test(
+      /^message|^instruction |^style |^target |^board |^title |^topic |^text |^language |^duration |^scene |^look |^cast |^previous |^design |^problems |^heading |^visual |^narration |^item |^ref |^voice |^delivery |^showcase /.test(
         message,
       )
         ? 400

@@ -3,11 +3,14 @@ import { languageButtons, languagesOf } from '/langs.js'
 import { LANGUAGES, codeOf } from '/languages.js'
 import { ask, lookProblem } from '/showcase-build.js'
 import { checkShowcase } from '/showcase-spec.js'
-import { LENGTHS, pose } from '/showcase-motion.js'
+import { LENGTHS, adFilm, pose } from '/showcase-motion.js'
+import { createSpeaker, soundtrack } from '/showcase-ad.js'
+import { captionOf, timesOf } from '/showcase-ad-spec.js'
+import { setupTalk } from '/showcase-talk.js'
 import { buildProduct } from '/showcase-shapes.js'
 import { createStage, isDark } from '/showcase-stage.js'
-import { draw, fontsFor } from '/showcase-draw.js'
-import { FPS, SIZES, UNSUPPORTED, makeVideo, pickKind } from '/showcase-export.js'
+import { captionFits, draw, drawCaption, fontsFor } from '/showcase-draw.js'
+import { NO_SOUND, SIZES, UNSUPPORTED, makeVideo, pickKind } from '/showcase-export.js'
 import { loadModel } from '/showcase-model.js'
 
 const READY = ['headphones', 'watch', 'bottle', 'kulhad', 'car']
@@ -15,11 +18,21 @@ const READY = ['headphones', 'watch', 'bottle', 'kulhad', 'car']
 const $ = (id) => document.getElementById(id)
 const canvas = $('screen'), pen = canvas.getContext('2d', { alpha: false })
 const still = matchMedia('(prefers-reduced-motion: reduce)')
-const state = { motion: 'turntable', length: 10, shape: '16:9', title: '', line: '', labels: true, from: '#f4f1ec', to: '#cfc8bd' }
+const state = { motion: 'turntable', length: 10, shape: '16:9', title: '', line: '', labels: true, captions: true, music: false, from: '#f4f1ec', to: '#cfc8bd' }
 let stage, points = [], source = null, opened = ''
 /** The showcase that was made from a sentence, while it is the one on the table. */
-let made = null, language = 'en-IN', making = false
+let made = null, about = '', language = 'en-IN', making = false, creating = false
 let time = 0, drag = 0, playing = !still.matches, inSight = true, busy = null, lost = false, ticking = false, last = 0, request = 0
+
+/** Which product is on the table, and the ad that was made for it: { key, lines, voice, language, sound, film, total }. */
+let product = '', first = '', ad = null
+const speaker = createSpeaker(() => {
+  time = ad?.total ?? 0
+  play(false)
+})
+/** Whether the film on the screen is the ad. */
+const talking = () => state.motion === 'ad' && ad?.key === product
+const seconds = () => (talking() ? ad.total : state.length)
 
 const note = (words, bad = false) => {
   $('work').textContent = words
@@ -28,10 +41,17 @@ const note = (words, bad = false) => {
 const words = () => ({ title: state.title, line: state.line, labels: state.labels, points, dark: isDark(state) })
 
 function picture(t) {
-  const frame = pose(state.motion, state.length, points, t)
+  const frame = talking() ? ad.film(t) : pose(state.motion, state.length, points, t)
   frame.turn += drag
   draw(pen, stage, frame, words())
+  if (!talking() || !state.captions) return
+  const lang = LANGUAGES[ad.language].lang
+  pen.save()
+  const caption = captionOf(ad.lines, t, captionFits(pen, lang))
+  pen.restore()
+  drawCaption(pen, caption, lang)
 }
+const letters = () => fontsFor([state.title, state.line, ...points.map((p) => p.label), ...(ad?.lines.map(({ text }) => text) ?? [])].join(' ') || 'a')
 
 /** The preview is drawn at the size it is seen at, up to full size. */
 function fit() {
@@ -54,7 +74,9 @@ function tick(now) {
     ticking = false
     return
   }
-  time = (time + Math.min(0.1, (now - last) / 1000)) % state.length
+  // The sound is the clock of an ad.
+  if (!talking()) time = (time + Math.min(0.1, (now - last) / 1000)) % state.length
+  else if (speaker.playing) time = Math.min(ad.total, speaker.time())
   last = now
   show()
   requestAnimationFrame(tick)
@@ -68,7 +90,20 @@ function run() {
   })
 }
 function play(on) {
+  if (speaker.playing) time = talking() ? Math.min(ad.total, speaker.time()) : 0
+  speaker.stop()
   playing = on
+  if (on && talking()) {
+    if (time > ad.total - 0.1) time = 0
+    const mine = ad
+    speaker.play(ad.sound, time).then((heard) => {
+      if (heard || ad !== mine || !playing || !talking()) return
+      // The browser wants a tap before it lets a page speak.
+      play(false)
+      $('hear').hidden = false
+    })
+  }
+  $('hear').hidden = true
   $('play').textContent = on ? 'Pause' : 'Play'
   canvas.classList.toggle('turnable', !on)
   if (on) {
@@ -84,27 +119,42 @@ function press(id, value) {
 
 /** What depends on the product and the choices: which buttons work. */
 function sync() {
+  if (state.motion === 'ad' && !talking()) state.motion = 'turntable'
   press('products', opened)
   press('motions', state.motion)
   press('lengths', state.length)
   press('shapes', state.shape)
   $('motions').querySelector('[data-value="details"]').disabled = !points.length
-  $('labels').disabled = state.motion !== 'details'
+  $('motions').querySelector('[data-value="ad"]').hidden = ad?.key !== product
+  for (const button of $('lengths').children) button.disabled = talking()
+  $('labels').disabled = state.motion !== 'details' && !talking()
   for (const id of ['title', 'line', 'from', 'to']) if ($(id).value !== state[id]) $(id).value = state[id]
   const [w, h] = SIZES[state.shape]
   $('tank').style.setProperty('--ratio', w / h)
-  canvas.setAttribute('aria-label', `3D film of ${state.title || 'your product'}. ${state.motion} motion, ${state.length} seconds.`)
+  canvas.setAttribute('aria-label', `3D film of ${state.title || 'your product'}. ${talking() ? 'Talking ad' : `${state.motion} motion`}, ${Math.round(seconds())} seconds.`)
+  talk.refresh()
 }
 
 async function refresh() {
   sync()
   stage?.setBackdrop(state)
-  await fontsFor([state.title, state.line, ...points.map((p) => p.label)].join(' ') || 'a')
+  await letters()
   show()
 }
 
-function place(object, spots) {
+/** Back from the ad to a film without sound, which plays again if it may. */
+function silent(motion) {
+  state.motion = motion
+  play(!still.matches)
+}
+
+/** `key` says which product it is. An ad belongs to one product, and its film is made from that product's points. */
+function place(object, spots, key) {
   points = stage.setProduct(object, spots)
+  speaker.stop()
+  product = key
+  if (ad?.key === key) ad.film = adFilm(ad.lines, timesOf(ad.lines), points)
+  if (state.motion === 'ad') silent('turntable')
   if (!points.length && state.motion === 'details') state.motion = 'turntable'
   time = 0
   drag = 0
@@ -122,6 +172,7 @@ async function open(id) {
     if (problems.length) console.warn(problems)
     opened = id
     made = null
+    about = ''
     await present(spec)
   } catch (error) {
     note(error.message, true)
@@ -134,7 +185,8 @@ async function present(spec) {
   source = { build: () => buildProduct(spec), spots: spec.points }
   Object.assign(state, { title: spec.title, line: spec.line, from: spec.backdrop.from, to: spec.backdrop.to })
   stage.setBackdrop(state)
-  place(source.build(), source.spots)
+  place(source.build(), source.spots, opened || `made ${request}`)
+  first = talk.wordsOf(spec)
   await refresh()
   run()
 }
@@ -154,6 +206,7 @@ const idle = async () => {
 function lock(on) {
   making = on
   for (const control of document.querySelectorAll('#build, #rewrite, #products button, #file')) control.disabled = on
+  if (!on) sync()
 }
 
 function checked(reply) {
@@ -164,7 +217,9 @@ function checked(reply) {
 
 async function create(topic, previous) {
   if (making || busy || lost || !stage) return
+  creating = true
   lock(true)
+  talk.refresh()
   for (const id of ['asked', 'changed']) $(id).textContent = ''
   status = previous ? 'changed' : 'asked'
   const body = { topic, language, ...(previous ? { previous } : {}) }
@@ -184,6 +239,7 @@ async function create(topic, previous) {
     request++
     opened = ''
     made = result.raw
+    if (!previous) about = topic
     note('')
     await present(result.spec)
     tell('Ready. Choose a motion and save the film below.')
@@ -193,6 +249,7 @@ async function create(topic, previous) {
   } finally {
     clearTimeout(slow)
     await idle()
+    creating = false
     lock(false)
   }
 }
@@ -219,8 +276,8 @@ async function own(file) {
   try {
     const model = await loadModel(file)
     if (mine !== request) return
-    place(model, [])
-    opened = ''
+    place(model, [], `own ${mine}`)
+    opened = about = ''
     made = null
     $('change').hidden = true
     // Kept to build the studio again if the graphics card is reset.
@@ -244,11 +301,12 @@ function save(blob, type) {
 
 /** Draws at full size for as long as `work` runs, then goes back to the preview. */
 async function atFullSize(work) {
+  if (talking() && playing) play(false)
   const job = (busy = new AbortController())
   const controls = [...document.querySelectorAll('.sc-desk :is(button, input), #products button, #build, #rewrite')].filter((c) => !c.disabled && c.id !== 'cancel')
   for (const control of controls) control.disabled = true
   try {
-    await fontsFor([state.title, state.line, ...points.map((p) => p.label)].join(' ') || 'a')
+    await letters()
     const [width, height] = SIZES[state.shape]
     Object.assign(canvas, { width, height })
     stage.resize(width, height)
@@ -269,13 +327,14 @@ async function atFullSize(work) {
 
 $('download').onclick = async () => {
   if (busy || !source) return
-  if (!(await pickKind(...SIZES[state.shape]))) return note(UNSUPPORTED, true)
+  const heard = talking() ? ad.sound.getChannelData(0) : undefined
+  if (!(await pickKind(...SIZES[state.shape], !!heard))) return note(heard ? NO_SOUND : UNSUPPORTED, true)
   $('progress').hidden = false
   await atFullSize(async (signal) => {
     $('cancel').focus()
     note('Making the video…')
     const { blob, type } = await makeVideo({
-      canvas, signal, seconds: state.length, drawAt: picture,
+      canvas, signal, seconds: seconds(), drawAt: picture, sound: heard,
       progress: (part) => {
         $('bar').value = part
         $('percent').textContent = `${Math.floor(part * 100)}%`
@@ -305,6 +364,8 @@ const pick = (id, apply) =>
   })
 pick('products', (value) => stage && open(value))
 pick('motions', (value) => {
+  if (value === 'ad') return void playAd()
+  if (state.motion === 'ad') silent(value)
   state.motion = value
   time = drag = 0
   refresh()
@@ -324,7 +385,7 @@ for (const id of ['title', 'line', 'from', 'to']) {
   $(id).addEventListener('input', () => {
     state[id] = $(id).value
     // A paused film at a moment without its title would hide what is being typed.
-    if (!playing && (id === 'title' || id === 'line')) time = 0
+    if (!playing && (id === 'title' || id === 'line')) time = talking() ? ad.total : 0
     refresh()
   })
 }
@@ -332,7 +393,44 @@ $('labels').onchange = () => {
   state.labels = $('labels').checked
   show()
 }
-$('play').onclick = () => play(!playing)
+$('play').onclick = $('hear').onclick = () => play(!playing)
+
+// ---------- The ad ----------
+
+function playAd(now = true) {
+  if (busy) return
+  speaker.stop()
+  state.motion = 'ad'
+  time = drag = 0
+  refresh()
+  play(now)
+  $('hear').hidden = now
+}
+
+const talk = setupTalk({
+  subject: () => ({ id: opened, key: product, title: state.title, line: state.line, points, about, blocked: creating, first: opened ? first : undefined }),
+  wake: () => speaker.wake(),
+  lock,
+  async put(next, now) {
+    await idle()
+    const times = timesOf(next.lines)
+    ad = { ...next, sound: await soundtrack(next, state.music), film: adFilm(next.lines, times, points), total: times.total }
+    playAd(now)
+    if (now) $('tank').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'nearest' })
+  },
+})
+$('captions').onchange = () => {
+  state.captions = $('captions').checked
+  show()
+}
+$('music').onchange = async () => {
+  state.music = $('music').checked
+  if (!ad) return
+  const mine = ad, sound = await soundtrack(ad, state.music)
+  if (ad !== mine || state.music !== $('music').checked) return
+  ad.sound = sound
+  if (talking() && playing) play(true)
+}
 $('file').onchange = () => {
   const file = $('file').files[0]
   $('file').value = ''
@@ -368,7 +466,11 @@ new IntersectionObserver(([entry]) => {
   inSight = entry.isIntersecting
   if (inSight) run()
 }).observe(canvas)
-document.addEventListener('visibilitychange', () => !document.hidden && run())
+document.addEventListener('visibilitychange', () => {
+  // An ad does not go on talking behind another tab.
+  if (document.hidden && talking() && playing) play(false)
+  else if (!document.hidden) run()
+})
 still.addEventListener('change', () => still.matches && play(false))
 new ResizeObserver(() => show()).observe($('tank'))
 
@@ -412,6 +514,6 @@ async function restart() {
 
 if (start()) {
   play(playing)
-  const asked = new URLSearchParams(location.search).get('open')
-  open(READY.includes(asked) ? asked : READY[0])
+  const link = new URLSearchParams(location.search), asked = link.get('open')
+  open(READY.includes(asked) ? asked : READY[0]).then(() => link.get('ad') && talk.open(link.get('ad')))
 }

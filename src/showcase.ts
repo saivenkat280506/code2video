@@ -253,7 +253,7 @@ function languageProblems(spec: any, language: Language): string[] {
  * A call's own timeout covers one attempt, and a busy service is asked again after a wait. This one covers it all,
  * so that there is always time left to answer, or to give the video back.
  */
-function within<T>(work: Promise<T>, ms: number): Promise<T> {
+export function within<T>(work: Promise<T>, ms: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout>
   const late = new Promise<never>((_, reject) => (timer = setTimeout(() => reject(new SarvamError('Sarvam took too long to answer.', undefined, true)), ms)))
   return Promise.race([work, late]).finally(() => clearTimeout(timer))
