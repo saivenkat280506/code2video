@@ -82,7 +82,7 @@ function standIn(over: { conversations?: Answer; responses?: Answer; status?: An
     const body = typeof init.body === 'string' ? JSON.parse(init.body) : undefined
     calls.push({ url, method, headers: init.headers ?? {}, body, redirect: init.redirect, signal: init.signal })
     if (url === `${LESSON_BASE}/v1/conversations`) return over.conversations ? over.conversations() : Response.json({ id: SESSION_ID })
-    if (url === `${LESSON_BASE}/v1/responses`) return over.responses ? over.responses() : Response.json({ id: RESPONSE_ID })
+    if (url === `${LESSON_BASE}/v1/responses`) return over.responses ? over.responses() : Response.json({ id: SESSION_ID, responseId: RESPONSE_ID }, { status: 202 })
     if (url === STATUS) return over.status ? over.status() : Response.json({ status: 'in_progress' })
     if (url === RESULT) return over.result ? over.result() : Response.json({ structuredOutput: goodLesson() })
     throw new Error(`unexpected ${method} ${url}`)
@@ -376,7 +376,9 @@ test('a start that fails is safe, gives the use back, and points to the setting 
     ['responses 500', 'responses', () => new Response(KEY, { status: 500 }), /answered 500/],
     ['responses 401', 'responses', () => new Response(KEY, { status: 401 }), /401\. Check SARVAM_LESSON_KEY/],
     ['no response id', 'responses', () => Response.json({}), /without a response id/],
-    ['bad response id', 'responses', () => Response.json({ id: 'a'.repeat(201) }), /without a response id/],
+    ['only the session id', 'responses', () => Response.json({ id: SESSION_ID }), /without a response id/],
+    ['not deployed', 'responses', () => new Response(KEY, { status: 409 }), /409\. Check SARVAM_LESSON_AGENT/],
+    ['bad response id', 'responses', () => Response.json({ responseId: 'a'.repeat(201) }), /without a response id/],
     ['network', 'conversations', () => { throw new TypeError(`could not send ${KEY}`) }, /no answer from Sarvam \(TypeError\)/],
   ]
   for (const [name, at, bad, hint] of ways) {
@@ -384,7 +386,7 @@ test('a start that fails is safe, gives the use back, and points to the setting 
     const { call, calls } = site({
       now: NOW,
       limits: { visitor: 1, daily: 1, total: 1 },
-      over: { [at]: () => (broken ? bad() : Response.json(at === 'conversations' ? { id: SESSION_ID } : { id: RESPONSE_ID })) },
+      over: { [at]: () => (broken ? bad() : Response.json(at === 'conversations' ? { id: SESSION_ID } : { responseId: RESPONSE_ID })) },
     })
     let reply: any
     const log = await logOf(async () => {
@@ -584,7 +586,7 @@ test('parseLesson keeps only a checked five-question pack, trimmed, and refuses 
   assert.equal(padded.homework, 'Do this.')
   const big = {
     plan: 'p'.repeat(LESSON_MAX.plan),
-    quiz: clean.quiz.map(() => ({ question: 'q'.repeat(LESSON_MAX.question), options: Array.from({ length: 4 }, () => 'o'.repeat(LESSON_MAX.option)), answer: 0, reason: 'r'.repeat(LESSON_MAX.reason) })),
+    quiz: clean.quiz.map(() => ({ question: 'q'.repeat(LESSON_MAX.question), options: ['a', 'b', 'c', 'd'].map((letter) => letter.repeat(LESSON_MAX.option)), answer: 0, reason: 'r'.repeat(LESSON_MAX.reason) })),
     homework: 'h'.repeat(LESSON_MAX.homework),
   }
   assert.equal(parseLesson(big).plan.length, LESSON_MAX.plan)
@@ -612,6 +614,7 @@ test('parseLesson keeps only a checked five-question pack, trimmed, and refuses 
     ['option empty', () => change({ options: ['a', '  ', 'c', 'd'] })()],
     ['option number', () => change({ options: ['a', 2, 'c', 'd'] })()],
     ['option too long', () => change({ options: ['a', 'b', 'c', 'd'.repeat(LESSON_MAX.option + 1)] })()],
+    ['same option twice', change({ options: ['a', 'b', ' a ', 'd'] })],
     ['answer -1', change({ answer: -1 })],
     ['answer 4', change({ answer: 4 })],
     ['answer 1.5', change({ answer: 1.5 })],
@@ -1000,7 +1003,7 @@ test('the create script posts the agent, its first version and the deploy, on th
   // A missing key is named; an error from Sarvam carries its status and words, not the request.
   await assert.rejects(() => create({ key: '', fetch: fake }), /SARVAM_LESSON_KEY, or SARVAM_API_KEY/)
   await assert.rejects(() => create({ key: 'two words', fetch: fake }), /No Sarvam key/)
-  await assert.rejects(() => create({ key: KEY, fetch: async () => Response.json({ message: 'Not allowed' }, { status: 401 }) }), /\/v2\/agents: Sarvam answered 401: Not allowed/)
+  await assert.rejects(() => create({ key: KEY, fetch: async () => Response.json({ error: { code: 'CHAT_UNAUTHORIZED', message: 'Not allowed', statusCode: 401 } }, { status: 401 }) }), /\/v2\/agents: Sarvam answered 401: Not allowed/)
   await assert.rejects(() => create({ key: KEY, fetch: async () => new Response('plain words', { status: 502 }) }), /\/v2\/agents: Sarvam answered 502\./)
   await assert.rejects(() => create({ key: KEY, fetch: async () => Response.json({}, { status: 200 }) }), /without an agent id/)
 })

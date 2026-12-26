@@ -36,7 +36,7 @@ async function post(fetch, key, path, body) {
   }
   if (!response.ok) {
     // Only the status and Sarvam's own message; the request, which holds the key, is never printed.
-    const said = [data?.message, data?.error, data?.detail].find((value) => typeof value === 'string' && value)
+    const said = [data?.error?.message, data?.message, data?.error, data?.detail].find((value) => typeof value === 'string' && value)
     throw new Error(`${path}: Sarvam answered ${response.status}${said ? `: ${said.slice(0, 300)}` : '.'}`)
   }
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error(`${path}: Sarvam answered with something that is not a JSON object.`)

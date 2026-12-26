@@ -92,6 +92,8 @@ export function parseLesson(value: unknown): Lesson {
     if (!Array.isArray(q.options) || q.options.length !== LESSON_COUNTS.options)
       throw new Error(`question ${i + 1} must have exactly ${LESSON_COUNTS.options} options.`)
     const options = q.options.map((option, n) => bounded(option, LESSON_MAX.option, `option ${n + 1} of question ${i + 1}`))
+    // The same option twice could make two right answers, or a right one that is marked wrong.
+    if (new Set(options.map((option) => option.normalize('NFC'))).size !== options.length) throw new Error(`the options of question ${i + 1} must all be different.`)
     if (!Number.isInteger(q.answer) || (q.answer as number) < 0 || (q.answer as number) > LESSON_COUNTS.options - 1)
       throw new Error(`the answer of question ${i + 1} must be an index from 0 to ${LESSON_COUNTS.options - 1}.`)
     if (typeof q.reason === 'string' && /[\r\n\u2028\u2029]/.test(q.reason)) throw new Error(`the reason of question ${i + 1} must be one line.`)
@@ -189,7 +191,7 @@ export function createLessonAgent(options: { key?: string; agent?: string; fetch
       signal: AbortSignal.timeout(timeout),
     })
   const hint = (status: number) =>
-    status === 404 ? ' Check SARVAM_LESSON_AGENT, and that the agent is deployed.' : status === 401 || status === 403 ? ' Check SARVAM_LESSON_KEY.' : ''
+    status === 404 || status === 409 ? ' Check SARVAM_LESSON_AGENT, and that the agent is deployed.' : status === 401 || status === 403 ? ' Check SARVAM_LESSON_KEY.' : ''
   // Only the kind of error: its words could hold what was sent.
   const named = (error: unknown) => (error instanceof Error ? error.name : 'unknown')
   const at = (job: LessonJob) => `${LESSON_BASE}/v1/conversations/${encodeURIComponent(job.sessionId)}/responses/${encodeURIComponent(job.responseId)}`
@@ -218,7 +220,8 @@ export function createLessonAgent(options: { key?: string; agent?: string; fetch
           return undefined
         }
         const answer = (await asked.json()) as any
-        const responseId = answer?.id ?? answer?.responseId
+        // Not `id`: in this API's request that is the session's.
+        const responseId = answer?.responseId
         if (!isId(responseId)) {
           console.error('Lesson pack: Sarvam answered without a response id.')
           return undefined
