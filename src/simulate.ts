@@ -28,9 +28,15 @@ const taken = (id: string) => id in {}
 const obj = (v: any): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v)
 const list = (v: unknown): any[] => (Array.isArray(v) ? v : [])
 
+/** Text for a student. A model often writes a little too much, so a long text ends at its last whole sentence or word. */
 function line(v: unknown, max: number, name: string, min = 1): string {
-  const text = typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : ''
-  if (text.length < min || text.length > max) throw new Error(`${name} must have ${min} to ${max} characters`)
+  let text = typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : ''
+  if (text.length > max) {
+    const cut = text.slice(0, max + 1)
+    const sentence = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('। '))
+    text = sentence > max / 2 ? cut.slice(0, sentence + 1) : cut.slice(0, Math.max(cut.lastIndexOf(' '), 0) || max)
+  }
+  if (text.length < min) throw new Error(`${name} must have ${min} to ${max} characters`)
   return text
 }
 function id(v: unknown, name: string, used: Set<string>): string {
@@ -39,7 +45,8 @@ function id(v: unknown, name: string, used: Set<string>): string {
   used.add(v)
   return v
 }
-const number = (v: unknown, name: string) => {
+const number = (value: unknown, name: string) => {
+  const v = typeof value === 'string' && value.trim() ? Number(value) : value
   if (typeof v !== 'number' || !Number.isFinite(v) || Math.abs(v) > 1e9) throw new Error(`${name} must be a number`)
   return v
 }
@@ -124,6 +131,7 @@ export async function designSimulation({ topic, language }: { topic: string; lan
       return designFrom(raw, language)
     } catch (error) {
       if (error instanceof SarvamError && !error.retryable) throw error
+      console.warn(`Simulation plan ${attempt + 1} was refused:`, (error as Error).message)
       again = error instanceof SarvamError ? '' : `\nYour last plan was refused: ${(error as Error).message}. Reply with the whole plan again.`
     }
   throw new Error('The plan for this simulation did not come out right. Try again, or say the topic in another way.')

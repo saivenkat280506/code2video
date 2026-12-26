@@ -74,6 +74,15 @@ test('a plan is refused in words the model can act on', () => {
   assert.equal(designFrom(copy((d) => (d.experiments[0].set = { push: 50 })), 'en-IN').experiments[0].set.push, 1.18)
 })
 
+test('a plan that writes a little too much is cut at a whole sentence, not refused', () => {
+  const long = designFrom(copy((d) => {
+    d.idea = 'One short sentence that is worth reading here. '.repeat(12)
+    d.controls[0].min = String(d.controls[0].min)
+  }), 'en-IN')
+  assert.ok(long.idea.length <= 420 && long.idea.endsWith('.'))
+  assert.equal(typeof long.controls[0].min, 'number')
+})
+
 test('code that reaches for the page or a network is refused', () => {
   assert.deepEqual(checkSimulation(code), [])
   for (const bad of ['fetch("x")', 'self.close()', 'new Function("x")', 'setTimeout(f)', 'Math.random()', 'while (true) {}', 'for (;;) {}', 'postMessage(1)', '[].constructor'])
