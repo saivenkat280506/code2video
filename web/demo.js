@@ -122,19 +122,27 @@ function updateLinks() {
   }
 }
 
+const copyTimers = new WeakMap()
 async function copyLink(sample, button) {
+  clearTimeout(copyTimers.get(button))
   const url = shareUrl(sample).href
+  const announce = (text) => {
+    button.textContent = text
+    button.setAttribute('aria-label', text)
+    copyTimers.set(button, setTimeout(() => {
+      button.textContent = 'Copy link'
+      button.setAttribute('aria-label', `Copy share link for ${sample.title}`)
+      delete button.dataset.copied
+      copyTimers.delete(button)
+    }, 1800))
+  }
   try {
     await navigator.clipboard.writeText(url)
-    button.textContent = 'Copied'
     button.dataset.copied = 'true'
-    setTimeout(() => {
-      button.textContent = 'Copy link'
-      delete button.dataset.copied
-    }, 1800)
+    announce('Copied')
   } catch {
-    button.textContent = 'Copy unavailable'
-    setTimeout(() => { button.textContent = 'Copy link' }, 1800)
+    delete button.dataset.copied
+    announce('Copy unavailable')
   }
 }
 

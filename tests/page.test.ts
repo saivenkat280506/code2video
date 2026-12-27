@@ -31,6 +31,12 @@ test('the player script checks HTTP errors, retries a failed load, and download 
   assert.match(app, /stageScriptPromise = undefined/)
   assert.match(download, /typeof stageScript === 'function' \? await stageScript\(\) : await stageScript/)
 })
+test('copy link results are announced and a new click replaces the old timer', async () => {
+  const demo = await readFile(new URL('demo.js', web), 'utf8')
+  assert.match(demo, /button\.setAttribute\('aria-label', text\)/)
+  assert.match(demo, /clearTimeout\(copyTimers\.get\(button\)\)/)
+  assert.match(demo, /button\.setAttribute\('aria-label', `Copy share link for \$\{sample\.title\}`\)/)
+})
 test('a picture behind the heading is serious enough to reject a scene', async () => {
   const app = await readFile(new URL('app.js', web), 'utf8'),
     stage = await readFile(new URL('stage.js', web), 'utf8')
