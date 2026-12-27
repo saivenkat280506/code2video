@@ -212,6 +212,12 @@ test('IPv6 visitors share their /64 quota and counter failures fail closed', asy
     )
   }
   assert.equal(keys[0], keys[3])
+  for (const ip of ['::ffff:1.2.3.4', '::ffff:0102:0304', '::ffff:9.9.9.9']) {
+    const f = fake()
+    await handlePublic('/api/plan', { topic: 'Explain a useful idea', language: 'en-IN' }, { ...context, ip }, { sarvam: f.sarvam, counters, secret })
+  }
+  assert.equal(keys[6], keys[9])
+  assert.notEqual(keys[6], keys[12])
   const f = fake()
   const failed = await handlePublic('/api/plan', { topic: 'Explain a useful idea', language: 'en-IN' }, context, {
     sarvam: f.sarvam,

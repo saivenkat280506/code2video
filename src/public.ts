@@ -86,10 +86,23 @@ function ipv6Prefix(ip: string) {
     .replace(/^\[|\]$/g, '')
     .split('%')[0]
   if (!clean.includes(':')) return clean
-  const halves = clean.split('::')
+  let address = clean
+  const dotted = /(?:^|:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(address)
+  if (dotted) {
+    const octets = dotted.slice(1).map(Number)
+    if (octets.every((x) => x <= 255)) {
+      const tail = `${((octets[0] << 8) | octets[1]).toString(16)}:${((octets[2] << 8) | octets[3]).toString(16)}`
+      address = `${address.slice(0, dotted.index)}:${tail}`
+    }
+  }
+  const halves = address.split('::')
   const left = halves[0] ? halves[0].split(':') : []
   const right = halves[1] ? halves[1].split(':') : []
   const groups = [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right]
+  if (groups.length === 8 && groups.slice(0, 5).every((x) => Number.parseInt(x || '0', 16) === 0) && Number.parseInt(groups[5], 16) === 0xffff) {
+    const a = Number.parseInt(groups[6], 16), b = Number.parseInt(groups[7], 16)
+    return `${a >> 8}.${a & 255}.${b >> 8}.${b & 255}`
+  }
   return `${groups
     .slice(0, 4)
     .map((x) => x.padStart(4, '0'))
