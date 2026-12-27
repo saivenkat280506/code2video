@@ -41,8 +41,8 @@ return 1`
       return Number(await command(['EVAL', script, '1', key, String(limit), String(ttlSeconds)])) === 1
     },
     async give(key) {
-      const script = `local value = redis.call('DECR', KEYS[1])
-if value < 0 then redis.call('SET', KEYS[1], '0') end
+      const script = `local value = tonumber(redis.call('GET', KEYS[1]) or '0')
+if value > 0 then redis.call('DECR', KEYS[1]) end
 return 1`
       await command(['EVAL', script, '1', key])
     },
@@ -62,7 +62,7 @@ export function memoryCounters(): Counters {
     },
     async give(key) {
       const record = values.get(key)
-      if (record) record.count = Math.max(0, record.count - 1)
+      if (record && record.expires > Date.now() && record.count > 0) record.count--
     },
   }
 }

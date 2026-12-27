@@ -277,6 +277,7 @@ test('counter store uses one atomic EVAL and validates REST errors', async () =>
   await counters.give('k')
   assert.equal(calls.length, 2)
   assert.equal(calls[0][0], 'EVAL')
+  assert.match(calls[1][1], /value > 0/)
   assert.match(calls[0][1], /INCR/)
   assert.match(calls[0][1], /EXPIRE/)
   const bad = createCounters({
@@ -285,6 +286,15 @@ test('counter store uses one atomic EVAL and validates REST errors', async () =>
     fetch: async () => new Response('{}', { status: 500 }),
   })
   await assert.rejects(() => bad.take('k', 1, 2))
+})
+
+test('giving back an expired memory counter does not recreate it', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'] })
+  const counters = memoryCounters()
+  assert.equal(await counters.take('expired', 1, 1), true)
+  t.mock.timers.tick(1001)
+  await counters.give('expired')
+  assert.equal(await counters.take('expired', 1, 60), true)
 })
 
 test('a scene that Sarvam was too busy to make does not use up the allowance', async () => {
