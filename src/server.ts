@@ -124,7 +124,30 @@ export function createAppServer(options: { apiKey?: string; expressive?: string;
       if (!type) return send(res, 404, 'Not found')
       try {
         const data = await readFile(target)
-        return send(res, 200, req.method === 'HEAD' ? '' : data, { 'Content-Type': type })
+        const base = { 'Content-Type': type, 'Accept-Ranges': 'bytes' }
+        const range = req.headers.range
+        if (range) {
+          const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim())
+          let start: number, end: number
+          if (!match || (!match[1] && !match[2]) || data.length === 0) {
+            return send(res, 416, '', { ...base, 'Content-Range': `bytes */${data.length}`, 'Content-Length': '0' })
+          }
+          if (!match[1]) {
+            const suffix = Number(match[2])
+            if (!Number.isSafeInteger(suffix) || suffix <= 0) return send(res, 416, '', { ...base, 'Content-Range': `bytes */${data.length}`, 'Content-Length': '0' })
+            start = Math.max(0, data.length - suffix)
+            end = data.length - 1
+          } else {
+            start = Number(match[1])
+            end = match[2] ? Number(match[2]) : data.length - 1
+          }
+          if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start > end || start >= data.length)
+            return send(res, 416, '', { ...base, 'Content-Range': `bytes */${data.length}`, 'Content-Length': '0' })
+          end = Math.min(end, data.length - 1)
+          const part = data.subarray(start, end + 1)
+          return send(res, 206, req.method === 'HEAD' ? '' : part, { ...base, 'Content-Range': `bytes ${start}-${end}/${data.length}`, 'Content-Length': String(part.length) })
+        }
+        return send(res, 200, req.method === 'HEAD' ? '' : data, { ...base, 'Content-Length': String(data.length) })
       } catch {
         return send(res, 404, 'Not found')
       }

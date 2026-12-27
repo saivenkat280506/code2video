@@ -28,6 +28,31 @@ test('local server serves the bundled demo videos', async (t) => {
     assert.ok((await response.arrayBuffer()).byteLength > 0)
   }
 })
+test('local video range requests support partial, suffix, invalid and HEAD responses', async (t) => {
+  const server = createAppServer()
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(() => server.close())
+  const address = server.address() as import('node:net').AddressInfo
+  const url = `http://127.0.0.1:${address.port}/tutorial.mp4`
+  const full = await fetch(url)
+  const size = Number(full.headers.get('content-length'))
+  assert.ok(size > 10)
+  const part = await fetch(url, { headers: { range: 'bytes=2-5' } })
+  assert.equal(part.status, 206)
+  assert.equal(part.headers.get('content-range'), `bytes 2-5/${size}`)
+  assert.equal(part.headers.get('accept-ranges'), 'bytes')
+  assert.equal(part.headers.get('content-length'), '4')
+  assert.equal((await part.arrayBuffer()).byteLength, 4)
+  assert.equal((await fetch(url, { headers: { range: 'bytes=-3' } })).status, 206)
+  const invalid = await fetch(url, { headers: { range: `bytes=${size}-` } })
+  assert.equal(invalid.status, 416)
+  assert.equal(invalid.headers.get('content-range'), `bytes */${size}`)
+  const head = await fetch(url, { method: 'HEAD', headers: { range: 'bytes=0-1' } })
+  assert.equal(head.status, 206)
+  assert.equal(head.headers.get('content-length'), '2')
+  assert.equal((await head.arrayBuffer()).byteLength, 0)
+})
 test('Sarvam retries rate limits and hides upstream body and key', async () => {
   let calls = 0
   const s = createSarvam({
