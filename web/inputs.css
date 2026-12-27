@@ -1,6 +1,6 @@
 /* One quiet row under the topic box. */
 #inputs {
-  margin-top: 10px;
+  align-self: center;
 }
 .inputs-row {
   display: flex;
@@ -8,8 +8,10 @@
   gap: 8px;
 }
 #inputs button {
-  padding: 7px 14px;
-  border: 1.5px solid var(--line);
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid var(--line-strong);
+  font-size: 14px;
   border-radius: 99px;
   background: var(--paper);
   color: var(--ink);
@@ -39,14 +41,14 @@
   margin-top: 10px;
   padding: 16px 18px;
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border-radius: var(--r-m);
   background: var(--card);
 }
 #voice-panel[hidden] {
   display: none;
 }
 #voice-panel blockquote {
-  font: 500 19px/1.4 'Newsreader Variable', Anek, Georgia, serif;
+  font: 500 19px/1.4 var(--serif);
   margin: 6px 0 12px;
 }
 #voice-panel label {

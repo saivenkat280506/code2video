@@ -1,7 +1,7 @@
-/* The playable video, on top of demo.css and simulations.css. The film, its questions and the simulation share one dark stage. */
-.play { --night: #12111c; --night-2: #1f1e2e; --night-line: #3a394f; --cream: #f4efe6; --dim: #b9b5c4; --warm: #ff8a47; --good: #6fd39a; }
-.play main { --w: min(100vw - 56px, 1304px, (100dvh - 260px) * 16 / 9); max-width: none; width: max(var(--w), min(100vw - 56px, 640px)); padding: 16px 0 60px; }
-.play .intro { max-width: none; margin: 0 0 14px; }
+/* The playable video, on top of site.css and simulations.css. The film, its questions and the simulation share one dark stage. */
+.play { --night: #141414; --night-2: #222222; --night-line: #3d3d3d; --cream: #f6f4f0; --dim: #b8b6b2; --warm: #ff8a47; --good: #6fd39a; }
+.play main { --room: calc(100vw - var(--side) - 64px); --w: min(var(--room), 1304px, (100dvh - 236px) * 16 / 9); max-width: none; width: max(var(--w), min(var(--room), 640px)); padding: 34px 0 60px; }
+.play .intro { margin: 0 0 14px; }
 .play .lede { margin: 0; }
 #picks { margin: 10px 0 0; }
 #picks a { padding: 7px 14px; border: 1px solid var(--line-strong); border-radius: 99px; background: #fff; font-size: 13px; font-weight: 600; text-decoration: none; }
@@ -11,7 +11,7 @@
   --high: calc(var(--w) * 9 / 16); --small: .67; --move: .75s cubic-bezier(.45, 0, .2, 1);
   display: grid; width: var(--w); margin: 0 auto;
   grid-template: calc(var(--high) * var(--small)) calc(var(--high) * (1 - var(--small))) 60px / calc(var(--w) * var(--small)) calc(var(--w) * (1 - var(--small)));
-  overflow: hidden; border-radius: 18px; background: var(--night); color: var(--cream); box-shadow: var(--shadow);
+  overflow: hidden; border-radius: var(--r-xl); background: var(--night); color: var(--cream); box-shadow: var(--shadow-high);
 }
 /* Both pictures are drawn at full size and made smaller together, so nothing is laid out again on the way. */
 .picture { grid-area: 1 / 1 / 3 / 3; position: relative; z-index: 1; width: var(--w); height: var(--high); overflow: hidden; background: #000; transform-origin: 0 0; transition: transform var(--move), border-radius var(--move); }
@@ -27,11 +27,14 @@
 .film:not([data-started]) .tap, .film:not([data-view="film"]) .tap { display: none; }
 .tap svg { width: 92px; padding: 24px 20px 24px 26px; border-radius: 50%; background: var(--warm); fill: #141414; transition: opacity .2s, scale .2s; }
 .playing .tap svg { opacity: 0; scale: .8; }
-.trouble { position: absolute; left: 50%; top: 18px; translate: -50%; width: max-content; max-width: 88%; margin: 0; padding: 9px 16px; border-radius: 12px; background: rgb(8 16 30 / .88); font-weight: 600; font-size: 15px; }
+.trouble { position: absolute; left: 50%; top: 18px; translate: -50%; width: max-content; max-width: 88%; margin: 0; padding: 9px 16px; border-radius: 12px; background: rgb(20 20 20 / .88); font-weight: 600; font-size: 15px; }
 .trouble:empty { display: none; }
 
-.bar { grid-area: 3 / 1 / 4 / 3; display: flex; align-items: center; gap: 14px; padding: 0 12px; background: #1b1a28; }
-.bar > button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--night-line); color: #fff; cursor: pointer; }
+.bar { grid-area: 3 / 1 / 4 / 3; display: flex; align-items: center; gap: 14px; padding: 0 12px; background: #1a1a1a; }
+.bar > button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #2c2c2c; color: #fff; cursor: pointer; }
+.bar > button:hover:enabled { background: var(--night-line); }
+.bar #play { background: var(--cream); color: #141414; }
+.bar #play:hover:enabled { background: #fff; }
 .bar > button:disabled { opacity: .5; cursor: default; }
 .bar svg { width: 22px; fill: currentColor; }
 .bar .i-pause, .playing .bar .i-play { display: none; }
@@ -47,7 +50,7 @@
 .film :focus-visible { outline: 3px solid #ffc24a; outline-offset: 2px; }
 .film h2:focus { outline: none; }
 #marks button { position: absolute; top: 8px; left: calc(10px + (100% - 20px) * var(--at)); translate: -50%; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
-#marks button::before { content: '?'; display: grid; place-items: center; width: 20px; height: 20px; border: 2px solid #1b1a28; border-radius: 50%; box-sizing: content-box; background: #ffc24a; color: #141414; font: 800 13px/1 'Figtree Variable', sans-serif; }
+#marks button::before { content: '?'; display: grid; place-items: center; width: 20px; height: 20px; border: 2px solid #1a1a1a; border-radius: 50%; box-sizing: content-box; background: #ffc24a; color: #141414; font: 800 13px/1 'Figtree Variable', sans-serif; }
 #marks .right::before { content: '✓'; background: var(--good); }
 #marks .surprise::before { content: '!'; background: #9fb0ff; }
 
@@ -60,13 +63,13 @@
 .film:not([data-view="film"]) .bar .ask-teacher { display: none; }
 .teacher { width: min(860px, 100vw - 32px); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 24px 28px; border: 1px solid var(--night-line); border-radius: 22px; background: var(--night); color: var(--cream); color-scheme: dark; font-size: 16px; overflow: auto; }
 .teacher[open] { display: grid; grid-template: auto minmax(290px, 1fr) auto auto / 250px minmax(0, 1fr); gap: 14px 32px; }
-.teacher::backdrop { background: rgb(8 8 16 / .72); }
+.teacher::backdrop { background: rgb(20 20 20 / .66); }
 .teacher header { grid-column: 1 / 3; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
 .teacher header h2 { margin: 0; font-size: 28px; }
 .left { color: var(--dim); font-variant-numeric: tabular-nums; }
 .talker { display: grid; align-content: center; justify-items: center; gap: 10px; text-align: center; }
 .talker p { margin: 0; }
-.orb { --level: 0; --tone: #8f8ca6; position: relative; width: 170px; height: 170px; margin: 2px 0; }
+.orb { --level: 0; --tone: #8f8d89; position: relative; width: 170px; height: 170px; margin: 2px 0; }
 .orb i { position: absolute; inset: 27px; border-radius: 50%; background: var(--tone); opacity: .16; scale: calc(1 + var(--level) * .56); transition: background .4s; }
 .orb i:nth-child(2) { inset: 36px; opacity: .3; scale: calc(1 + var(--level) * .4); }
 .orb i:nth-child(3) { inset: 46px; opacity: 1; scale: calc(1 + var(--level) * .16); }
@@ -78,7 +81,7 @@
 .message { max-width: 30ch; line-height: 1.4; text-wrap: balance; }
 .message:empty, .teacher:not([data-phase="ready"], [data-phase="ended"]) .language { display: none; }
 .language { display: grid; gap: 4px; margin-top: 4px; font-size: 13px; color: var(--dim); text-align: left; }
-.language select { min-height: 44px; min-width: 190px; padding: 0 12px; border: 1.5px solid #55536e; border-radius: 12px; background: var(--night-2); color: var(--cream); font: 600 16px 'Figtree Variable', Anek, sans-serif; cursor: pointer; }
+.language select { min-height: 44px; min-width: 190px; padding: 0 12px; border: 1.5px solid #5c5c5c; border-radius: 12px; background: var(--night-2); color: var(--cream); font: 600 16px 'Figtree Variable', Anek, sans-serif; cursor: pointer; }
 .words { display: flex; flex-direction: column; min-height: 0; padding: 18px 20px; border-radius: 16px; background: var(--night-2); }
 .ideas p { margin: 0 0 12px; line-height: 1.45; color: var(--dim); }
 .ideas ul { list-style: none; display: grid; gap: 10px; margin: 0; padding: 0; }
@@ -106,7 +109,7 @@
 .hint { margin: 0 0 1em; line-height: 1.4; color: var(--dim); }
 .hint:empty { display: none; }
 .guesses { display: grid; gap: 8px; }
-.film :is(.guesses button, .after a, .skip, .results button) { min-height: 44px; padding: 0 18px; border: 1.5px solid #55536e; border-radius: 99px; background: none; color: var(--cream); font: 650 1em 'Figtree Variable', Anek, sans-serif; cursor: pointer; }
+.film :is(.guesses button, .after a, .skip, .results button) { min-height: 44px; padding: 0 18px; border: 1.5px solid #5c5c5c; border-radius: 99px; background: none; color: var(--cream); font: 650 1em 'Figtree Variable', Anek, sans-serif; cursor: pointer; }
 .film :is(.guesses button, .after a, .skip, .results button):hover:not(:disabled) { border-color: var(--cream); }
 .film .guesses button:disabled { cursor: default; color: var(--dim); border-color: var(--night-line); }
 .film .guesses button[aria-pressed="true"] { background: var(--cream); border-color: var(--cream); color: #141414; }
@@ -137,7 +140,7 @@
 .row > span { color: var(--dim); }
 .row > b { font: 600 1.3em/1 'Newsreader Variable', serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .row > i { height: 1.15em; border-radius: 5px; background: var(--night-2); overflow: hidden; }
-.row i i { display: block; height: 100%; border-radius: 5px; background: #8f8ca6; transform-origin: 0 0; transform: scaleX(var(--at, 0)); transition: transform .25s linear; }
+.row i i { display: block; height: 100%; border-radius: 5px; background: #8f8d89; transform-origin: 0 0; transform: scaleX(var(--at, 0)); transition: transform .25s linear; }
 .two-tone i i { background: var(--warm); }
 
 .results { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -147,10 +150,26 @@
 .results .right em { color: var(--good); }
 .results .surprise em { color: #b4c1ff; }
 .idle { display: none; }
+/* Once a guess is made the hint has done its work, and its room goes to what happened. */
+.film:is([data-phase="run"], [data-phase="done"]) .hint:not(#score-say) { display: none; }
+/* Skip or Continue and the teacher stand side by side, so both stay in sight beside the picture. */
+.acts:has(#after[hidden]):has(.ask-teacher:not([hidden])) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.film .acts .ask-teacher { padding-inline: 8px; }
+.film .acts .ask-teacher svg { display: none; }
+/* A smaller stage gives the words more of its width, and less room to each. */
+@media (min-width: 761px) and (max-width: 1320px) {
+  .film { --small: .6; }
+  .side { padding: 10px 14px; gap: 8px; }
+  .film h2 { font-size: 1.4em; }
+  .film .guesses { gap: 5px; }
+  .verdict { margin-top: 8px; line-height: 1.35; }
+  .verdict strong { font-size: 1.4em; }
+  .count { margin-bottom: 4px; }
+}
 
-.how { margin-top: 26px; }
+.how { margin-top: 36px; }
 .how ol { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 12px 0 0; padding: 0; }
-.how li { line-height: 1.55; color: #4a4a4a; }
+.how li { line-height: 1.55; color: var(--text); }
 .how b { display: block; color: var(--ink); }
 
 /* The whole stage fills the screen, with its questions. */
@@ -164,7 +183,7 @@
   .play .intro { padding: 0 16px; margin-bottom: 10px; }
   .play h1 { font-size: 25px; }
   .play .lede { font-size: 14px; line-height: 1.35; }
-  .film, .film:fullscreen, .film.filled { --w: 100vw; --small: 1; width: 100vw; border-radius: 0; grid-template: calc(var(--w) * 9 / 16) 52px auto 1fr auto / 100%; place-content: stretch; min-height: calc(100dvh - 142px); }
+  .film, .film:fullscreen, .film.filled { --w: 100vw; --small: 1; width: 100vw; border-radius: 0; grid-template: calc(var(--w) * 9 / 16) 52px auto 1fr auto / 100%; place-content: stretch; min-height: calc(100dvh - 78px - var(--top)); }
   .film.filled, .film:fullscreen { overflow-y: auto; min-height: 0; align-content: start; }
   .picture { grid-area: 1 / 1; }
   .film:not([data-view="film"]) .picture { border-radius: 0; }
@@ -209,7 +228,13 @@
   .how ol { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
 /* A short phone, or one whose browser bars are showing. */
-@media (max-width: 760px) and (max-height: 700px) and (orientation: portrait) {
+@media (max-width: 760px) and (max-height: 780px) and (orientation: portrait) {
+  .play main { padding-top: 8px; }
+  .play .intro { margin-bottom: 6px; }
+  .play h1 { margin: 0; overflow: hidden; font-size: 20px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+  .play .lede { display: none; }
+  .film h2 { font-size: 18px; }
+  .film .verdict strong { font-size: 18px; }
   .count, .film.filled .hint { display: none; }
   #asking { padding-top: 8px; }
   .verdict { margin-top: 6px; line-height: 1.3; }
@@ -220,7 +245,7 @@
 /* A phone held sideways has little height, so the words get more of the width. */
 @media (max-height: 480px) and (orientation: landscape) {
   .film { --small: .6; }
-  .play main { --w: min(100vw - 56px, (100dvh - 70px) * 16 / 9); }
+  .play main { --w: min(var(--room), (100dvh - 70px) * 16 / 9); }
   .side { padding: 10px 14px; gap: 6px; }
   .film .guesses { gap: 5px; }
   .film .guesses button, .film .skip, .film .acts .ask-teacher { min-height: 34px; }

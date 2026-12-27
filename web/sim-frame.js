@@ -1,6 +1,6 @@
 /** Opens a simulation written by a model: a worker, inside a sandboxed frame. Neither can reach this page, its storage or a network. */
 const POLICY = `default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'`
-const PAGE = `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${POLICY}"><style>html,body{margin:0;height:100%;background:#12111c}canvas{display:block;width:100%;height:100%}</style><canvas width="1280" height="720"></canvas><script>
+const PAGE = `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${POLICY}"><style>html,body{margin:0;height:100%;background:#141414}canvas{display:block;width:100%;height:100%}</style><canvas width="1280" height="720"></canvas><script>
 // The code of the model runs in the worker only. This page passes messages on.
 let worker
 addEventListener('message', ({ data, source }) => {

@@ -654,6 +654,8 @@ function failed(error, signal) {
   $('making').textContent = ''
   $('studio').hidden = true
   status(error.message, true)
+  // The page had moved down to the video, which is gone now.
+  if (!demoMode && !host) $('status').scrollIntoView({ block: 'center' })
 }
 
 // inputs hook: speak, use a page, my voice. Not loaded in the demo, hero or harness.
@@ -666,7 +668,9 @@ if (!demoMode && params.get('hero') !== '1' && !host)
       topic: $('topic'),
       setLanguage: (code) => {
         const radio = document.querySelector(`input[name="language"][value="${code}"]`)
-        if (radio) radio.checked = true
+        if (!radio) return
+        radio.checked = true
+        radio.dispatchEvent(new Event('change', { bubbles: true }))
       },
       post,
     })
@@ -729,6 +733,7 @@ if (!demoMode && !hero && !filmed && !host)
         seek(scene.start + 0.01)
         draw()
         play()
+        $('screen').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'nearest' })
       },
     })
     if (film) teach.update()
@@ -784,6 +789,9 @@ $('form').addEventListener('submit', async (event) => {
   const signal = begin('Writing the script'),
     started = performance.now()
   $('create').disabled = true
+  // Leaving now would lose the video and the day's turn it used. Each run has its own, so an older one cannot remove it.
+  const warn = (event) => event.preventDefault()
+  addEventListener('beforeunload', warn)
   try {
     const board = await post(
       'plan',
@@ -810,9 +818,18 @@ $('form').addEventListener('submit', async (event) => {
   } catch (error) {
     failed(error, signal)
   } finally {
+    removeEventListener('beforeunload', warn)
     if (run.signal === signal || run.signal.aborted) $('create').disabled = false
   }
 })
+
+// The home page sends a topic here, with a language and a look. Only the viewer starts a video, because it uses up one of the day's.
+if (!demoMode && !host && params.get('topic')) {
+  $('topic').value = params.get('topic').slice(0, 1500)
+  for (const name of ['language', 'style'])
+    for (const radio of $('form').elements[name]) if (radio.value && radio.value === params.get(name)) radio.checked = true
+  $('topic').focus({ preventScroll: true })
+}
 
 // ---------- Samples: finished videos that need no credits ----------
 
@@ -891,15 +908,15 @@ if (demoMode) {
       $('samples').hidden = openingSample || !list.length
       $('sample-list').append(
         ...list.map(({ id, title, detail, look }) => {
-          const button = element(
+          const picture = element('img', { src: `samples/thumbs/${id}.jpg`, alt: '', width: 640, height: 360, loading: 'lazy' })
+          picture.style.background = look.bg
+          return element(
             'button',
             { type: 'button', onclick: () => playSample(id) },
+            picture,
             element('strong', { textContent: title }),
             element('span', { textContent: detail }),
           )
-          button.style.background = look.bg
-          button.style.color = look.ink
-          return button
         }),
       )
     })

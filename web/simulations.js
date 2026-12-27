@@ -65,7 +65,10 @@ function controls(list) {
     }
     const output = element('output')
     const input = element('input', { type: 'range', min, max, step })
-    const tell = () => (output.textContent = `${shown(values[id])} ${unit}`)
+    const tell = () => {
+      output.textContent = `${shown(values[id])} ${unit}`
+      input.style.setProperty('--fill', `${((values[id] - min) / (max - min)) * 100}%`)
+    }
     input.value = values[id]
     input.oninput = () => {
       values[id] = Number(input.value)
@@ -355,12 +358,14 @@ try {
   const response = await fetch('/lab/lab.json')
   if (!response.ok) throw new Error(response.status)
   lab = await response.json()
-  const choose = (code) => {
-    lang = code
+  const menu = $('languages')
+  menu.replaceChildren(...languageButtons(Object.keys(lab.languages), lang).map(({ textContent, lang: script, dataset }) => Object.assign(new Option(textContent, dataset.lang), { lang: script })))
+  menu.value = lang
+  menu.onchange = () => {
+    lang = menu.value
     audio.pause()
-    for (const button of $('languages').children) button.setAttribute('aria-pressed', String(button.dataset.lang === code))
   }
-  $('languages').replaceChildren(...languageButtons(Object.keys(lab.languages), lang, choose))
+  menu.disabled = false
   for (const button of $('moods').children) button.disabled = false
 } catch {
   $('status').textContent = 'The voices could not be loaded. The simulations still work with your finger.'

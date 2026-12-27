@@ -1,6 +1,5 @@
 /** Builds a simulation from a question: the plan, the code, Self Review's tests, and the page to experiment on. */
 import { guestHeaders } from '/guest.js'
-import { languageButtons, languagesOf } from '/langs.js'
 import { LANGUAGES, codeOf } from '/languages.js'
 import { WAYS, canSimulate, openSimulation, serious, shown, stepOf } from '/sim-frame.js'
 
@@ -13,7 +12,7 @@ const element = (tag, props = {}, ...children) => {
   return made
 }
 
-let run, live, language = 'en-IN'
+let run, live
 
 async function post(path, body, signal) {
   const response = await fetch(`/api/${path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...guestHeaders() }, body: JSON.stringify(body), signal })
@@ -54,6 +53,7 @@ async function test(design, code, signal) {
 }
 
 async function build(topic) {
+  const language = codeOf($('ask-languages').value)
   const signal = begin()
   $('build').disabled = true
   const log = []
@@ -141,7 +141,10 @@ function show({ design, ticket }, { opened, heard, code, experiments }, log) {
   $('made-controls').replaceChildren(...design.controls.map((control) => {
     const value = element('output')
     const input = element('input', { type: 'range', min: control.min, max: control.max, step: stepOf(control) })
-    const tell = () => (value.textContent = `${shown(Number(input.value))} ${control.unit}`)
+    const tell = () => {
+      value.textContent = `${shown(Number(input.value))} ${control.unit}`
+      input.style.setProperty('--fill', `${((input.value - control.min) / (control.max - control.min)) * 100}%`)
+    }
     input.oninput = () => {
       tell()
       opened.send({ type: 'set', controls: { [control.id]: Number(input.value) } })
@@ -240,12 +243,6 @@ function listen(text, language, ticket) {
 
 // ---------- The page ----------
 
-const codes = languagesOf({ languages: Object.values(LANGUAGES).map(({ lang }) => lang) })
-$('ask-languages').replaceChildren(...languageButtons(codes, 'en', (lang) => {
-  language = codeOf(lang)
-  for (const button of $('ask-languages').children) button.setAttribute('aria-pressed', String(button.dataset.lang === lang))
-}))
-$('ask-languages').setAttribute('role', 'group')
 $('ask').addEventListener('submit', (event) => {
   event.preventDefault()
   if (canSimulate()) build($('topic').value.trim())

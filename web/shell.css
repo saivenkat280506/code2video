@@ -1,178 +1,55 @@
-/* The website's shell, in the look of the Sarvam Harness app. */
-@font-face {
-  font-family: 'Figtree Variable';
-  src: url('fonts/figtree-latin-wght-normal.woff2') format('woff2');
-  font-weight: 300 900;
-  font-display: swap;
+/* Sarvam Harness on the web, on top of site.css: a page as high as the window, with its three parts in tabs. */
+.harness {
+  --accent: var(--orange);
+  --accent-soft: var(--orange-soft);
+  --soft: var(--muted);
+  --danger: var(--bad);
+  height: 100dvh;
+  font-size: 15px;
 }
-@font-face {
-  font-family: 'Newsreader Variable';
-  src: url('fonts/newsreader-latin-wght-normal.woff2') format('woff2');
-  font-weight: 300 700;
-  font-display: swap;
-}
-:root {
-  --canvas: #f5f5f5;
-  --sheet: #fff;
-  --select: #ececec;
-  --line: #e5e5e5;
-  --line-strong: #d6d6d6;
-  --ink: #141414;
-  --soft: #666;
-  --accent: #e6651b;
-  --accent-soft: #feede6;
-  --link: #a5460f;
-  --danger: #c2311d;
-  color-scheme: light;
-}
-* {
-  box-sizing: border-box;
-  margin: 0;
-}
-[hidden] {
-  display: none !important;
-}
-html,
-body {
-  height: 100%;
-}
-body {
-  display: grid;
-  grid-template-columns: 236px minmax(0, 1fr);
-  padding: 8px;
-  background: var(--canvas);
-  color: var(--ink);
-  font:
-    15px/1.6 'Figtree Variable',
-    system-ui,
-    -apple-system,
-    'Noto Sans Telugu',
-    'Kohinoor Telugu',
-    'Noto Sans Devanagari',
-    'Kohinoor Devanagari',
-    sans-serif;
-}
-h1 {
-  font-family: 'Newsreader Variable', Georgia, 'Noto Serif Telugu', 'Noto Serif Devanagari', serif;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
-  font-size: clamp(32px, 4vw, 46px);
-  text-wrap: balance;
-}
-nav,
-main {
-  background: var(--sheet);
-  border: 1px solid var(--line);
-}
-nav {
+.harness main {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 16px 12px;
-  border-right: 0;
-  border-radius: 16px 0 0 16px;
+  max-width: none;
+  height: 100%;
+  padding: 0;
 }
-main {
-  min-width: 0;
+.harness main > section {
+  flex: 1;
   min-height: 0;
-  border-radius: 0 16px 16px 0;
-  overflow: hidden;
 }
-nav a {
-  text-decoration: none;
-  color: inherit;
+.harness h1 {
+  font-size: clamp(32px, 4vw, 46px);
 }
-.brand {
+.areas {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
-  padding: 0 4px;
-  font-weight: 650;
-  line-height: 1.3;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 14px 20px 10px 28px;
 }
-.brand small {
-  display: block;
-  font-weight: 500;
-  font-size: 12.5px;
-  color: var(--link);
+.areas p {
+  margin: 0;
+  font-size: 17px;
 }
-.brand svg {
-  width: 36px;
-  flex: none;
-}
-.brand rect {
-  fill: var(--ink);
-}
-.brand path {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.areas nav {
+  display: flex;
+  gap: 4px;
 }
 .item {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 10px;
-  border-radius: 10px;
-  font-weight: 550;
-}
-.item svg {
-  width: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-  stroke-linecap: round;
+  padding: 9px 15px;
+  border-radius: var(--r-pill);
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
 }
 .item:hover {
-  background: #f2f2f2;
+  background: var(--hover);
 }
 .item[aria-current] {
   background: var(--select);
-}
-.item[aria-current] svg {
-  color: var(--accent);
-}
-.item.make-own {
-  justify-content: space-between;
-  margin: 4px 2px 5px;
-  padding: 9px 12px;
-  background: var(--ink);
-  color: #fff;
-  font-size: 13px;
-}
-.item.make-own:hover {
-  background: #333;
-}
-nav p {
-  margin-top: auto;
-  padding: 0 6px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--soft);
-}
-nav p a {
-  display: inline-block;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-.hidden {
-  position: absolute;
-  clip-path: inset(50%);
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-main > section {
-  height: 100%;
+  font-weight: 600;
 }
 #chat {
   display: flex;
@@ -201,15 +78,6 @@ main > section {
   gap: 10px;
   margin-top: 28px;
 }
-button {
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-button:disabled {
-  cursor: default;
-  opacity: 0.45;
-}
 #starters button,
 .to-video {
   padding: 9px 16px;
@@ -226,7 +94,7 @@ button:disabled {
   align-self: flex-end;
   max-width: 82%;
   padding: 11px 17px;
-  border-radius: 18px;
+  border-radius: var(--r-l);
   background: #f2f2f2;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -275,46 +143,59 @@ button:disabled {
 .thinking {
   color: var(--soft);
 }
+/* The topic box: a grey tab naming the model, and a white field lying on it. */
 #composer {
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
+  flex: none;
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
-  padding: 10px 10px 10px 20px;
-  border: 1px solid var(--line-strong);
-  border-radius: 24px;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.05);
 }
-#composer:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+.model {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 3px 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.model i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+#composer .composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 8px 8px 8px 16px;
 }
 #message {
   flex: 1;
   min-width: 0;
   max-height: 200px;
-  padding: 8px 0;
-  border: 0;
-  outline: 0;
-  resize: none;
-  background: none;
-  color: inherit;
-  font: inherit;
+  align-self: center;
   font-size: 16px;
-  field-sizing: content;
 }
 #send {
   flex: none;
   width: 42px;
   height: 42px;
+  padding: 0;
   border: 0;
   border-radius: 50%;
   background: var(--ink);
   color: #fff;
   display: grid;
   place-items: center;
+}
+#send:hover:enabled {
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+#send:disabled {
+  opacity: 0.45;
 }
 #send svg {
   width: 20px;
@@ -362,57 +243,20 @@ figure img {
   width: 100%;
   height: auto;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-l);
 }
 figcaption {
   margin-top: 10px;
   color: var(--soft);
 }
-.button {
-  display: inline-block;
-  padding: 12px 22px;
-  border-radius: 12px;
-  background: var(--ink);
-  color: #fff;
-  font-weight: 600;
-  text-decoration: none;
-  margin-top: 12px;
-}
 @media (max-width: 760px) {
-  body {
-    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
-    padding: 0;
-    background: var(--sheet);
-    height: 100dvh;
-  }
-  nav {
-    flex-direction: row;
-    align-items: center;
-    gap: 2px;
-    padding: 8px 10px;
-    border: 0;
-    border-bottom: 1px solid var(--line);
-    border-radius: 0;
-  }
-  nav p,
-  .brand span,
-  .item svg,
-  .item.make-own {
-    display: none;
-  }
-  .brand {
-    margin: 0 auto 0 0;
-  }
-  .item {
-    padding: 9px clamp(6px, 2.4vw, 12px);
-    font-size: clamp(13px, 3.6vw, 14.5px);
-    white-space: nowrap;
-  }
-  main {
-    border: 0;
-    border-radius: 0;
-  }
   #chat {
     padding: 0 14px 12px;
+  }
+  .areas {
+    padding: 10px 12px 6px 16px;
+  }
+  .areas p {
+    display: none;
   }
 }

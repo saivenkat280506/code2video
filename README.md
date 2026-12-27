@@ -120,7 +120,7 @@ Making videos by writing code is not a new idea, and neither is the name. **[Cod
 
 **[Sarvam Harness](https://github.com/saivenkat280506/Sarvam-harness)** is an AI agent app for desktop and web, centred on Sarvam's models. I made it before the hackathon, on top of [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (MIT). It is not part of this entry.
 
-The code in this repository was written from 25 December 2026, with one exception: the site's colours, card shapes and flower ([`sarvam-theme.css`](web/sarvam-theme.css), [`flower.svg`](web/images/flower.svg)) come from Sarvam Harness. On the first day it also held a copy of Sarvam Harness, which was removed that evening and is still in the history.
+The code in this repository was written from 25 December 2026, with one exception: the site's colours, card and topic box shapes and flower (in [`site.css`](web/site.css), [`flower.svg`](web/images/flower.svg)) come from Sarvam Harness. On the first day it also held a copy of Sarvam Harness, which was removed that evening and is still in the history.
 
 ## Safety
 

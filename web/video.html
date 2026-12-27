@@ -10,6 +10,7 @@
 <meta property="og:image" content="https://code2video-inky.vercel.app/images/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23161616'/%3E%3Cpath d='M12 10 7 16l5 6M20 10l5 6-5 6' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preload" href="site.css" as="style">
 <link rel="stylesheet" href="style.css">
 <script>
 // Before the first paint, so nothing shows and then disappears.
@@ -21,54 +22,68 @@ if (query.get('demo') === '1' && query.get('film') === '1') document.documentEle
 </script>
 </head>
 <body>
-<header>
-  <p class="brand"><a href="./">Code2Video</a></p>
-  <a href="https://github.com/saivenkat280506/code2video">Source</a>
-</header>
+<script src="site-shell.js"></script>
 <main>
   <form id="form">
-    <h1>Type a topic.<br>Watch it as a video.</h1>
+    <h1>Type a topic. Watch it as a video.</h1>
     <p class="closed-note" data-when-closed hidden><strong>Making your own video opens here soon.</strong> Until then, <a href="/demo">watch the demos</a>, or <a href="https://github.com/saivenkat280506/code2video#run-it">run it on your computer</a> with your own Sarvam key.</p>
     <p class="guest-note" data-when-guest hidden><strong>Welcome.</strong> This link has its own videos kept for you.</p>
-    <label for="topic">What should the video explain?</label>
-    <textarea id="topic" rows="3" maxlength="1500" required placeholder="How does compound interest grow ₹10,000 in 3 years?"></textarea>
-    <div class="row">
-      <fieldset>
-        <legend>Language</legend>
-        <label><input type="radio" name="language" value="en-IN" checked><span lang="en">English</span></label>
-        <label><input type="radio" name="language" value="hi-IN"><span lang="hi">हिन्दी</span></label>
-        <label><input type="radio" name="language" value="te-IN"><span lang="te">తెలుగు</span></label>
-        <label><input type="radio" name="language" value="ta-IN"><span lang="ta">தமிழ்</span></label>
-        <label><input type="radio" name="language" value="kn-IN"><span lang="kn">ಕನ್ನಡ</span></label>
-        <label><input type="radio" name="language" value="ml-IN"><span lang="ml">മലയാളം</span></label>
-        <label><input type="radio" name="language" value="mr-IN"><span lang="mr">मराठी</span></label>
-        <label><input type="radio" name="language" value="gu-IN"><span lang="gu">ગુજરાતી</span></label>
-        <label><input type="radio" name="language" value="bn-IN"><span lang="bn">বাংলা</span></label>
-        <label><input type="radio" name="language" value="pa-IN"><span lang="pa">ਪੰਜਾਬੀ</span></label>
-        <label><input type="radio" name="language" value="od-IN"><span lang="or">ଓଡ଼ିଆ</span></label>
-      </fieldset>
+    <div class="tray">
+      <div class="tray-head">
+        <details class="pick" id="pick-language">
+          <summary>Language <b>English</b></summary>
+          <fieldset>
+            <legend>Language</legend>
+            <label><input type="radio" name="language" value="en-IN" checked><span lang="en">English</span></label>
+            <label><input type="radio" name="language" value="hi-IN"><span lang="hi">हिन्दी</span></label>
+            <label><input type="radio" name="language" value="te-IN"><span lang="te">తెలుగు</span></label>
+            <label><input type="radio" name="language" value="ta-IN"><span lang="ta">தமிழ்</span></label>
+            <label><input type="radio" name="language" value="kn-IN"><span lang="kn">ಕನ್ನಡ</span></label>
+            <label><input type="radio" name="language" value="ml-IN"><span lang="ml">മലയാളം</span></label>
+            <label><input type="radio" name="language" value="mr-IN"><span lang="mr">मराठी</span></label>
+            <label><input type="radio" name="language" value="gu-IN"><span lang="gu">ગુજરાતી</span></label>
+            <label><input type="radio" name="language" value="bn-IN"><span lang="bn">বাংলা</span></label>
+            <label><input type="radio" name="language" value="pa-IN"><span lang="pa">ਪੰਜਾਬੀ</span></label>
+            <label><input type="radio" name="language" value="od-IN"><span lang="or">ଓଡ଼ିଆ</span></label>
+          </fieldset>
+        </details>
+        <details class="pick" id="pick-look">
+          <summary>Look <b>Automatic</b></summary>
+          <fieldset class="look">
+            <legend>Look</legend>
+            <label><input type="radio" name="style" value="" checked><span><i class="swatch auto" aria-hidden="true"></i>Automatic</span></label>
+            <label><input type="radio" name="style" value="paper"><span><i class="swatch paper" aria-hidden="true"></i>Paper cut-out</span></label>
+            <label><input type="radio" name="style" value="poster"><span><i class="swatch poster" aria-hidden="true"></i>Bold poster</span></label>
+            <label><input type="radio" name="style" value="blueprint"><span><i class="swatch blueprint" aria-hidden="true"></i>Blueprint</span></label>
+            <label><input type="radio" name="style" value="glow"><span><i class="swatch glow" aria-hidden="true"></i>Night glow</span></label>
+            <label><input type="radio" name="style" value="folk"><span><i class="swatch folk" aria-hidden="true"></i>Indian folk print</span></label>
+            <label><input type="radio" name="style" value="science"><span><i class="swatch science" aria-hidden="true"></i>Science figure</span></label>
+          </fieldset>
+        </details>
+        <details class="pick" id="pick-voice" data-when-expressive hidden>
+          <summary>Voice <b>Natural</b></summary>
+          <fieldset class="look voice" data-when-expressive hidden disabled>
+            <legend>Voice</legend>
+            <label><input type="radio" name="voice" value="natural" checked><span>Natural</span></label>
+            <label><input type="radio" name="voice" value="expressive" aria-describedby="voice-about"><span>Expressive</span></label>
+            <small id="voice-about">Early preview of Sarvam's latest TTS model</small>
+          </fieldset>
+        </details>
+      </div>
+      <div class="composer">
+        <label for="topic" class="unseen">What should the video explain?</label>
+        <textarea id="topic" rows="3" maxlength="1500" required placeholder="What should the video explain? For example: how does compound interest grow ₹10,000 in 3 years?"></textarea>
+        <button id="create" class="button">Create video</button>
+      </div>
     </div>
-    <div class="row">
-      <fieldset class="look">
-        <legend>Look</legend>
-        <label><input type="radio" name="style" value="" checked><span><i class="swatch auto" aria-hidden="true"></i>Automatic</span></label>
-        <label><input type="radio" name="style" value="paper"><span><i class="swatch paper" aria-hidden="true"></i>Paper cut-out</span></label>
-        <label><input type="radio" name="style" value="poster"><span><i class="swatch poster" aria-hidden="true"></i>Bold poster</span></label>
-        <label><input type="radio" name="style" value="blueprint"><span><i class="swatch blueprint" aria-hidden="true"></i>Blueprint</span></label>
-        <label><input type="radio" name="style" value="glow"><span><i class="swatch glow" aria-hidden="true"></i>Night glow</span></label>
-        <label><input type="radio" name="style" value="folk"><span><i class="swatch folk" aria-hidden="true"></i>Indian folk print</span></label>
-        <label><input type="radio" name="style" value="science"><span><i class="swatch science" aria-hidden="true"></i>Science figure</span></label>
-      </fieldset>
-      <fieldset class="look voice" data-when-expressive hidden disabled>
-        <legend>Voice</legend>
-        <label><input type="radio" name="voice" value="natural" checked><span>Natural</span></label>
-        <label><input type="radio" name="voice" value="expressive" aria-describedby="voice-about"><span>Expressive</span></label>
-        <small id="voice-about">Early preview of Sarvam's latest TTS model</small>
-        <p id="voice-note" role="status"></p>
-      </fieldset>
-      <button id="create">Create video</button>
-    </div>
+    <p id="voice-note" class="under-form" role="status"></p>
+    <p class="under-form" data-when-open hidden>Free to try: a few videos a day, nothing to install.</p>
     <p id="status" role="status"></p>
+    <div class="starters" role="group" aria-label="Topics to begin with">
+      <button type="button" data-topic="How to pay with UPI for the first time, explained for my grandmother"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5zM4 10h16M8 15h3"/></svg><strong>Money</strong>Paying with UPI for the first time, step by step.</button>
+      <button type="button" data-topic="How does the heart push blood around the body?"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10Z"/></svg><strong>Science</strong>How the heart pushes blood around the body.</button>
+      <button type="button" data-topic="A story for children about a small seed that is afraid of the dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7.5 4.5 4 4.5v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2ZM12 6.5v13"/></svg><strong>A story</strong>A small seed that is afraid of the dark.</button>
+    </div>
   </form>
   <section id="samples" hidden aria-labelledby="samples-title">
     <h2 id="samples-title">Watch one now</h2>
@@ -147,6 +162,7 @@ if (query.get('demo') === '1' && query.get('film') === '1') document.documentEle
 </main>
 <pre id="lesson-print-text" hidden></pre>
 <script type="module" src="app.js"></script>
+<script type="module" src="composer.js"></script>
 <script type="module" src="/ready.js"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@ import { languageButtons, languagesOf } from '/langs.js'
 import { LANGUAGES } from '/languages.js'
 import { assemble, languageOf, openReady, readyAds, shortOf, speakLines, wav, writeLines } from '/showcase-ad.js'
 
-const DONE = 'Your ad is ready. Save it with Download MP4 below.'
+const DONE = 'Your ad is ready. Save it with Download MP4.'
 const $ = (id) => document.getElementById(id)
 
 /**

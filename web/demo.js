@@ -28,6 +28,7 @@ function choose(sample, { writeHistory = true, scroll = false } = {}) {
   for (const card of document.querySelectorAll('.demo-card')) {
     const selected = card.dataset.video === sample.id
     card.setAttribute('aria-current', String(selected))
+    if (selected) showCard(card)
   }
   $('player-title').textContent = sample.title
   $('player-share').href = `${url.pathname}${url.search}`
@@ -45,7 +46,8 @@ function choose(sample, { writeHistory = true, scroll = false } = {}) {
   const codes = languagesOf(sample)
   const row = $('player-languages')
   row.hidden = codes.length < 2
-  row.replaceChildren(...languageButtons(codes, code || short(sample.lang), (next) => chooseLanguage(sample, next)))
+  $('player-language').replaceChildren(...languageButtons(codes).map(({ textContent, lang, dataset }) => Object.assign(new Option(textContent, dataset.lang), { lang })))
+  showLanguage()
   showVoice()
   updateLinks()
   if (scroll) panel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
@@ -62,11 +64,33 @@ function chooseLanguage(sample, code) {
     return tellPlayer()
   }
   choose(sample, { writeHistory: false })
-  $('player-languages').querySelector(`[data-lang="${code}"]`)?.focus()
 }
 
 function showLanguage() {
-  for (const button of $('player-languages').children) button.setAttribute('aria-pressed', String(button.dataset.lang === codeFor(playing)))
+  $('player-language').value = codeFor(playing)
+}
+
+$('player-language').addEventListener('change', (event) => chooseLanguage(playing, event.target.value))
+
+// The player is as tall as what is in it, so it never scrolls inside its panel. The page scrolls instead.
+const sizer = new ResizeObserver(([{ target }]) => {
+  player.style.height = `${Math.ceil(target.getBoundingClientRect().bottom)}px`
+})
+player.addEventListener('load', () => {
+  sizer.disconnect()
+  const inside = player.contentDocument
+  const main = inside?.querySelector('main')
+  if (!main) return
+  main.style.paddingBottom = '20px'
+  // Without this the body is at least as tall as the frame, which could then grow but never shrink.
+  inside.body.style.minHeight = '0'
+  sizer.observe(inside.body)
+})
+
+/** On a phone the list is one row that scrolls sideways, and the chosen card is brought into it. */
+function showCard(card) {
+  const list = $('demo-list')
+  if (list.scrollWidth > list.clientWidth) list.scrollLeft += card.getBoundingClientRect().left - list.getBoundingClientRect().left
 }
 
 /** The player is told, not loaded again, so the video goes on from the same moment. */
@@ -154,18 +178,16 @@ function card(sample) {
   article.className = 'demo-card'
   article.dataset.video = sample.id
   article.setAttribute('aria-current', 'false')
-  if (sample.look?.style) {
-    // The play button wears the colours of its video.
-    article.dataset.colours = ''
-    article.style.setProperty('--card-bg', sample.look.bg)
-    article.style.setProperty('--card-accent', sample.look.accent)
-  }
 
   const play = document.createElement('button')
   play.className = 'card-play'
   play.type = 'button'
   play.setAttribute('aria-label', `Play ${sample.title}`)
-  play.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11L13 8z"/></svg>'
+  // A real frame of the video, the same one the maker shows.
+  play.innerHTML = '<img alt="" width="640" height="360" loading="lazy"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11L13 8z"/></svg>'
+  const picture = play.querySelector('img')
+  picture.src = `/samples/thumbs/${encodeURIComponent(sample.id)}.jpg`
+  picture.style.background = sample.look?.bg ?? ''
   play.addEventListener('click', () => choose(sample, { scroll: true }))
 
   const main = document.createElement('button')

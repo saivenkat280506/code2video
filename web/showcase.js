@@ -242,7 +242,7 @@ async function create(topic, previous) {
     if (!previous) about = topic
     note('')
     await present(result.spec)
-    tell('Ready. Choose a motion and save the film below.')
+    tell('Ready. Choose a motion, then save the film.')
     if (!previous) $('tank').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'nearest' })
   } catch (error) {
     tell(error.message, true)
@@ -435,6 +435,34 @@ $('file').onchange = () => {
   const file = $('file').files[0]
   $('file').value = ''
   if (file && stage) own(file)
+}
+
+// ---------- The language menus ----------
+
+for (const menu of document.querySelectorAll('.sc-menu')) {
+  const summary = menu.querySelector('summary'), list = menu.querySelector('.langs')
+  const chosen = () => list.querySelector('[aria-pressed="true"]')
+  const show = () => {
+    const button = chosen(), says = summary.querySelector('b')
+    if (!button) return
+    says.textContent = button.textContent
+    says.lang = button.lang
+  }
+  // The talking ad can change its own language, so the menu follows the buttons.
+  new MutationObserver(show).observe(list, { childList: true, subtree: true, attributeFilter: ['aria-pressed'] })
+  show()
+  const close = () => {
+    menu.open = false
+    summary.focus({ preventScroll: true })
+  }
+  menu.addEventListener('toggle', () => menu.open && chosen()?.focus({ preventScroll: true }))
+  list.addEventListener('click', (event) => event.target.closest('button') && close())
+  menu.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !menu.open) return
+    event.preventDefault()
+    close()
+  })
+  for (const type of ['pointerdown', 'focusin']) addEventListener(type, ({ target }) => !menu.contains(target) && (menu.open = false))
 }
 
 // Turning by hand, while paused.

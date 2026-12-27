@@ -6,19 +6,21 @@
 <title>Sarvam Harness, web version</title>
 <meta name="description" content="The web version of Sarvam Harness: chat with Sarvam's models, and turn any topic into a narrated video written as code.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23161616'/%3E%3Cpath d='M12 10 7 16l5 6M20 10l5 6-5 6' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="shell.css">
 </head>
-<body>
-<nav aria-label="Main">
-  <a class="brand" href="#chat"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M12.4 9.6 7 16l5.4 6.4M19.6 9.6 25 16l-5.4 6.4"/></svg><span>Sarvam Harness <small>Web version</small></span></a>
-  <a class="item" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/></svg>Home</a>
-  <a class="item" href="#chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/></svg>Chat</a>
-  <a class="item make-own" href="#video">Make your own <span aria-hidden="true">↗</span></a>
-  <a class="item" href="/demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13ZM8 8h8M8 12h8M8 16h5"/></svg>Demos</a>
-  <a class="item" href="#desktop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 15V6A1.5 1.5 0 0 1 4 4.5ZM8.5 20h7M12 16.5V20"/></svg>Desktop app</a>
-  <p>Made in India by a student, on Sarvam's AI platform. Not an official Sarvam product. <a href="https://github.com/saivenkat280506/code2video">Source code</a></p>
-</nav>
+<body class="harness">
+<script src="site-shell.js"></script>
 <main>
+  <header class="areas">
+    <p>Sarvam Harness <span class="tag">Web version</span></p>
+    <nav aria-label="Sarvam Harness">
+      <a class="item" href="#chat">Chat</a>
+      <a class="item" href="#video">Make a video</a>
+      <a class="item" href="#desktop">Desktop app</a>
+    </nav>
+  </header>
   <section id="chat">
     <div id="thread" aria-live="polite">
       <div id="welcome">
@@ -30,10 +32,13 @@
         </div>
       </div>
     </div>
-    <form id="composer">
-      <label for="message" class="hidden">Message</label>
-      <textarea id="message" rows="1" maxlength="2000" placeholder="Ask anything, in any Indian language"></textarea>
-      <button id="send" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
+    <form id="composer" class="tray">
+      <div class="tray-head"><p class="model"><i aria-hidden="true"></i>Sarvam 105B</p></div>
+      <div class="composer">
+        <label for="message" class="unseen">Message</label>
+        <textarea id="message" rows="1" maxlength="2000" placeholder="Ask anything, in any Indian language"></textarea>
+        <button id="send" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
+      </div>
     </form>
     <p id="chat-status" role="status">Replies come from Sarvam 105B and can be wrong.</p>
   </section>

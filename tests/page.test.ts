@@ -99,3 +99,27 @@ test('the home page has a visible label above the hero language buttons', async 
   assert.match(html, /<p id="hero-languages-label"[^>]*>Change the language while it plays<\/p>\s*<div id="hero-languages"[^>]*aria-labelledby="hero-languages-label"/)
   assert.match(home, /\$\('hero-language-box'\)\.hidden = false/)
 })
+test('every page has the one shell, before anything else in its body, and no menu of its own', async () => {
+  for (const name of ['index.html', 'video.html', '404.html', 'harness.html', 'demo/index.html', 'play/index.html', 'voices/index.html', 'simulations/index.html', 'showcase/index.html']) {
+    const html = await readFile(new URL(name, web), 'utf8')
+    assert.match(html, /<body[^>]*>\s*<script src="\/?site-shell\.js"><\/script>/, name)
+    assert.doesNotMatch(html, /class="topbar"/, name)
+    if (name !== 'video.html') assert.match(html, /<link rel="stylesheet" href="\/?site\.css">/, name)
+  }
+  assert.match(await readFile(new URL('style.css', web), 'utf8'), /^@import url\('site\.css'\);/)
+  // Players in a frame, and the harness app, have no sidebar.
+  assert.match(await readFile(new URL('site-shell.js', web), 'utf8'), /if \(parent !== window \|\| globalThis\.code2videoHost/)
+})
+test('the topic box of the home page opens the maker with the same languages and looks, and starts nothing', async () => {
+  const home = await readFile(new URL('index.html', web), 'utf8')
+  const maker = await readFile(new URL('video.html', web), 'utf8')
+  const app = await readFile(new URL('app.js', web), 'utf8')
+  assert.match(home, /<form class="tray" action="\/video\.html" method="get"/)
+  const options = (name: string) => [...home.match(new RegExp(`<select name="${name}">(.+?)</select>`))![1].matchAll(/value="([^"]*)"/g)].map((x) => x[1])
+  for (const name of ['language', 'style']) assert.deepEqual(options(name), [...maker.matchAll(new RegExp(`name="${name}" value="([^"]*)"`, 'g'))].map((x) => x[1]))
+  assert.match(app, /if \(!demoMode && !host && params\.get\('topic'\)\)/)
+  assert.doesNotMatch(app, /requestSubmit|\.submit\(\)/)
+  // Enter sends only from the home page. A form without an action has the page's own address as its `action`.
+  assert.match(await readFile(new URL('composer.js', web), 'utf8'), /if \(topic\.form\.getAttribute\('action'\) === '\/video\.html'\)/)
+  assert.doesNotMatch(maker, /<form id="form"[^>]*action/)
+})

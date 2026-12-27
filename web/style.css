@@ -1,131 +1,43 @@
-/* One design for the page: opened on its own, framed in the website, and inside the harness, which sets the colours from its theme. */
-@font-face {
-  font-family: 'Figtree Variable';
-  src: url('fonts/figtree-latin-wght-normal.woff2') format('woff2');
-  font-weight: 300 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Newsreader Variable';
-  src: url('fonts/newsreader-latin-wght-normal.woff2') format('woff2');
-  font-weight: 300 700;
-  font-display: swap;
-}
-/* The letters of every language, for devices that lack some of them. Each file loads only when its letters are on the page. */
-@font-face {
-  font-family: Anek;
-  src: url('fonts/anek-latin-ext.woff2') format('woff2');
-  font-weight: 100 800;
-  font-display: swap;
-  unicode-range: U+20B9;
-}
-@font-face {
-  font-family: Anek;
-  src: url('fonts/anek-devanagari.woff2') format('woff2');
-  font-weight: 100 800;
-  font-display: swap;
-  unicode-range: U+900-97F,U+200C-200D,U+25CC;
-}
-@font-face {
-  font-family: Anek;
-  src: url('fonts/anek-telugu.woff2') format('woff2');
-  font-weight: 100 800;
-  font-display: swap;
-  unicode-range: U+C00-C7F;
-}
-@font-face {
-  font-family: Anek;
-  src: url('fonts/anek-tamil.woff2') format('woff2');
-  font-weight: 100 800;
-  font-display: swap;
-  unicode-range: U+B82-BFA;
-}
-@font-face {
-  font-family: Anek;
-  src: url('fonts/anek-kannada.woff2') format('woff2');
-  font-weight: 100 800;
-  font-display: swap;
-  unicode-range: U+C80-CF3;
-}
-@font-face {
-  font-family: Anek;
-  src: url('fonts/anek-malayalam.woff2') format('woff2');
-  font-weight: 100 800;
-  font-display: swap;
-  unicode-range: U+D00-D7F;
-}
-@font-face {
-  font-family: Anek;
-  src: url('fonts/anek-gujarati.woff2') format('woff2');
-  font-weight: 100 800;
-  font-display: swap;
-  unicode-range: U+A80-AFF;
-}
-@font-face {
-  font-family: Anek;
-  src: url('fonts/anek-bangla.woff2') format('woff2');
-  font-weight: 100 800;
-  font-display: swap;
-  unicode-range: U+980-9FE;
-}
-@font-face {
-  font-family: Anek;
-  src: url('fonts/anek-gurmukhi.woff2') format('woff2');
-  font-weight: 100 800;
-  font-display: swap;
-  unicode-range: U+A01-A76;
-}
-@font-face {
-  font-family: Anek;
-  src: url('fonts/anek-odia.woff2') format('woff2');
-  font-weight: 100 800;
-  font-display: swap;
-  unicode-range: U+B01-B77;
-}
+@import url('site.css');
+/* The maker and the player: opened on its own, framed in the website, and inside the harness, which sets the colours from its theme.
+   The design system comes from site.css. The names below are what this page, inputs.css, edit.css and download.css call its colours. */
 :root {
-  --paper: #ffffff;
-  --card: #fafafa;
-  --ink: #141414;
-  --quiet: #666666;
-  --line: #e5e5e5;
-  --line-strong: #d6d6d6;
-  --solid: #141414;
+  --paper: var(--sheet);
+  --card: var(--raise);
+  --quiet: var(--muted);
+  --solid: var(--ink);
   --on-solid: #ffffff;
-  --accent: #e6651b;
-  --accent-soft: #feede6;
+  --accent: var(--orange);
+  --accent-soft: var(--orange-soft);
   --amber: #ffb000;
-  --red: #b3261e;
-  color-scheme: light;
+  --red: var(--bad);
 }
 * {
-  box-sizing: border-box;
   margin: 0;
 }
-body {
+html:not(.site, .framed) body {
   background: var(--paper);
+}
+.framed {
+  background: none;
+}
+body {
   color: var(--ink);
-  font:
-    15px/1.5 'Figtree Variable',
-    Anek,
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-size: 15px;
 }
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 20px 28px 0;
-}
-/* Framed in the website, the page sits beside the website's own menu. */
-.framed header,
+/* The page around a framed player has the rest. */
 .demo #languages,
 .demo #voices,
 .demo #form,
 .demo #samples {
   display: none;
+}
+main {
+  max-width: 900px;
+  padding: 48px 28px 80px;
+}
+.site main {
+  padding-top: clamp(32px, 9vh, 92px);
 }
 .demo main {
   padding-top: 0;
@@ -133,73 +45,148 @@ header {
 .demo #studio {
   margin-top: 4px;
 }
-.brand {
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
-.brand span {
-  font-weight: 500;
-  color: var(--quiet);
-  margin-left: 6px;
-}
-a {
-  color: inherit;
-}
-a:hover {
-  color: var(--accent);
-}
-main {
-  max-width: 900px;
+
+/* ---------- The maker ---------- */
+#form {
+  max-width: 780px;
   margin: 0 auto;
-  padding: 48px 28px 80px;
 }
-h1,
-h2 {
-  font-family: 'Newsreader Variable', Anek, Georgia, serif;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+#form h1 {
+  margin-bottom: 26px;
+  text-align: center;
 }
-h1 {
-  font-size: clamp(32px, 4.4vw, 46px);
-  line-height: 1.12;
-  margin-bottom: 28px;
-  text-wrap: balance;
-}
-label[for] {
+#form h1::before {
+  content: '';
   display: block;
-  font-weight: 650;
-  margin-bottom: 8px;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 18px;
+  background: url('images/flower.svg') center / contain no-repeat;
 }
-textarea {
-  width: 100%;
-  padding: 16px 18px;
-  font: inherit;
-  font-size: 17px;
-  color: inherit;
-  background: var(--card);
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  resize: vertical;
+/* The text, and one row under it: other ways to fill it in, and the button. */
+#form .composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
 }
-textarea::placeholder {
-  color: var(--quiet);
+#topic {
+  grid-column: 1 / 3;
+  min-height: 84px;
 }
-.row {
+#create {
+  grid-column: 2;
+  align-self: start;
+  padding: 0 26px;
+}
+/* Language, look and voice: each is a small button that says what is chosen, and opens its choices. */
+.pick {
+  position: relative;
+  margin: 0;
+}
+.pick summary {
   display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  justify-content: space-between;
   align-items: center;
-  margin-top: 16px;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--r-m);
+  font-size: 14px;
+  font-weight: 450;
+  color: var(--quiet);
+  list-style: none;
+  white-space: nowrap;
+  transition: background 0.16s;
 }
-fieldset {
-  border: 0;
-  padding: 0;
+.pick summary::-webkit-details-marker {
+  display: none;
+}
+.pick summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin: -3px 2px 0 3px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+}
+.pick summary b {
+  color: var(--ink);
+  font-weight: 580;
+}
+.pick summary:hover,
+.pick[open] summary {
+  background: var(--select);
+}
+.pick fieldset {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  left: 0;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: 340px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--sheet);
+  box-shadow: var(--shadow-high);
+  animation: pick 0.22s var(--spring);
+}
+@keyframes pick {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+#pick-language fieldset {
+  grid-template-columns: repeat(2, minmax(140px, 1fr));
+}
+.pick label {
+  position: relative;
+  cursor: pointer;
+}
+.pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pick label span {
   display: flex;
-  flex-wrap: wrap;
-  flex: 1 1 420px;
-  min-width: 0;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 38px 0 12px;
+  border-radius: var(--r-s);
+}
+.pick label:hover span {
+  background: var(--hover);
+}
+.pick input:checked + span {
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.pick input:checked + span::after {
+  content: '';
+  position: absolute;
+  right: 16px;
+  width: 6px;
+  height: 11px;
+  margin-top: -4px;
+  border: solid var(--orange-text);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+.pick input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.pick small {
+  max-width: 230px;
+  padding: 6px 12px 4px;
+  font-size: 13px;
+  color: var(--quiet);
 }
 legend {
   position: absolute;
@@ -208,57 +195,58 @@ legend {
   height: 1px;
   overflow: hidden;
 }
-fieldset label {
-  cursor: pointer;
+.under-form {
+  margin-top: 12px;
+  font-size: 14px;
+  text-align: center;
+  color: var(--quiet);
 }
-fieldset input {
-  position: absolute;
-  opacity: 0;
-}
-fieldset span {
-  display: block;
-  padding: 10px 18px;
-  border-radius: 99px;
-  border: 1.5px solid var(--line);
-  background: var(--card);
-}
-fieldset input:checked + span {
-  background: var(--solid);
-  color: var(--on-solid);
-  border-color: var(--solid);
-}
-.look legend {
-  position: static;
-  clip-path: none;
-  width: auto;
-  height: auto;
-  margin-bottom: 8px;
-  font-weight: 650;
-}
-.look span {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding-left: 11px;
-}
-fieldset[hidden] {
+.under-form:empty {
   display: none;
 }
-.voice span {
-  padding-left: 18px;
+/* Topics to begin with. */
+.starters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 26px;
 }
-.voice small {
-  align-self: center;
-  color: var(--quiet);
+.starters button {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--paper);
   font-size: 14px;
-}
-.voice p {
-  flex-basis: 100%;
   color: var(--quiet);
-  font-size: 14px;
+  text-align: left;
+  transition: border-color 0.18s, box-shadow 0.18s, translate 0.18s;
 }
-.voice p:empty {
-  display: none;
+.starters button:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow);
+  translate: 0 -2px;
+}
+.starters svg {
+  width: 38px;
+  height: 38px;
+  margin-bottom: 12px;
+  padding: 9px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  fill: none;
+  stroke: var(--orange-text);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.starters strong {
+  font-size: 15px;
+  font-weight: 560;
+  line-height: 1.3;
+  color: var(--ink);
 }
 .swatch {
   flex: none;
@@ -289,52 +277,50 @@ fieldset[hidden] {
   background: radial-gradient(circle, #f6e7c9 14%, #a63a24 16% 40%, transparent 42%), repeating-conic-gradient(#3a1c14 0 20deg, #f6e7c9 20deg 40deg);
 }
 button {
-  font: inherit;
-  cursor: pointer;
   border: 0;
 }
 button:disabled {
-  cursor: default;
   opacity: 0.5;
 }
-#create {
-  background: var(--solid);
-  color: var(--on-solid);
-  font-weight: 700;
-  padding: 14px 28px;
-  border-radius: 12px;
-}
-#create:hover:enabled {
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-:focus-visible,
-fieldset input:focus-visible + span {
-  outline: 3px solid var(--amber);
-  outline-offset: 3px;
-}
-textarea:focus-visible {
-  outline: 3px solid var(--accent-soft);
-  outline-offset: 0;
-  border-color: var(--accent);
-}
 #status {
-  min-height: 26px;
-  margin-top: 14px;
+  margin: 14px auto 0;
+  text-align: center;
   color: var(--quiet);
 }
-#status.bad {
-  color: var(--red);
+#status:empty {
+  margin: 0;
+}
+/* A video that failed, a busy server, or no videos left for today. */
+#status.bad:not(:empty) {
+  padding: 13px 20px;
+  border: 1px solid #f3cfca;
+  border-radius: var(--r-l);
+  background: var(--bad-soft);
+  color: #8c1d16;
   font-weight: 600;
 }
 #studio {
   margin-top: 28px;
+}
+/* On its own page the video lies on a card. */
+.site #studio {
+  margin-top: 40px;
+  padding: 10px 10px 24px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  scroll-margin-top: calc(var(--top) + 18px);
+}
+.site #studio > :not(#screen, #strip) {
+  margin-inline: 12px;
 }
 #screen {
   position: relative;
   aspect-ratio: 16 / 9;
   background: #141414;
   overflow: hidden;
-  border-radius: 14px 14px 0 0;
+  border-radius: 18px 18px 0 0;
   container-type: inline-size;
 }
 #frames {
@@ -415,15 +401,15 @@ textarea:focus-visible {
   align-items: center;
   gap: 12px;
   padding: 12px;
-  background: #1c1c1c;
+  background: var(--ink);
   color: #fff;
-  border-radius: 0 0 14px 14px;
+  border-radius: 0 0 18px 18px;
 }
 #play {
   flex: none;
   width: 44px;
   height: 44px;
-  border-radius: 10px;
+  border-radius: 50%;
   background: #333;
   display: grid;
   place-items: center;
@@ -451,7 +437,7 @@ textarea:focus-visible {
   height: 44px;
   min-width: 0;
   padding: 0;
-  border-radius: 6px;
+  border-radius: 8px;
   background: #333;
   overflow: hidden;
 }
@@ -508,7 +494,7 @@ h2 {
   content: 'Scene ' counter(scene);
   display: block;
   margin-bottom: 4px;
-  font: 600 16px 'Newsreader Variable', Georgia, serif;
+  font: 600 16px var(--serif);
 }
 #scenes small {
   display: block;
@@ -553,7 +539,7 @@ h2 {
   padding: 8px 16px;
   color: inherit;
   border-radius: 99px;
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line-strong);
   background: var(--card);
 }
 #language-list button[aria-disabled='true'] {
@@ -612,7 +598,7 @@ pre {
   margin-top: 10px;
   max-height: 320px;
   overflow: auto;
-  background: #1c1c1c;
+  background: var(--ink);
   color: #e8e8e8;
   padding: 14px;
   border-radius: 8px;
@@ -625,15 +611,58 @@ pre {
   color: var(--quiet);
   font-size: 15px;
 }
-@media (max-width: 560px) {
-  header {
-    padding: 16px 16px 0;
-  }
+@media (max-width: 640px) {
   main {
-    padding: 32px 16px 64px;
+    padding: 28px 14px 56px;
+  }
+  .site #studio {
+    padding: 6px 6px 20px;
+    border-radius: 22px;
+  }
+  /* The choices take the width of the card. */
+  .tray-head {
+    position: relative;
+    z-index: 1;
+  }
+  .pick {
+    position: static;
+  }
+  .pick summary {
+    padding: 0 8px;
+  }
+  .pick fieldset {
+    left: 4px;
+    right: 4px;
+    width: auto;
+    max-width: none;
+  }
+  #pick-language fieldset {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .starters {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .starters button {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1px 14px;
+    padding: 12px;
+  }
+  .starters svg {
+    grid-row: 1 / 3;
+    margin: 0;
+  }
+}
+@media (max-width: 560px) {
+  #form .composer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #topic,
+  #create {
+    grid-column: 1;
   }
   #create {
-    width: 100%;
+    align-self: stretch;
   }
   #caption {
     font-size: 3.5cqw;
@@ -649,33 +678,75 @@ pre {
   }
 }
 
+/* As wide as the maker above it. */
+#samples {
+  max-width: 780px;
+  margin: 56px auto 0;
+}
 #samples h2 {
-  font-size: 20px;
-  margin: 36px 0 12px;
+  margin: 0 0 14px;
+  font-size: 26px;
 }
 #sample-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-}
-#sample-list button {
-  border: 1.5px solid var(--line);
-  min-height: 116px;
-  padding: 18px;
-  border-radius: 12px;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 236px), 1fr));
   gap: 14px;
 }
-#sample-list strong {
-  font-size: 20px;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+#sample-list button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 7px 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+  text-align: left;
+  transition: border-color 0.18s, translate 0.18s, box-shadow 0.18s;
 }
 #sample-list button:hover {
-  outline: 3px solid var(--amber);
+  border-color: var(--line-strong);
+  translate: 0 -3px;
+  box-shadow: var(--shadow);
+}
+#sample-list img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 10px;
+  border-radius: 14px;
+}
+#sample-list strong {
+  padding: 0 9px;
+  font-size: 15.5px;
+  font-weight: 560;
+  line-height: 1.35;
+}
+#sample-list span {
+  padding: 0 9px;
+  font-size: 13.5px;
+  color: var(--quiet);
+}
+@media (max-width: 560px) {
+  #sample-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #sample-list button {
+    padding: 5px 5px 10px;
+    overflow-wrap: anywhere;
+  }
+  #sample-list img {
+    margin-bottom: 6px;
+  }
+  #sample-list strong {
+    padding: 0 4px;
+    font-size: 14px;
+  }
+  #sample-list span {
+    padding: 0 4px;
+    font-size: 12.5px;
+  }
 }
 
 /* Only the picture and its captions, for a frame on another page. */
@@ -709,63 +780,58 @@ pre {
 .hero #screen {
   width: min(100vw, calc(100vh * 16 / 9));
   border-radius: 0;
+  /* Until the first scene is here, the page around it shows a still through this. */
+  background: none;
 }
 
 /* Making videos is not open on this copy of the site yet (see ready.js). */
 .closed-note,
 .guest-note {
-  margin: 0 0 6px;
-  padding: 14px 18px;
-  border-radius: 12px;
-  background: #fff0e7;
-  line-height: 1.5;
+  margin: 0 0 14px;
+  padding: 13px 20px;
+  border-radius: var(--r-l);
+  background: var(--accent-soft);
+  text-align: center;
 }
-form.closed .row,
-form.closed textarea,
-form.closed .inputs,
-form.closed > div {
-  opacity: 0.5;
+form.closed :is(.tray, .starters) {
+  opacity: 0.6;
 }
 
 /* Lesson pack: a lesson plan, a quiz and homework, made from the finished video's script. */
 #lesson {
-  --good: #1b7a43;
-  --good-soft: #e9f6ee;
   margin-top: 18px;
   scroll-margin-top: 16px;
 }
 /* New update note above the video: a small label, the feature name, and a Click here button. */
 .new-update {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  margin-bottom: 14px;
-  padding: 14px 16px;
-  border: 1px solid #f0d9a8;
-  border-radius: 14px;
-  background: #fff7e0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 16px;
+  margin-bottom: 10px;
+  padding: 12px 16px;
+  border-radius: var(--r-l);
+  background: linear-gradient(120deg, var(--accent-soft), var(--card));
 }
 .new-update-kicker {
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  color: var(--orange-text);
+  font-size: 13px;
+  font-weight: 650;
   line-height: 1.2;
-  text-transform: uppercase;
 }
 .new-update-title {
-  font-family: 'Newsreader Variable', Anek, Georgia, serif;
-  font-size: 24px;
+  font-family: var(--serif);
+  margin: 0;
+  font-size: 21px;
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
 .new-update-go {
-  margin-top: 8px;
+  grid-area: 1 / 2 / 3 / 3;
   min-height: 40px;
   padding: 8px 18px;
-  border-radius: 10px;
+  border-radius: var(--r-pill);
   background: var(--solid);
   color: var(--on-solid);
   font-weight: 650;
@@ -781,6 +847,9 @@ form.closed > div {
   margin-top: 18px;
   scroll-margin-top: 16px;
 }
+#teach-panel label {
+  font-weight: 650;
+}
 #teach h3 {
   font-size: 15px;
   font-weight: 650;
@@ -795,7 +864,7 @@ form.closed > div {
 #teach button {
   min-height: 44px;
   padding: 10px 18px;
-  border-radius: 12px;
+  border-radius: var(--r-pill);
   font-weight: 650;
 }
 #teach-start,
@@ -814,6 +883,12 @@ form.closed > div {
 }
 #teach-answer {
   width: 100%;
+  padding: 14px 16px;
+  font-size: 16px;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-m);
+  resize: vertical;
   min-height: 104px;
   margin-top: 4px;
 }
@@ -890,7 +965,7 @@ form.closed > div {
 #lesson-actions button {
   min-height: 44px;
   padding: 10px 20px;
-  border-radius: 12px;
+  border-radius: var(--r-pill);
   font-weight: 650;
 }
 #lesson-start {
@@ -926,7 +1001,7 @@ form.closed > div {
   margin: 10px 0 14px;
 }
 #lesson-actions button {
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line-strong);
   background: var(--card);
   padding: 8px 18px;
 }
@@ -936,8 +1011,8 @@ form.closed > div {
 #lesson-pack {
   margin-top: 12px;
   padding: 18px 20px;
-  border: 1.5px solid var(--line);
-  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-l);
   background: var(--card);
 }
 #lesson-pack h4 {
@@ -978,7 +1053,7 @@ form.closed > div {
   text-align: left;
   color: inherit;
   border-radius: 10px;
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line-strong);
   background: var(--paper);
 }
 .lesson-option:hover:enabled {
@@ -998,7 +1073,7 @@ form.closed > div {
 }
 .lesson-option.wrong {
   border-color: var(--red);
-  background: #fdecea;
+  background: var(--bad-soft);
   color: var(--red);
 }
 .lesson-option.wrong::after {

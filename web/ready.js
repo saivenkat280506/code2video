@@ -25,6 +25,9 @@ if (!globalThis.code2videoHost && params.get('demo') !== '1') {
     new MutationObserver(close).observe(form, { childList: true })
     form.classList.add('closed')
   }
+  // The home page's topic box only opens the maker, so it closes with it.
+  if (making === false)
+    for (const el of document.querySelectorAll('form.tray textarea, form.tray .send, .ideas-row button')) el.disabled = true
   const composer = document.getElementById('composer')
   if (composer && chat === false) {
     for (const el of document.querySelectorAll('#composer button, #composer textarea, #starters button')) el.disabled = true

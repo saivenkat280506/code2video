@@ -3,7 +3,7 @@
  * line below and starts the whole as a worker, inside a frame that has no origin and no network. A worker that hangs can be ended.
  */
 const W = 1280, H = 720, TAU = Math.PI * 2
-const look = { bg: '#12111c', ink: '#f4efe6', soft: '#2a2940', accent: '#ff7a2f', second: '#5b7bff', third: '#ffc24a' }
+const look = { bg: '#141414', ink: '#f4efe6', soft: '#2a2940', accent: '#ff7a2f', second: '#5b7bff', third: '#ffc24a' }
 const { words, design } = SETTINGS
 let seed = 1
 /** The same numbers every time, so that two runs differ only by their controls. */

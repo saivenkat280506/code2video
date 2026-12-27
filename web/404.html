@@ -1,17 +1,24 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Page not found · Code2Video</title>
-  <link rel="stylesheet" href="/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Page not found · Code2Video</title>
+<link rel="stylesheet" href="/site.css">
+<style>
+.lost { display: grid; justify-items: center; align-content: center; min-height: 78dvh; text-align: center; }
+.lost p { max-width: 40ch; }
+.lost .go { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+</style>
 </head>
 <body>
-  <main class="page">
-    <p class="eyebrow">404 · Page not found</p>
-    <h1>This link has gone missing.</h1>
-    <p>Try the home page or open one of the finished video demos.</p>
-    <p><a href="/">Go to Code2Video</a> · <a href="/demo/">Browse the demos</a></p>
-  </main>
+<script src="/site-shell.js"></script>
+<main class="lost">
+  <img src="/images/flower.svg" alt="" width="56" height="56">
+  <h1>This link has gone missing.</h1>
+  <p class="lede">Go to the home page, or open one of the finished videos.</p>
+  <div class="go"><a class="button" href="/">Go to Code2Video</a><a class="button second" href="/demo/">Browse the demos</a></div>
+</main>
 </body>
 </html>

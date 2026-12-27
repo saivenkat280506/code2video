@@ -10,7 +10,7 @@ else if (location.hash === '#video') location.replace('/video.html')
 </script>
 <title>Code2Video: type a topic, get a video in your language</title>
 <meta name="description" content="Code2Video writes a narrated video as code, and your browser plays it. No video model. No GPU.">
-<meta name="theme-color" content="#f5f5f5">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Code2Video: type a topic, get a video in your language">
 <meta property="og:description" content="Narrated videos written as code and played by your browser. No video model. No GPU.">
@@ -20,74 +20,79 @@ else if (location.hash === '#video') location.replace('/video.html')
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23161616'/%3E%3Cpath d='M12 10 7 16l5 6M20 10l5 6-5 6' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/demo.css">
+<link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/home.css">
-<link rel="stylesheet" href="/sarvam-theme.css">
 </head>
 <body class="home">
-<header class="topbar">
-  <a class="brand" href="/" aria-label="Code2Video home"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Code2Video</span></a>
-  <nav aria-label="Main">
-    <a class="nav-link" href="/demo">Demos</a>
-    <a class="nav-link" href="/play">Playable</a>
-    <a class="nav-link" href="/voices">Voice Lab</a>
-    <a class="nav-link" href="/simulations">Simulations</a>
-    <a class="nav-link" href="/showcase">3D showcase</a>
-    <a class="nav-link github" href="#how">How it works</a>
-    <a class="nav-link github" href="https://github.com/saivenkat280506/code2video">GitHub</a>
-    <a class="make-own" href="/video.html">Make a video</a>
-  </nav>
-</header>
-
+<script src="/site-shell.js"></script>
 <main>
-  <!-- What is new, newest first. A new update goes in as the first item of the list; the last one then moves down into "Earlier updates". List only what works on the live site. -->
-  <section class="news" aria-labelledby="news-title">
-    <h2 id="news-title">New on Code2Video</h2>
-    <ol class="news-list">
-      <li><a href="/video.html?sample=bees"><img src="/images/new/teach.jpg" width="960" height="540" alt="Teach it back showing Got it, Almost and Missed rows with Watch this part buttons"><span><time datetime="2026-12-27">27 December</time><strong>Teach it back: check what you understood</strong>Explain a video in your own words by voice or typing. Sarvam 105B shows what you covered and jumps to any part you missed.</span></a></li>
-      <li><a href="/video.html?sample=bees&amp;lesson=1"><img src="/images/new/lesson.jpg" width="960" height="540" alt="A quiz question about the video, with the right answer marked and the reason below it"><span><time datetime="2026-12-26">26 December</time><strong>Lesson pack: ready to teach</strong>A Sarvam Cowork agent reads the video's script and writes a lesson plan, a quiz you can play and homework.</span></a></li>
-      <li><a href="/play"><img src="/images/new/teacher.jpg" width="960" height="540" alt="A talk with the teacher in Telugu, with both sides written out"><span><time datetime="2026-12-26">26 December</time><strong>Interrupt the video and ask</strong>Pause the heart film and ask the teacher aloud, in any of 11 languages. A Sarvam voice agent answers, and you can cut in.</span></a></li>
-      <li><a href="/showcase?open=watch&amp;ad=hi"><img src="/images/new/talk.jpg" width="960" height="540" alt="A watch on a turntable with Hindi captions"><span><time datetime="2026-12-26">26 December</time><strong>Products that sell themselves</strong>Sarvam writes the ad and speaks it, in 11 languages. The camera goes to each part as the voice names it.</span></a></li>
-    </ol>
-    <details class="news-more"><summary>Earlier updates</summary>
-      <ul>
-        <li><time datetime="2026-12-26">26 December</time><a href="/play">A video you can play with: it stops and asks what happens next</a></li>
-        <li><time datetime="2026-12-26">26 December</time><a href="/showcase">3D product films: describe a product and it turns in studio light</a></li>
-        <li><time datetime="2026-12-26">26 December</time><a href="/simulations#water">A water tank in real 3D</a></li>
-        <li><time datetime="2026-12-26">26 December</time><a href="/video.html">Science videos: 30 drawings of cells and organs, and a camera that zooms in</a></li>
-        <li><time datetime="2026-12-26">26 December</time><a href="/simulations?open=heart">Two new simulations: a beating heart and a tsunami</a></li>
-        <li><time datetime="2026-12-26">26 December</time><a href="/simulations#wind">Wind tunnel: a ball, a wing, a car and a truck in the wind</a></li>
-        <li><time datetime="2026-12-25">25 December</time><a href="/simulations">Ask a question, get a simulation you can change</a></li>
-        <li><time datetime="2026-12-25">25 December</time><a href="/voices#game">A listening game: can you hear the feeling?</a></li>
-        <li><time datetime="2026-12-25">25 December</time><a href="/demo?video=seed-story">A story whose picture follows the voice</a></li>
-        <li><time datetime="2026-12-25">25 December</time><a href="/demo">Change a video's language while it plays</a></li>
-        <li><time datetime="2026-12-25">25 December</time><a href="/voices">Voice Lab: eight feelings in 11 languages</a></li>
-      </ul>
-    </details>
-  </section>
-  <section class="hero" aria-labelledby="headline">
-    <div class="hero-words">
-      <h1 id="headline">Type a topic. Get a video. <em>In your language.</em></h1>
-      <p class="lede">Code2Video writes a narrated video as code, and your browser plays it. No video model. No GPU.</p>
+  <!-- The first screen: what it is, a video that plays, and what is new. -->
+  <div class="first">
+    <section class="hero-words" aria-labelledby="headline">
+      <h1 id="headline">Type a topic. <span>Get a video.</span> <em>In your language.</em></h1>
+      <p class="lede">Code2Video writes a narrated video as code, and your browser plays it.</p>
+      <form class="tray" action="/video.html" method="get" aria-label="Make a video">
+        <div class="tray-head">
+          <label class="menu"><span class="unseen">Language</span><select name="language"><option value="en-IN" lang="en">English</option><option value="hi-IN" lang="hi">हिन्दी</option><option value="te-IN" lang="te">తెలుగు</option><option value="ta-IN" lang="ta">தமிழ்</option><option value="kn-IN" lang="kn">ಕನ್ನಡ</option><option value="ml-IN" lang="ml">മലയാളം</option><option value="mr-IN" lang="mr">मराठी</option><option value="gu-IN" lang="gu">ગુજરાતી</option><option value="bn-IN" lang="bn">বাংলা</option><option value="pa-IN" lang="pa">ਪੰਜਾਬੀ</option><option value="od-IN" lang="or">ଓଡ଼ିଆ</option></select></label>
+          <label class="menu"><span class="unseen">Look</span><select name="style"><option value="">Automatic look</option><option value="paper">Paper cut-out</option><option value="poster">Bold poster</option><option value="blueprint">Blueprint</option><option value="glow">Night glow</option><option value="folk">Indian folk print</option><option value="science">Science figure</option></select></label>
+        </div>
+        <div class="composer">
+          <label for="topic" class="unseen">What should the video explain?</label>
+          <textarea id="topic" name="topic" rows="2" maxlength="1500" required placeholder="What should it explain?"></textarea>
+          <button class="send" aria-label="Make a video about this"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
+        </div>
+      </form>
+      <div class="ideas-row" role="group" aria-label="Topics to begin with">
+        <button type="button" data-topic="How to pay with UPI for the first time">Pay with UPI</button>
+        <button type="button" data-topic="Why is the sky blue?">Why is the sky blue?</button>
+      </div>
       <p class="soon" data-when-closed hidden>The demos play now. Making your own opens soon.</p>
       <p class="soon" data-when-open hidden>Free to try: a few videos a day, nothing to install.</p>
-      <p class="soon" data-when-guest hidden><strong>Welcome.</strong> This link has its own videos kept for you. <a href="/video.html">Make one</a>.</p>
-    </div>
-    <div class="hero-video">
+      <p class="soon" data-when-guest hidden><strong>Welcome.</strong> This link has its own videos kept for you.</p>
+    </section>
+
+    <section class="hero-video" aria-label="A video, playing live">
       <div class="stage">
         <iframe id="hero-player" src="/video.html?demo=1&amp;sample=save100&amp;hero=1&amp;lang=en" title="A Code2Video video about saving 100 rupees a day, playing live from code" allow="autoplay; fullscreen"></iframe>
       </div>
       <div class="hero-controls">
+        <p class="hero-line">One video. <strong>Eleven languages.</strong></p>
         <div id="hero-language-box" class="hero-language-box" hidden>
           <p id="hero-languages-label" class="hero-languages-label">Change the language while it plays</p>
           <div id="hero-languages" class="languages" role="group" aria-labelledby="hero-languages-label"></div>
         </div>
         <button id="hero-sound" class="sound" type="button" disabled>Turn sound on</button>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="how" class="band" aria-labelledby="how-title">
+    <!-- What is new, newest first. A new update goes in as the first item of the list; the last one then moves down into "Earlier updates". List only what works on the live site. -->
+    <section class="news" aria-labelledby="news-title">
+      <h2 id="news-title">New on Code2Video</h2>
+      <ol class="news-list">
+        <li><a href="/video.html?sample=bees"><img src="/images/new/teach.jpg" width="960" height="540" alt="Teach it back showing Got it, Almost and Missed rows with Watch this part buttons"><span><time datetime="2026-12-27">27 December</time><strong>Teach it back: check what you understood</strong><span class="about">Explain a video in your own words by voice or typing. Sarvam 105B shows what you covered and jumps to any part you missed.</span></span></a></li>
+        <li><a href="/video.html?sample=bees&amp;lesson=1"><img src="/images/new/lesson.jpg" width="960" height="540" alt="A quiz question about the video, with the right answer marked and the reason below it"><span><time datetime="2026-12-26">26 December</time><strong>Lesson pack: ready to teach</strong><span class="about">A Sarvam Cowork agent reads the video's script and writes a lesson plan, a quiz you can play and homework.</span></span></a></li>
+        <li><a href="/play"><img src="/images/new/teacher.jpg" width="960" height="540" alt="A talk with the teacher in Telugu, with both sides written out"><span><time datetime="2026-12-26">26 December</time><strong>Interrupt the video and ask</strong><span class="about">Pause the heart film and ask the teacher aloud, in any of 11 languages. A Sarvam voice agent answers, and you can cut in.</span></span></a></li>
+        <li><a href="/showcase?open=watch&amp;ad=hi"><img src="/images/new/talk.jpg" width="960" height="540" alt="A watch on a turntable with Hindi captions"><span><time datetime="2026-12-26">26 December</time><strong>Products that sell themselves</strong><span class="about">Sarvam writes the ad and speaks it, in 11 languages. The camera goes to each part as the voice names it.</span></span></a></li>
+      </ol>
+      <details class="news-more"><summary>Earlier updates</summary>
+        <ul>
+          <li><time datetime="2026-12-26">26 December</time><a href="/play">A video you can play with: it stops and asks what happens next</a></li>
+          <li><time datetime="2026-12-26">26 December</time><a href="/showcase">3D product films: describe a product and it turns in studio light</a></li>
+          <li><time datetime="2026-12-26">26 December</time><a href="/simulations#water">A water tank in real 3D</a></li>
+          <li><time datetime="2026-12-26">26 December</time><a href="/video.html">Science videos: 30 drawings of cells and organs, and a camera that zooms in</a></li>
+          <li><time datetime="2026-12-26">26 December</time><a href="/simulations?open=heart">Two new simulations: a beating heart and a tsunami</a></li>
+          <li><time datetime="2026-12-26">26 December</time><a href="/simulations#wind">Wind tunnel: a ball, a wing, a car and a truck in the wind</a></li>
+          <li><time datetime="2026-12-25">25 December</time><a href="/simulations">Ask a question, get a simulation you can change</a></li>
+          <li><time datetime="2026-12-25">25 December</time><a href="/voices#game">A listening game: can you hear the feeling?</a></li>
+          <li><time datetime="2026-12-25">25 December</time><a href="/demo?video=seed-story">A story whose picture follows the voice</a></li>
+          <li><time datetime="2026-12-25">25 December</time><a href="/demo">Change a video's language while it plays</a></li>
+          <li><time datetime="2026-12-25">25 December</time><a href="/voices">Voice Lab: eight feelings in 11 languages</a></li>
+        </ul>
+      </details>
+    </section>
+  </div>
+
+  <section id="how" class="band panel" aria-labelledby="how-title">
     <h2 id="how-title">How it works</h2>
     <p class="band-copy">One topic goes in. Each step hands its work to the next, and the video that comes out is code.</p>
     <ol class="pipeline">
@@ -101,7 +106,7 @@ else if (location.hash === '#video') location.replace('/video.html')
     </ol>
 
     <figure class="proof">
-      <img src="/images/scene-save100.jpg" width="1280" height="720" loading="lazy" alt="A scene from the saving video: a piggy bank, a pile of coins and the amount ₹36,500">
+      <img src="/images/scene-save100.jpg" width="1280" height="720" loading="lazy" alt="A scene from the saving video, The Daily Habit: a piggy bank, a pile of coins and the amount ₹36,500">
       <figcaption>
         <p><strong>This picture is code.</strong> Part of the animation the Scene Coder wrote for it:</p>
         <pre tabindex="0"><code>tl.along('.coin-fly','#dropPath',{duration:1.2,ease:'power1.in'},0.6);
@@ -118,7 +123,7 @@ tl.count('.figure',{from:100,to:36500,duration:2.2,prefix:'₹'},4.7);</code></p
     <div class="acting">
       <div class="stage"><iframe id="acting-player" title="A story about a seed that is afraid of the dark. The picture follows the voice." allow="autoplay; fullscreen"></iframe></div>
       <div class="acting-words">
-        <p class="acting-now">The voice is now <strong id="acting-mood">&nbsp;</strong></p>
+        <p class="acting-now">The voice is now <strong id="acting-mood">getting ready</strong></p>
         <p>Watch the light when the seed gets scared, then when it feels safe.</p>
         <button id="acting-sound" class="sound" type="button" disabled>Turn sound on</button>
         <a href="/demo?video=seed-story">See it in 11 languages</a>
@@ -134,7 +139,7 @@ tl.count('.figure',{from:100,to:36500,duration:2.2,prefix:'₹'},4.7);</code></p
     <p class="feel-links"><a href="/voices">Hear all eight feelings in 11 languages, with measurements</a><a href="/voices#game">Play: can you hear the feeling?</a></p>
   </section>
 
-  <section class="band beyond" aria-labelledby="beyond-title">
+  <section class="band panel beyond" aria-labelledby="beyond-title">
     <div class="beyond-words">
       <h2 id="beyond-title">Beyond video</h2>
       <p class="band-copy">Because everything here is code, it does not have to be a film. Ask a question and get a simulation you can change. Predict what happens, then try it. Self Review runs every experiment first, so the answer is one the simulation really gives.</p>
@@ -148,7 +153,7 @@ tl.count('.figure',{from:100,to:36500,duration:2.2,prefix:'₹'},4.7);</code></p
     <ul id="cards" class="cards"></ul>
   </section>
 
-  <section class="band who" aria-labelledby="who-title">
+  <section class="band panel who" aria-labelledby="who-title">
     <h2 id="who-title">Who it helps</h2>
     <dl>
       <div><dt>A teacher</dt><dd>explaining a chapter, in the language the class speaks at home.</dd></div>
@@ -167,6 +172,7 @@ tl.count('.figure',{from:100,to:36500,duration:2.2,prefix:'₹'},4.7);</code></p
   </span>
 </footer>
 <script type="module" src="/home.js"></script>
+<script type="module" src="/composer.js"></script>
 <script type="module" src="/ready.js"></script>
 </body>
 </html>

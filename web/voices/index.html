@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Voice Lab: one line, eight feelings, eleven languages</title>
 <meta name="description" content="Hear Sarvam's latest TTS model act one sentence in eight feelings and eleven languages, and see what changed, measured.">
-<meta name="theme-color" content="#f5f5f5">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Voice Lab: one line, eight feelings, eleven languages">
 <meta property="og:description" content="Hear one sentence acted eight ways, then see what changed, measured.">
@@ -18,30 +18,18 @@
 <link rel="preload" href="/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/anek-devanagari.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/demo.css">
+<link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/voices.css">
-<link rel="stylesheet" href="/sarvam-theme.css">
 </head>
 <body class="voices">
-<header class="topbar">
-  <a class="brand" href="/" aria-label="Code2Video home"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Code2Video</span></a>
-  <nav aria-label="Main">
-    <a class="nav-link" href="/demo">Demos</a>
-    <a class="nav-link" href="/play">Playable</a>
-    <a class="nav-link" href="/voices" aria-current="page">Voice Lab</a>
-    <a class="nav-link" href="/simulations">Simulations</a>
-    <a class="nav-link" href="/showcase">3D showcase</a>
-    <a class="make-own" href="/video.html">Make a video</a>
-  </nav>
-</header>
-
+<script src="/site-shell.js"></script>
 <main>
   <section class="lab" aria-labelledby="headline">
     <h1 id="headline">One line. Eight feelings. Eleven languages.</h1>
     <p class="lede">We asked Sarvam's latest TTS model to act the same sentence, then measured what changed.</p>
     <div id="languages" class="langs" role="group" aria-label="Language of the sentence"><button type="button" lang="en" aria-pressed="false" disabled>English</button><button type="button" lang="hi" aria-pressed="true" disabled>हिन्दी</button><button type="button" lang="te" aria-pressed="false" disabled>తెలుగు</button><button type="button" lang="ta" aria-pressed="false" disabled>தமிழ்</button><button type="button" lang="kn" aria-pressed="false" disabled>ಕನ್ನಡ</button><button type="button" lang="ml" aria-pressed="false" disabled>മലയാളം</button><button type="button" lang="mr" aria-pressed="false" disabled>मराठी</button><button type="button" lang="gu" aria-pressed="false" disabled>ગુજરાતી</button><button type="button" lang="bn" aria-pressed="false" disabled>বাংলা</button><button type="button" lang="pa" aria-pressed="false" disabled>ਪੰਜਾਬੀ</button><button type="button" lang="or" aria-pressed="false" disabled>ଓଡ଼ିଆ</button></div>
     <div class="now">
-      <p id="line" class="line"></p>
+      <p id="line" class="line" lang="hi">लाइट चली गई। दरवाज़े पर कोई है!</p>
       <button id="all" class="all" type="button" disabled>Play all eight</button>
     </div>
     <div id="moods" class="moods" role="group" aria-label="Eight feelings">
@@ -65,6 +53,7 @@
       <button id="game-play" class="all" type="button" disabled>Play a clip</button>
       <span id="game-score" class="game-score"></span>
     </div>
+    <ol id="game-track" class="track" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
     <div id="game-choices" class="langs" role="group" aria-label="Which feeling did you hear?"></div>
     <p id="game-answer" class="game-answer" role="status"></p>
     <div id="game-results" hidden>

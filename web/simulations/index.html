@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulation Lab: simulations you can touch</title>
 <meta name="description" content="Water, wind, ink and birds, worked out live in your browser. Press them, change them, or ask a question and get a simulation of your own.">
-<meta name="theme-color" content="#f5f5f5">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Simulation Lab: simulations you can touch">
 <meta property="og:description" content="Water, wind, ink and birds, worked out live in your browser. Press them, change them, or ask a question and get a simulation of your own.">
@@ -18,26 +18,56 @@
 <link rel="preload" href="/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/anek-devanagari.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/demo.css">
+<link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/simulations.css">
-<link rel="stylesheet" href="/sarvam-theme.css">
 </head>
-<body class="sims">
-<header class="topbar">
-  <a class="brand" href="/" aria-label="Code2Video home"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Code2Video</span></a>
-  <nav aria-label="Main">
-    <a class="nav-link" href="/demo">Demos</a>
-    <a class="nav-link" href="/play">Playable</a>
-    <a class="nav-link" href="/voices">Voice Lab</a>
-    <a class="nav-link" href="/simulations" aria-current="page">Simulations</a>
-    <a class="nav-link" href="/showcase">3D showcase</a>
-    <a class="make-own" href="/video.html">Make a video</a>
-  </nav>
-</header>
-
+<body class="sims sim-lab">
+<script src="/site-shell.js"></script>
 <main>
-  <h1>Simulations you can touch.</h1>
-  <p class="lede">Pick one, press on it, move a control and watch the numbers answer. It is worked out live on your device.</p>
+  <div class="top">
+    <div class="intro">
+      <h1>Simulations you can touch.</h1>
+      <p class="lede">Ask a question, or pick a ready one. It is worked out live on your device.</p>
+    </div>
+    <form id="ask">
+      <div class="tray">
+        <div class="tray-head">
+          <label for="topic" class="ask-title">What do you want to understand?</label>
+          <label class="menu"><span class="unseen">Language</span><select id="ask-languages"><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option><option value="te" lang="te">తెలుగు</option><option value="ta" lang="ta">தமிழ்</option><option value="kn" lang="kn">ಕನ್ನಡ</option><option value="ml" lang="ml">മലയാളം</option><option value="mr" lang="mr">मराठी</option><option value="gu" lang="gu">ગુજરાતી</option><option value="bn" lang="bn">বাংলা</option><option value="pa" lang="pa">ਪੰਜਾਬੀ</option><option value="or" lang="or">ଓଡ଼ିଆ</option></select></label>
+        </div>
+        <div class="composer">
+          <input id="topic" maxlength="500" required minlength="3" autocomplete="off" placeholder="Why does a tsunami grow?">
+          <button class="all" id="build">Build a simulation</button>
+        </div>
+      </div>
+      <p class="status" data-when-closed hidden>Building your own opens here soon. The ready ones work now.</p>
+      <p class="status" data-when-open hidden>Each one counts as one of your free videos for today.</p>
+    </form>
+  </div>
+  <div class="ready"><span>Or try a ready one, with a question to predict:</span><div id="ready"></div></div>
+  <p id="work" class="work" role="status"></p>
+
+  <section id="made" hidden aria-labelledby="made-title">
+    <div class="bench">
+      <div>
+        <div class="tank" id="made-tank"></div>
+        <div class="made-tools tools"><button id="made-move" type="button">Pause</button><button id="made-again" type="button">Start again</button><button id="made-reset" type="button">Reset the sliders</button></div>
+      </div>
+      <div class="desk">
+        <h2 id="made-title"></h2>
+        <p id="made-idea" class="about"></p>
+        <div id="made-controls"></div>
+        <dl id="made-meters" class="numbers"></dl>
+      </div>
+    </div>
+    <h2 class="predict">Predict first</h2>
+    <ol id="made-experiments" class="experiments"></ol>
+    <p id="made-limits" class="status"></p>
+    <details class="proof"><summary>How Self Review tested it, and the code</summary><ul id="made-log"></ul><pre id="made-code" tabindex="0"></pre></details>
+  </section>
+
+  <h2 class="touch">Or press on one now</h2>
+  <p class="touch-how">Move a control and watch the numbers answer.</p>
   <div id="kinds" class="langs" role="group" aria-label="Simulation">
     <button type="button" data-kind="water" aria-pressed="true">Water tank</button>
     <button type="button" data-kind="wind" aria-pressed="false">Wind tunnel</button>
@@ -67,43 +97,12 @@
       <div class="meters" aria-hidden="true"><span>Loudness</span><i id="loud"></i><span>Pitch</span><i id="tone"></i></div>
     </div>
     <div>
-      <div id="languages" class="langs small" role="group" aria-label="Language of the voice"></div>
+      <label class="pick-voice">Language of the voice <span class="menu"><select id="languages" disabled><option value="hi" lang="hi">हिन्दी</option></select></span></label>
+      <p class="group-name" aria-hidden="true">Feeling</p>
       <div id="moods" class="langs" role="group" aria-label="Feeling of the voice"></div>
       <div class="tools"><button id="record" type="button">Record a clip</button></div>
       <p id="status" class="status" role="status"></p>
     </div>
-  </section>
-
-  <form id="ask">
-    <label for="topic" class="ask-title">What do you want to understand?</label>
-    <div class="ask-row">
-      <input id="topic" maxlength="500" required minlength="3" autocomplete="off" placeholder="Why does a tsunami grow near the coast?">
-      <button class="all" id="build">Build a simulation</button>
-    </div>
-    <div id="ask-languages" class="langs small" role="radiogroup" aria-label="Language"></div>
-    <p class="status" data-when-closed hidden>Building your own opens here soon. The ready ones work now.</p>
-    <p class="status" data-when-open hidden>Each one counts as one of your free videos for today.</p>
-  </form>
-  <div class="ready"><span>Or try a ready one, with a question to predict:</span><div id="ready"></div></div>
-  <p id="work" class="work" role="status"></p>
-
-  <section id="made" hidden aria-labelledby="made-title">
-    <div class="bench">
-      <div>
-        <div class="tank" id="made-tank"></div>
-        <div class="made-tools tools"><button id="made-move" type="button">Pause</button><button id="made-again" type="button">Start again</button><button id="made-reset" type="button">Reset the sliders</button></div>
-      </div>
-      <div class="desk">
-        <h2 id="made-title"></h2>
-        <p id="made-idea" class="about"></p>
-        <div id="made-controls"></div>
-        <dl id="made-meters" class="numbers"></dl>
-      </div>
-    </div>
-    <h2 class="predict">Predict first</h2>
-    <ol id="made-experiments" class="experiments"></ol>
-    <p id="made-limits" class="status"></p>
-    <details class="proof"><summary>How Self Review tested it, and the code</summary><ul id="made-log"></ul><pre id="made-code" tabindex="0"></pre></details>
   </section>
 
   <section class="part two" aria-label="How it works">
