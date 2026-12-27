@@ -840,11 +840,13 @@ if (demoMode) {
   if (sample && /^[a-z0-9-]+$/.test(sample)) queueMicrotask(() => (hero ? playHero(sample) : filmed ? playFilm(sample) : playDemo(sample)))
 } else if (!host) {
   const sample = params.get('sample')
-  if (sample && /^[a-z0-9-]+$/.test(sample) && params.get('lesson') !== '1')
+  const openingSample = !!sample && /^[a-z0-9-]+$/.test(sample)
+  if (openingSample) $('samples').hidden = true
+  if (openingSample && params.get('lesson') !== '1')
     queueMicrotask(() => playSample(sample, params.get('lang'), params.get('voice')))
   samples()
     .then((list) => {
-      $('samples').hidden = !list.length
+      $('samples').hidden = openingSample || !list.length
       $('sample-list').append(
         ...list.map(({ id, title, detail, look }) => {
           const button = element(
