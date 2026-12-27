@@ -74,6 +74,15 @@ test('teach it back sits above lesson pack and only loads on the interactive vid
   assert.match(html, /<textarea id="teach-answer"[^>]*minlength="15"[^>]*maxlength="1500"/)
   assert.match(app, /if \(!demoMode && !hero && !filmed && !host\)\s*import\('\.\/teach\.js'\)/)
 })
+test('a New update label at the top jumps to the Teach it back Start button', async () => {
+  const html = await readFile(new URL('video.html', web), 'utf8')
+  const teach = await readFile(new URL('teach.js', web), 'utf8')
+  const label = html.indexOf('id="new-update"')
+  assert.ok(label !== -1 && label < html.indexOf('id="form"'))
+  assert.match(html, /<a id="new-update"[^>]*href="#teach-start"[^>]*hidden><b>New update<\/b>/)
+  assert.match(teach, /updateLabel\.hidden = !available/)
+  assert.match(teach, /target\.scrollIntoView\(/)
+})
 test('teach.js writes only textContent, uses dictate, tracks retries, and drops stale replies', async () => {
   const teach = await readFile(new URL('teach.js', web), 'utf8')
   assert.doesNotMatch(teach, /innerHTML|insertAdjacentHTML/)

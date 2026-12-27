@@ -734,6 +734,48 @@ form.closed > div {
   margin-top: 18px;
   scroll-margin-top: 16px;
 }
+/* New update label: jumps to the Teach it back Start button. */
+.new-update {
+  position: sticky;
+  top: 10px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0 auto 12px;
+  padding: 9px 16px 9px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--on-solid);
+  box-shadow: 0 6px 20px rgb(20 20 20 / 0.18);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+}
+.new-update:hover,
+.new-update:focus-visible {
+  color: var(--on-solid);
+  box-shadow: 0 0 0 3px var(--amber), 0 6px 20px rgb(20 20 20 / 0.18);
+}
+.new-update b {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--amber);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.new-update[hidden] {
+  display: none;
+}
 #teach {
   margin-top: 18px;
   scroll-margin-top: 16px;

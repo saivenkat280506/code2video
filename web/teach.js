@@ -28,6 +28,7 @@ const post = async (path, body, signal) => {
 
 export function setupTeach({ current, pause, watch }) {
   const box = $('teach'),
+    updateLabel = $('new-update'),
     start = $('teach-start'),
     panel = $('teach-panel'),
     prompt = $('teach-prompt'),
@@ -56,6 +57,7 @@ export function setupTeach({ current, pause, watch }) {
   const sync = () => {
     const available = !!current()
     box.hidden = !available
+    updateLabel.hidden = !available
     start.hidden = !available || started
     panel.hidden = !started || latest !== undefined
     result.hidden = latest === undefined
@@ -125,6 +127,13 @@ export function setupTeach({ current, pause, watch }) {
     return true
   }
 
+  updateLabel.addEventListener('click', (event) => {
+    if (!current()) return
+    event.preventDefault()
+    const target = start.hidden ? box : start
+    target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' })
+    target.focus({ preventScroll: true })
+  })
   start.addEventListener('click', () => {
     if (!current() || working) return
     pause()
