@@ -792,7 +792,13 @@ function sampleSound(name) {
       }))
 }
 let list
-const samples = () => (list ??= fetch('samples/index.json').then((r) => (r.ok ? r.json() : [])).catch(() => []))
+const samples = () => (list ??= fetch('samples/index.json').then((r) => {
+  if (!r.ok) throw new Error('The sample list could not be loaded.')
+  return r.json()
+}).catch(() => {
+  list = undefined
+  return []
+}))
 
 /** `short` is a language such as hi. A sample that does not have it plays in its own, and without the expressive voice in the natural one. */
 async function playSample(id, short, voice) {

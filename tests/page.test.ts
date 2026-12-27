@@ -19,6 +19,11 @@ test('a normal sample link opens once with its language and voice', async () => 
   assert.match(app, /params\.get\('sample'\)[\s\S]{0,180}params\.get\('lesson'\) !== '1'\)[\s\S]{0,100}playSample\(sample, params\.get\('lang'\), params\.get\('voice'\)\)/)
   assert.match(app, /playSample\(sample, params\.get\('lang'\), params\.get\('voice'\)\)\.then\(/)
 })
+test('a failed sample index load is forgotten for the next attempt', async () => {
+  const app = await readFile(new URL('app.js', web), 'utf8')
+  assert.match(app, /const samples = \(\) => \(list \?\?= fetch\('samples\/index\.json'\)[\s\S]*?list = undefined[\s\S]*?return \[\]/)
+  assert.match(app, /if \(!r\.ok\) throw new Error\('The sample list could not be loaded\.'/)
+})
 test('a picture behind the heading is serious enough to reject a scene', async () => {
   const app = await readFile(new URL('app.js', web), 'utf8'),
     stage = await readFile(new URL('stage.js', web), 'utf8')
