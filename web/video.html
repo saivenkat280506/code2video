@@ -26,7 +26,6 @@ if (query.get('demo') === '1' && query.get('film') === '1') document.documentEle
   <a href="https://github.com/saivenkat280506/code2video">Source</a>
 </header>
 <main>
-  <a id="new-update" class="new-update" href="#teach-start" hidden><b>New update</b><span>Teach it back</span><span aria-hidden="true">↓</span></a>
   <form id="form">
     <h1>Type a topic.<br>Watch it as a video.</h1>
     <p class="closed-note" data-when-closed hidden><strong>Making your own video opens here soon.</strong> Until then, <a href="/demo">watch the demos</a>, or <a href="https://github.com/saivenkat280506/code2video#run-it">run it on your computer</a> with your own Sarvam key.</p>
@@ -76,6 +75,11 @@ if (query.get('demo') === '1' && query.get('film') === '1') document.documentEle
     <div id="sample-list"></div>
   </section>
   <section id="studio" hidden aria-label="Your video">
+    <section id="new-update" class="new-update" hidden aria-labelledby="new-update-title">
+      <p class="new-update-kicker">New update</p>
+      <h2 id="new-update-title" class="new-update-title">Teach it back</h2>
+      <button id="new-update-go" class="new-update-go" type="button">Click here</button>
+    </section>
     <div id="screen">
       <div id="frames"></div>
       <p id="caption" aria-hidden="true"></p>

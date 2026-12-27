@@ -734,44 +734,45 @@ form.closed > div {
   margin-top: 18px;
   scroll-margin-top: 16px;
 }
-/* New update label: jumps to the Teach it back Start button. */
+/* New update note above the video: a small label, the feature name, and a Click here button. */
 .new-update {
-  position: sticky;
-  top: 10px;
-  z-index: 20;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 4px 8px;
-  width: max-content;
-  max-width: calc(100% - 32px);
-  margin: 0 auto 12px;
-  padding: 9px 16px 9px 10px;
-  border-radius: 999px;
-  background: var(--ink);
-  color: var(--on-solid);
-  box-shadow: 0 6px 20px rgb(20 20 20 / 0.18);
-  font-size: 14px;
-  font-weight: 650;
-  line-height: 1.3;
-  text-align: center;
-  text-decoration: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border: 1px solid #f0d9a8;
+  border-radius: 14px;
+  background: #fff7e0;
 }
-.new-update:hover,
-.new-update:focus-visible {
-  color: var(--on-solid);
-  box-shadow: 0 0 0 3px var(--amber), 0 6px 20px rgb(20 20 20 / 0.18);
-}
-.new-update b {
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--amber);
-  color: var(--ink);
-  font-size: 11px;
+.new-update-kicker {
+  color: var(--accent);
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
   text-transform: uppercase;
+}
+.new-update-title {
+  font-family: 'Newsreader Variable', Anek, Georgia, serif;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.new-update-go {
+  margin-top: 8px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: 10px;
+  background: var(--solid);
+  color: var(--on-solid);
+  font-weight: 650;
+}
+.new-update-go:hover,
+.new-update-go:focus-visible {
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .new-update[hidden] {
   display: none;

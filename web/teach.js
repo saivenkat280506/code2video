@@ -29,6 +29,7 @@ const post = async (path, body, signal) => {
 export function setupTeach({ current, pause, watch }) {
   const box = $('teach'),
     updateLabel = $('new-update'),
+    updateGo = $('new-update-go'),
     start = $('teach-start'),
     panel = $('teach-panel'),
     prompt = $('teach-prompt'),
@@ -127,7 +128,7 @@ export function setupTeach({ current, pause, watch }) {
     return true
   }
 
-  updateLabel.addEventListener('click', (event) => {
+  updateGo.addEventListener('click', (event) => {
     if (!current()) return
     event.preventDefault()
     const target = start.hidden ? box : start
