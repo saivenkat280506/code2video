@@ -71,7 +71,7 @@ Self Review looks for blank scenes, broken code, tiny or overlapping text, text 
 - **Tell the actor to be brave.** At first the Director marked nearly every sentence as calm, and the expressive voice sounded like the normal one. The Voice Lab showed that a shout sits about 10 semitones above calm, so the Director is now asked to keep calm for at most half of a script. It suits stories well, but a plain explainer can still come out mostly calm.
 - **A cloned voice can keep talking.** The beta sometimes babbles after the last word. The app listens to it and cuts that off.
 
-> Status on 25 December: scripts were made with real Sarvam models in six languages, and two sample videos were translated into all 11. We played the 80 translated narrations back through Saaras: each one matched its script, and every number was heard correctly. A new video took between 21 and 74 seconds on a laptop. No native speaker has checked every language yet.
+> Status updated on 27 December: the home page includes lesson packs, and samples with ready packs can open them. The measurements below were made on 25 December: scripts were made with real Sarvam models in six languages, and two sample videos were translated into all 11. We played the 80 translated narrations back through Saaras: each one matched its script, and every number was heard correctly. A new video took between 21 and 74 seconds on a laptop. No native speaker has checked every language yet.
 
 ### Where to look
 
