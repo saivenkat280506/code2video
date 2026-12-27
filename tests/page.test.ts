@@ -24,6 +24,13 @@ test('a failed sample index load is forgotten for the next attempt', async () =>
   assert.match(app, /const samples = \(\) => \(list \?\?= fetch\('samples\/index\.json'\)[\s\S]*?list = undefined[\s\S]*?return \[\]/)
   assert.match(app, /if \(!r\.ok\) throw new Error\('The sample list could not be loaded\.'/)
 })
+test('the player script checks HTTP errors, retries a failed load, and download calls the loader', async () => {
+  const app = await readFile(new URL('app.js', web), 'utf8')
+  const download = await readFile(new URL('download.js', web), 'utf8')
+  assert.match(app, /if \(!r\.ok\) throw new Error\('The player script could not be loaded\. Please try again\.'\)/)
+  assert.match(app, /stageScriptPromise = undefined/)
+  assert.match(download, /typeof stageScript === 'function' \? await stageScript\(\) : await stageScript/)
+})
 test('a picture behind the heading is serious enough to reject a scene', async () => {
   const app = await readFile(new URL('app.js', web), 'utf8'),
     stage = await readFile(new URL('stage.js', web), 'utf8')

@@ -352,7 +352,8 @@ export function setupDownload({ title, current, stageScript, loadFont, turn }) {
     try {
       const kind = await pickKind(film.length)
       if (!kind) throw new Error(UNSUPPORTED)
-      const script = `${await stageScript}\n${await picture()}`
+      const playerScript = typeof stageScript === 'function' ? await stageScript() : await stageScript
+      const script = `${playerScript}\n${await picture()}`
       const blob = await make(film, kind, { script, loadFont, turn }, signal, say)
       const link = element('a', { href: URL.createObjectURL(blob), download: fileName(film.board.title, name, kind.type) })
       link.click()
