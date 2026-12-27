@@ -29,6 +29,7 @@ const mime: Record<string, string> = {
 }
 function send(res: any, status: number, body: unknown, headers: Record<string, string> = {}) {
   res.writeHead(status, {
+    ...(typeof body === 'string' || Buffer.isBuffer(body) ? {} : { 'Content-Type': 'application/json; charset=utf-8' }),
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'no-referrer',
     'Cache-Control': 'no-cache',
@@ -56,6 +57,13 @@ export function createAppServer(options: { apiKey?: string; expressive?: string;
   const lessonSecret = randomBytes(32)
   const tally = memoryTally()
   const webRoot = resolve(options.webRoot ?? fileURLToPath(new URL('../web/', import.meta.url)))
+  const notFound = async (res: any) => {
+    try {
+      return send(res, 404, await readFile(resolve(webRoot, '404.html')), { 'Content-Type': 'text/html; charset=utf-8' })
+    } catch {
+      return send(res, 404, 'Not found')
+    }
+  }
   return createServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`)
@@ -113,15 +121,15 @@ export function createAppServer(options: { apiKey?: string; expressive?: string;
       try {
         decoded = decodeURIComponent(url.pathname)
       } catch {
-        return send(res, 404, 'Not found')
+        return notFound(res)
       }
       const path = decoded.replace(/^\/+|\/+$/g, '')
       // Vercel opens a folder's index.html by its name alone, so /demo works here too.
       const rel = !path ? 'index.html' : extname(path) ? path : `${path}/index.html`
       const target = resolve(webRoot, rel)
-      if (target !== webRoot && !target.startsWith(webRoot + sep)) return send(res, 404, 'Not found')
+      if (target !== webRoot && !target.startsWith(webRoot + sep)) return notFound(res)
       const type = mime[extname(target).toLowerCase()]
-      if (!type) return send(res, 404, 'Not found')
+      if (!type) return notFound(res)
       try {
         const data = await readFile(target)
         const base = { 'Content-Type': type, 'Accept-Ranges': 'bytes' }
@@ -149,7 +157,7 @@ export function createAppServer(options: { apiKey?: string; expressive?: string;
         }
         return send(res, 200, req.method === 'HEAD' ? '' : data, { ...base, 'Content-Length': String(data.length) })
       } catch {
-        return send(res, 404, 'Not found')
+        return notFound(res)
       }
     } catch (error) {
       console.error('Request failed:', error instanceof Error ? error.message : 'unknown error')

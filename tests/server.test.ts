@@ -53,6 +53,21 @@ test('local video range requests support partial, suffix, invalid and HEAD respo
   assert.equal(head.headers.get('content-length'), '2')
   assert.equal((await head.arrayBuffer()).byteLength, 0)
 })
+test('local missing pages use the styled 404 and API errors stay JSON', async (t) => {
+  const server = createAppServer()
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(() => server.close())
+  const address = server.address() as import('node:net').AddressInfo
+  const base = `http://127.0.0.1:${address.port}`
+  const missing = await fetch(`${base}/a-wrong-link`)
+  assert.equal(missing.status, 404)
+  assert.match(missing.headers.get('content-type') ?? '', /text\/html/)
+  assert.match(await missing.text(), /href="\/demo\/"/)
+  const api = await fetch(`${base}/api/no-such-route`)
+  assert.equal(api.status, 405)
+  assert.match(api.headers.get('content-type') ?? '', /application\/json/)
+})
 test('Sarvam retries rate limits and hides upstream body and key', async () => {
   let calls = 0
   const s = createSarvam({
