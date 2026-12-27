@@ -55,6 +55,16 @@ test('an unsupported said excerpt is changed to a missed idea in the script lang
   })
 })
 
+test('a paraphrased quote is asked for again, so a right answer is not marked missed', async () => {
+  const paraphrased = structuredClone(good)
+  paraphrased.results[0].said = 'bees visit the flowers'
+  let calls = 0
+  const sarvam = { chatJson: async () => structuredClone(++calls === 1 ? paraphrased : good) }
+  const reply = await checkTeach({ board, answer }, sarvam)
+  assert.equal(calls, 2)
+  assert.deepEqual(reply.body, good)
+})
+
 test('a wrong shape is retried once, then reported clearly', async () => {
   let calls = 0
   const sarvam = { chatJson: async () => (++calls === 1 ? { results: [] } : structuredClone(good)) }
