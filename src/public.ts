@@ -24,6 +24,8 @@ import {
 } from './lesson.ts'
 import { adFrom, type AdLine, type AdRequest } from './ad.ts'
 import { translationFrom } from './translate.ts'
+import sampleDigests from './teach-sample-digests.json' with { type: 'json' }
+import { checkTeach, teachDigest, TEACH_PAUSED, TEACH_WRONG_SCRIPT } from './teach.ts'
 import type { Delivery, Language, Storyboard, TranslatedBoard } from './types.ts'
 
 /** `guest`: the request came through the owner's private link (see isGuest). */
@@ -42,6 +44,7 @@ type Options = {
   videoSecret?: string | Buffer
   now?: () => number
   limits?: { visitor?: number; daily?: number; total?: number; guests?: number }
+  teachLimits?: { visitor: number; daily: number; total: number }
 }
 const json = (status: number, body: unknown) => ({ status, body })
 const expired = 'This video has expired. Create it again.'
@@ -274,6 +277,34 @@ async function publicLesson(body: any, options: Options, now: number, context: C
   return json(200, { ticket: sealed })
 }
 
+/** Checks only a script this site wrote or one of the bundled, finished samples. */
+async function publicTeach(body: any, options: Options, now: number, context: Context) {
+  let script: ReturnType<typeof scriptFrom>
+  try {
+    script = scriptFrom(body)
+  } catch (error) {
+    return json(400, { error: error instanceof Error ? error.message : 'The script is not valid.' })
+  }
+  const hash = teachDigest(script)
+  const ticket = readTicket(body?.ticket, options.secret, now) ?? (options.videoSecret ? readTicket(body?.ticket, options.videoSecret, now) : null)
+  const ours = typeof ticket?.script === 'string' && ticket.script === hash
+  const sample = Object.values(sampleDigests).includes(hash)
+  if (!ours && !sample) return json(403, { error: TEACH_WRONG_SCRIPT })
+  const limits = options.teachLimits ?? { visitor: 10, daily: 150, total: 1000 }
+  const quota = await reserveQuota(options, now, context, {
+    prefix: 'public:teach',
+    visitorLimit: limits.visitor,
+    dailyLimit: limits.daily,
+    totalLimit: limits.total,
+    refused: [`You have checked ${limits.visitor} explanation${limits.visitor === 1 ? '' : 's'} today. Come back tomorrow.`, "Today's free explanation checks are used up. Come back tomorrow."],
+    paused: TEACH_PAUSED,
+  })
+  if ('response' in quota) return quota.response
+  const result = await checkTeach(body, options.sarvam as any)
+  if (result.status >= 500) await quota.refund()
+  return result
+}
+
 /** How a lesson pack that was started is doing. The sealed ticket is the only proof needed. */
 async function publicLessonStatus(body: any, options: Options, now: number) {
   const lesson = options.lesson
@@ -384,6 +415,7 @@ export async function handlePublic(path: string, body: any, context: Context, op
   }
   const now = options.now?.() ?? Date.now()
   const limits = { visitor: 3, daily: 40, total: 300, guests: 25, ...options.limits }
+  if (path === '/api/teach') return publicTeach(body, options, now, context)
   if (path === '/api/lesson') return publicLesson(body, options, now, context, { visitor: 2, daily: 40, total: 200, ...options.limits })
   if (path === '/api/lesson-status') return publicLessonStatus(body, options, now)
   if (isInputPath(path)) // inputs hook

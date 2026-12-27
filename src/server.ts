@@ -10,6 +10,7 @@ import { handleApi } from './api.ts'
 import { TEACHES, createTeacher, startTalk } from './teacher.ts'
 import { checkLocalLesson, createLessonAgent, startLocalLesson } from './lesson.ts'
 import { bodyLimit, handleInputs, isInputPath } from './inputs.ts' // inputs hook
+import { checkTeach, TEACH_PAUSED } from './teach.ts'
 
 const mime: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -110,6 +111,11 @@ export function createAppServer(options: { apiKey?: string; expressive?: string;
         if (url.pathname === '/api/lesson' || url.pathname === '/api/lesson-status') {
           // Your own computer and your own key, so lesson packs are not counted.
           const answer = url.pathname === '/api/lesson' ? await startLocalLesson(body, lesson, lessonSecret) : await checkLocalLesson(body, lesson, lessonSecret)
+          return send(res, answer.status, answer.body, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
+        }
+        if (url.pathname === '/api/teach') {
+          if (!sarvam) return send(res, 503, { error: TEACH_PAUSED })
+          const answer = await checkTeach(body, sarvam)
           return send(res, answer.status, answer.body, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
         }
         if (!sarvam) return send(res, 503, { error: 'SARVAM_API_KEY is not configured.' })

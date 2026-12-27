@@ -6,6 +6,7 @@ import { handlePublic, isGuest } from '../src/public.ts'
 import { TEACHES, createTeacher } from '../src/teacher.ts'
 import { LESSON_AWAY, createLessonAgent } from '../src/lesson.ts'
 import { bodyLimit } from '../src/inputs.ts' // inputs hook
+import { TEACH_PAUSED } from '../src/teach.ts'
 
 export const maxDuration = 60
 const headers = {
@@ -74,12 +75,14 @@ export async function POST(request: Request) {
   const teacher = path === '/api/teacher' ? teacherHere() : undefined
   if (path === '/api/teacher' && (!teacher || !counters)) return reply(503, { error: 'The teacher is not available now. The film still works.' })
   const isLesson = path === '/api/lesson' || path === '/api/lesson-status'
+  const isTeach = path === '/api/teach'
+  if (isTeach && (!apiKey || !counters)) return reply(503, { error: TEACH_PAUSED })
   const lesson = isLesson ? lessonHere() : undefined
   if (isLesson && (!lesson || !counters)) return reply(503, { error: LESSON_AWAY })
   // The teacher and the lesson pack have keys of their own, and work without the other one.
   const secretKey = teacher ? process.env.SARVAM_AGENT_KEY : isLesson ? lessonKey() : apiKey
   if (!secretKey || !counters)
-    return reply(503, { error: isLesson ? LESSON_AWAY : 'Video making is not switched on yet. The samples below still play.' })
+    return reply(503, { error: isLesson ? LESSON_AWAY : isTeach ? TEACH_PAUSED : 'Video making is not switched on yet. The samples below still play.' })
   const contentType = request.headers.get('content-type') ?? ''
   if (!contentType.toLowerCase().startsWith('application/json'))
     return reply(415, { error: 'Content-Type must be application/json.' })
@@ -138,6 +141,11 @@ export async function POST(request: Request) {
     daily: positive('LESSONS_PER_DAY', 40),
     total: positive('LESSONS_TOTAL', 200),
   }
+  const teachLimits = {
+    visitor: positive('TEACH_PER_VISITOR', 10),
+    daily: positive('TEACH_PER_DAY', 150),
+    total: positive('TEACH_TOTAL', 1000),
+  }
   try {
     const result = await handlePublic(
       path,
@@ -158,6 +166,7 @@ export async function POST(request: Request) {
         // A video's ticket is signed with the video key. When the lesson key is another one, lesson paths take both.
         ...(isLesson && apiKey && apiKey !== secretKey ? { videoSecret: createHmac('sha256', apiKey).update('code2video-public-ticket-v1').digest() } : {}),
         limits: teacher ? talkLimits : path === '/api/chat' ? chatLimits : isLesson ? lessonLimits : limits,
+        ...(isTeach ? { teachLimits } : {}),
       },
     )
     return reply(result.status, result.body)

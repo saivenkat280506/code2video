@@ -71,6 +71,7 @@ export function createSarvam(options: Options) {
     maxTokens: number
     reasoningEffort?: string
     timeout?: number
+    retry?: boolean
   }): Promise<Record<string, unknown>> {
     const response = await completion(
       {
@@ -84,6 +85,7 @@ export function createSarvam(options: Options) {
         response_format: { type: 'json_object' },
       },
       input.timeout ?? 20_000,
+      input.retry ?? true,
     )
     let data: any
     try {
@@ -107,7 +109,7 @@ export function createSarvam(options: Options) {
       throw new SarvamError('Sarvam returned invalid JSON.', undefined, true)
     }
   }
-  async function completion(body: Record<string, unknown>, timeout: number) {
+  async function completion(body: Record<string, unknown>, timeout: number, retry = true) {
     return call(
       '/v2/chat/completions',
       {
@@ -116,6 +118,7 @@ export function createSarvam(options: Options) {
         body: JSON.stringify(body),
       },
       timeout,
+      retry,
     )
   }
   async function chatText(input: {
