@@ -99,6 +99,26 @@ if (query.get('demo') === '1' && query.get('film') === '1') document.documentEle
       <div id="language-list"></div>
       <p id="language-status" role="status"></p>
     </section>
+    <section id="teach" hidden lang="en" aria-labelledby="teach-title">
+      <h3 id="teach-title">Teach it back</h3>
+      <button id="teach-start" type="button">Start</button>
+      <div id="teach-panel" hidden>
+        <p id="teach-prompt">Explain this video in your own words. Speak for up to 30 seconds, or type.</p>
+        <label for="teach-answer">Your explanation</label>
+        <textarea id="teach-answer" rows="4" minlength="15" maxlength="1500"></textarea>
+        <div class="teach-actions">
+          <button id="teach-speak" type="button">Speak</button>
+          <button id="teach-check" type="button" disabled>Check my explanation</button>
+        </div>
+        <p id="teach-status" role="status" aria-live="polite"></p>
+      </div>
+      <div id="teach-result" hidden>
+        <p id="teach-score" role="status"></p>
+        <p id="teach-improvement" role="status"></p>
+        <ol id="teach-rows"></ol>
+        <button id="teach-again" type="button">Try again</button>
+      </div>
+    </section>
     <section id="lesson" hidden lang="en" aria-labelledby="lesson-title">
       <h3 id="lesson-title">Lesson pack</h3>
       <p id="lesson-about">A lesson plan, a quiz and homework from this video's script, made by a Sarvam agent.</p>

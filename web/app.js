@@ -227,6 +227,7 @@ function begin(message) {
   for (const { url } of film?.versions.values() ?? []) if (url) URL.revokeObjectURL(url)
   video = film = turning = poster = undefined
   editor?.update() // edit hook
+  teach?.update() // teach it back hook
   lesson?.update() // lesson hook
   $('languages').hidden = $('checks').hidden = $('voices').hidden = true
   showDownload?.()
@@ -455,6 +456,7 @@ function showLanguages() {
   }
   showVoices()
   editor?.update(film) // edit hook
+  teach?.update() // teach it back hook
   lesson?.update() // lesson hook
 }
 function sayVoice(text, bad = false) {
@@ -690,6 +692,46 @@ if (!hero && !filmed && !host)
       loadFont,
       turn: TURN,
     })
+  })
+
+// Teach it back: compare a learner's explanation with the finished script. Not in the demo, hero, film or harness.
+let teach
+if (!demoMode && !hero && !filmed && !host)
+  import('./teach.js').then(({ setupTeach }) => {
+    const scriptTicketOf = (version) => {
+      for (const ticket of [version?.ticket, version?.board?.ticket]) {
+        if (typeof ticket !== 'string' || !ticket) continue
+        try {
+          const part = ticket.split('.')[0].replace(/-/g, '+').replace(/_/g, '/')
+          const bytes = Uint8Array.from(atob(part + '='.repeat((4 - (part.length % 4)) % 4)), (c) => c.charCodeAt(0))
+          if (typeof JSON.parse(new TextDecoder().decode(bytes))?.script === 'string') return ticket
+        } catch {}
+      }
+    }
+    teach = setupTeach({
+      current: () => {
+        if (!video || !film?.shown) return
+        const shown = film.shown
+        const base = film.versions.get(keyOf(shown.board.language, film.voice))
+        const ticket = scriptTicketOf(shown) ?? (base !== shown ? scriptTicketOf(base) : undefined)
+        const { title, language, scenes } = shown.board
+        return {
+          ...(ticket ? { ticket } : {}),
+          board: { title, language, scenes: scenes.map(({ narration }) => ({ narration })) },
+        }
+      },
+      pause,
+      watch: (index) => {
+        const scene = video?.scenes[index]
+        if (!scene) return
+        pause()
+        poster = undefined
+        seek(scene.start + 0.01)
+        draw()
+        play()
+      },
+    })
+    if (film) teach.update()
   })
 
 // lesson hook: a lesson plan, a quiz and homework from the finished video's script. Not in the demo, hero, film or harness.
