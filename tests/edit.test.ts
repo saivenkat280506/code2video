@@ -140,7 +140,7 @@ test('a bad instruction or board costs nothing', async () => {
   for (let i = 0; i < 4; i++) assert.equal((await edit({ instruction: '' })).status, 400)
   assert.equal(sarvam.asked.length, 0)
   const bare = async (changed: object) => (await handleApi('/api/edit', { board: { ...board, ...changed }, instruction: 'Make it simpler' }, sarvam)).status
-  assert.equal(await bare({ scenes: board.scenes.slice(1) }), 400)
+  assert.equal(await bare({ scenes: board.scenes.slice(2) }), 400)
   assert.equal(await bare({ look: { style: 'paper' } }), 400)
   assert.equal(await bare({ title: 'x'.repeat(121) }), 400)
 })

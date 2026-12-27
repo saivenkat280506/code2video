@@ -79,7 +79,7 @@ test('the last try keeps a script that is only untidy', async () => {
   let calls = 0
   const reply = telugu()
   reply.scenes[1].narration += ' phone'
-  const board = await plan({ topic: 'x', language: 'te-IN' }, { chatJson: async (x: any): Promise<any> => (x.model === 'glm5.3-flash' ? {} : (calls++, structuredClone(reply))) })
+  const board = await plan({ topic: 'x', language: 'te-IN' }, { chatJson: async (x: any): Promise<any> => (x.model === 'glm5.3-flash' || x.maxTokens === 600 ? {} : (calls++, structuredClone(reply))) })
   assert.equal(calls, 3)
   assert.match(board.scenes[1].narration, /phone/)
 })
@@ -106,4 +106,65 @@ test('the Director is told the ids of the ready drawings and when to use the sci
   for (const { id } of BIO) assert.ok(system.includes(id), id)
   assert.match(system, /science \([^)]*biology, medicine, chemistry[^)]*\): "science\/journal"/)
   assert.doesNotMatch(system, /glow \([^)]*body/)
+})
+
+/** Tells the Director's calls apart: a script, a few words in another script, or a second opinion. */
+const kind = (x: any) => (x.model === 'glm5.3-flash' ? 'check' : x.maxTokens === 600 ? 'words' : 'script')
+
+test('English words are written in the script of the video, without a new script', async () => {
+  const asked: string[] = []
+  const reply = telugu()
+  reply.scenes[1].narration += ' seller km UPI'
+  const made = await plan(
+    { topic: 'x', language: 'te-IN' },
+    {
+      chatJson: async (x: any): Promise<any> => {
+        asked.push(kind(x))
+        if (kind(x) === 'words') assert.deepEqual(JSON.parse(x.user), ['seller', 'km'])
+        return kind(x) === 'script' ? structuredClone(reply) : kind(x) === 'words' ? { seller: 'సెల్లర్', km: 'కి.మీ' } : {}
+      },
+    },
+  )
+  assert.deepEqual(asked.filter((x) => x !== 'check'), ['script', 'words'])
+  assert.match(made.scenes[1].narration, /సెల్లర్ కి\.మీ UPI$/)
+})
+
+test('an odd answer about a word is not used', async () => {
+  const reply = telugu()
+  reply.scenes[1].narration += ' phone'
+  for (const phone of ['phone', 'ఫోన్ <b>', 'फ़ोन', 7, 'ఫ'.repeat(41)]) {
+    const made = await plan(
+      { topic: 'x', language: 'te-IN' },
+      { chatJson: async (x: any): Promise<any> => (kind(x) === 'script' ? structuredClone(reply) : kind(x) === 'words' ? { phone } : {}) },
+    )
+    assert.match(made.scenes[1].narration, / phone$/)
+  }
+})
+
+test('a slow server still gives a video when the scripts were only untidy', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'] })
+  let calls = 0
+  const reply = telugu({ heading: 'Takeaway' })
+  const slow = {
+    chatJson: async (x: any): Promise<any> => {
+      if (kind(x) !== 'script') return {}
+      calls++
+      t.mock.timers.tick(16_000)
+      return structuredClone(reply)
+    },
+  }
+  const made = await plan({ topic: 'x', language: 'te-IN' }, slow)
+  assert.equal(calls, 2)
+  assert.equal(made.scenes.length, 4)
+})
+
+test('three scenes are used only when nothing better comes, and a wrong sum never is', async () => {
+  let calls = 0
+  const three = board([fresh(20), fresh(20), fresh(20)])
+  const four = english()
+  const first = await plan({ topic: 'x', language: 'en-IN' }, { chatJson: async (x: any): Promise<any> => (kind(x) === 'check' ? {} : structuredClone(calls++ ? four : three)) })
+  assert.equal(first.scenes.length, 4)
+  const only = await plan({ topic: 'x', language: 'en-IN' }, { chatJson: async (x: any): Promise<any> => (kind(x) === 'check' ? {} : structuredClone(three)) })
+  assert.equal(only.scenes.length, 3)
+  await assert.rejects(plan({ topic: 'x', language: 'en-IN' }, { chatJson: async (): Promise<any> => ({ ...structuredClone(three), sums: ['10 * 30 = 500'] }) }), /did not come out right/)
 })

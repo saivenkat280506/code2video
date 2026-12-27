@@ -29,6 +29,39 @@ function words(text: string) {
     .split(/[^\p{L}\p{M}\p{N}]+/u)
     .filter(Boolean)
 }
+/** An everyday English word in English letters. Capitals such as UPI are meant to be. */
+const ENGLISH_LETTERS = /(?<!\p{L})[a-z]{2,}(?!\p{L})/gu
+/**
+ * Writes everyday English words in the script of the video's language, as people there do: seller becomes సెల్లర్.
+ * A short question about a few words, in place of a whole new script. Without an answer the script stays as it is.
+ */
+async function nativeWords(raw: any, language: Language, sarvam: { chatJson: (x: any) => Promise<Record<string, unknown>> }) {
+  if (language === 'en-IN' || !Array.isArray(raw?.scenes)) return raw
+  const scenes: any[] = raw.scenes
+  const found = [...new Set(scenes.flatMap((scene) => String(scene?.narration ?? '').match(ENGLISH_LETTERS) ?? []))].slice(0, 20)
+  if (!found.length) return raw
+  try {
+    const answer = await sarvam.chatJson({
+      model: 'sarvam-105b-conversations',
+      system: `The narration of a video in ${LANGUAGES[language].name} has some English words in English letters. Write each one in the script of that language, by its sound, the way people there write it every day. Do not translate it. Reply with only JSON, one entry for each word: {"<english word>": "<the same word in the other script>"}.`,
+      user: JSON.stringify(found),
+      maxTokens: 600,
+      timeout: 6000,
+    })
+    const fits = (x: unknown): x is string =>
+      typeof x === 'string' && x.length <= 40 && !/[^\p{L}\p{M}\u200c\u200d .]|\p{Script=Latin}/u.test(x) && !!x.match(LANGUAGES[language].script)
+    return {
+      ...raw,
+      scenes: scenes.map((scene) =>
+        scene && typeof scene === 'object'
+          ? { ...scene, narration: String(scene.narration ?? '').replace(ENGLISH_LETTERS, (word) => (Object.hasOwn(answer, word) && fits(answer[word]) ? answer[word].trim() : word)) }
+          : scene,
+      ),
+    }
+  } catch {
+    return raw
+  }
+}
 /** Languages whose words are long, so fewer of them fill the same time. */
 const LONG_WORDS = new Set<Language>(['te-IN', 'ta-IN', 'kn-IN', 'ml-IN'])
 const wordAim = (language: Language) => (LONG_WORDS.has(language) ? '45 to 55' : '60 to 75')
@@ -48,7 +81,8 @@ function labels(raw: unknown, language: Language) {
 function normalise(raw: any, language: Language, strict = true, style?: ArtStyle, expressive = false): Storyboard {
   if (!raw || typeof raw !== 'object') throw new Error('Invalid storyboard')
   const scenesRaw = Array.isArray(raw.scenes) ? raw.scenes.filter((s: any) => String(s?.narration ?? '').trim()).slice(0, 5) : []
-  if (scenesRaw.length < 4) throw new Error('Storyboard needs at least four scenes')
+  // Three scenes still make a video, so they are only untidy.
+  if (scenesRaw.length < (strict ? 4 : 3)) throw new Error(`it has ${scenesRaw.length} scenes with a narration; write 4 or 5 scenes`)
   const layouts = layoutsFrom(scenesRaw.map((s: any) => s?.layout))
   const scenes: Scene[] = scenesRaw.map((s: any, i: number) => {
     if (!s || typeof s !== 'object') throw new Error('Invalid scene')
@@ -82,7 +116,7 @@ function normalise(raw: any, language: Language, strict = true, style?: ArtStyle
   const letters = speech.match(/\p{L}|\p{M}/gu)?.length ?? 0
   if ((speech.match(LANGUAGES[language].script)?.length ?? 0) < letters * 0.5)
     throw new Error(`the narration must be in ${LANGUAGES[language].name}`)
-  const latin = language === 'en-IN' || !strict ? null : speech.match(/(?<!\p{L})[a-z]{2,}(?!\p{L})/u)
+  const latin = language === 'en-IN' || !strict ? null : speech.match(ENGLISH_LETTERS)
   if (latin) throw new Error(`"${latin[0]}" in the narration is in English letters; write such words in the script of the video's language`)
   const strangers = LANGUAGES[language].strangers
   if (strangers && (speech.match(strangers)?.length ?? 0) > 1)
@@ -172,24 +206,26 @@ ${Object.entries(LAYOUTS)
   let reason = ''
   /** A sound script that Sarvam Prism doubted. It is used after all when the next one is no better. */
   let doubted: { board: Storyboard; wrong: number } | undefined
+  /** A script that is only untidy. Tries can run out of time before the last one, and an untidy video beats none. */
+  let spare: Storyboard | undefined
   const began = Date.now()
+  const inspect = async (board: Storyboard) => {
+    // After a slow script there is no time left for a second opinion.
+    const seen = Date.now() - began < 45_000 ? await Promise.all([checkScript(input.topic, board, sarvam), checkPictures(input.topic, board, sarvam)]) : []
+    const checks = seen.flatMap((x) => x.checks)
+    if (board.sums) checks.unshift({ name: 'Sums, worked out again', ok: true, confidence: 1 })
+    if (checks.length) board.checks = checks
+    return { checks, fix: seen.map((x) => x.fix).filter(Boolean).join('; ') }
+  }
   // The public site has 60 seconds for this, so no new try starts late.
   for (let attempt = 0; attempt < 3 && Date.now() - began < 30_000; attempt++) {
+    let raw: any
     try {
       const again = reason ? `\n\nYour last reply was rejected: ${reason}. Reply again with the whole storyboard.` : ''
-      const board = normalise(
-        await sarvam.chatJson({ model: 'sarvam-105b-conversations', system, user: user + again, maxTokens: 3000 }),
-        input.language,
-        attempt < 2,
-        input.style,
-        expressive,
-      )
-      // After a slow script there is no time left for a second opinion.
-      const seen = Date.now() - began < 45_000 ? await Promise.all([checkScript(input.topic, board, sarvam), checkPictures(input.topic, board, sarvam)]) : []
-      const checks = seen.flatMap((x) => x.checks)
-      const fix = seen.map((x) => x.fix).filter(Boolean).join('; ')
-      if (board.sums) checks.unshift({ name: 'Sums, worked out again', ok: true, confidence: 1 })
-      if (checks.length) board.checks = checks
+      raw = await sarvam.chatJson({ model: 'sarvam-105b-conversations', system, user: user + again, maxTokens: 3000 })
+      if (Date.now() - began < 40_000) raw = await nativeWords(raw, input.language, sarvam)
+      const board = normalise(raw, input.language, attempt < 2, input.style, expressive)
+      const { checks, fix } = await inspect(board)
       const wrong = checks.filter(({ ok }) => ok === false).length
       if (doubted) return wrong < doubted.wrong || !checks.length ? board : doubted.board
       if (!wrong) return board
@@ -198,14 +234,25 @@ ${Object.entries(LAYOUTS)
     } catch (error) {
       // A refused key or an empty balance will not improve with another try.
       if (error instanceof SarvamError && !error.retryable) {
-        if (doubted) break
+        if (doubted || spare) break
         throw error
       }
+      if (raw)
+        try {
+          const rough = normalise(raw, input.language, false, input.style, expressive)
+          if (!spare || rough.scenes.length >= spare.scenes.length) spare = rough
+        } catch {
+          // Not usable at all.
+        }
       reason = error instanceof Error ? error.message : 'it was not valid'
       console.error('Storyboard rejected:', reason)
     }
   }
   if (doubted) return doubted.board
+  if (spare) {
+    await inspect(spare)
+    return spare
+  }
   throw new Error('The script did not come out right. Try again, or word the topic differently.')
 }
 export { normalise as normaliseStoryboard }

@@ -31,7 +31,7 @@ export function editFrom(body: any): { board: Storyboard; instruction: string } 
   if (!fits(board.title, 120)) throw new Error('title must be 1-120 characters.')
   if (board.sums !== undefined && !(Array.isArray(board.sums) && board.sums.length <= 8 && board.sums.every((x) => fits(x, 120))))
     throw new Error('board has invalid sums.')
-  if (!Array.isArray(board.scenes) || board.scenes.length < 4 || board.scenes.length > 5) throw new Error('board must have 4 or 5 scenes.')
+  if (!Array.isArray(board.scenes) || board.scenes.length < 3 || board.scenes.length > 5) throw new Error('board must have 3 to 5 scenes.')
   for (const s of board.scenes)
     if (
       !isObject(s) || !fits(s.id, 30) || !fits(s.narration, 600) || !fits(s.heading, 100) || !fits(s.visual, 1000) ||
