@@ -47,7 +47,8 @@ export function createSarvam(options: Options) {
             response.status,
             response.status === 429 || response.status === 503,
           )
-        return response
+        const body = await response.arrayBuffer()
+        return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers })
       } catch (error) {
         if (error instanceof SarvamError) throw error
         // Repeating a call that is already too slow only makes the viewer wait longer.

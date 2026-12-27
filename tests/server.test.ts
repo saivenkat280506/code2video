@@ -168,3 +168,21 @@ test('a call that is too slow is not repeated', async () => {
   }
   assert.equal(calls, 1)
 })
+
+test('a slow response body is inside the call time limit', async () => {
+  const slowBody = (async (_: string, init: RequestInit) => {
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        init.signal!.addEventListener('abort', () => controller.error(new Error('aborted')))
+      },
+    })
+    return new Response(body)
+  }) as unknown as typeof fetch
+  const realTimer = globalThis.setTimeout
+  globalThis.setTimeout = ((run: () => void) => realTimer(run, 1)) as typeof setTimeout
+  try {
+    await assert.rejects(createSarvam({ apiKey: 'k', fetch: slowBody }).call('/x', {}, 5, false), /Sarvam took too long to answer/)
+  } finally {
+    globalThis.setTimeout = realTimer
+  }
+})
