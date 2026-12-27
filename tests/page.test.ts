@@ -14,6 +14,11 @@ test('the video page has one stylesheet, in place before anything is drawn', asy
   // A class added by app.js would restyle a page the viewer has already seen.
   assert.doesNotMatch(await readFile(new URL('app.js', web), 'utf8'), /document\.body\.classList\.add/)
 })
+test('a normal sample link opens once with its language and voice', async () => {
+  const app = await readFile(new URL('app.js', web), 'utf8')
+  assert.match(app, /params\.get\('sample'\)[\s\S]{0,180}params\.get\('lesson'\) !== '1'\)[\s\S]{0,100}playSample\(sample, params\.get\('lang'\), params\.get\('voice'\)\)/)
+  assert.match(app, /playSample\(sample, params\.get\('lang'\), params\.get\('voice'\)\)\.then\(/)
+})
 test('a picture behind the heading is serious enough to reject a scene', async () => {
   const app = await readFile(new URL('app.js', web), 'utf8'),
     stage = await readFile(new URL('stage.js', web), 'utf8')

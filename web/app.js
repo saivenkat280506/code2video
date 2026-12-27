@@ -15,7 +15,17 @@ const filmed = demoMode && !hero && params.get('film') === '1'
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 /** Sarvam Harness sets this to run the page inside the app; on its own, the page talks to the local server. */
 const host = globalThis.code2videoHost
-const stageScript = host ? Promise.resolve(host.stageScript) : fetch('stage.js').then((r) => r.text())
+let stageScriptPromise
+function stageScript() {
+  if (host) return Promise.resolve(host.stageScript)
+  return (stageScriptPromise ??= fetch('stage.js').then((r) => {
+    if (!r.ok) throw new Error('The player script could not be loaded. Please try again.')
+    return r.text()
+  }).catch(() => {
+    stageScriptPromise = undefined
+    throw new Error('The player script could not be loaded. Please try again.')
+  }))
+}
 const loadFont = async (file) => {
   const response = await fetch(host ? host.font(file) : `fonts/${file}.woff2`)
   if (!response.ok) throw new Error('The font could not be loaded.')
@@ -110,7 +120,7 @@ async function load(code, look, about, signal) {
   // Scripts only: the frame gets its own empty origin, so it cannot read this page or its storage.
   frame.setAttribute('sandbox', 'allow-scripts')
   const fonts = look.style ? await fontCss(about.language, loadFont) : ''
-  const script = await stageScript
+  const script = await stageScript()
   signal.throwIfAborted()
   frame.srcdoc = sceneDocument(code, look, script, { ...about, fonts })
   const ready = reply(frame, 'ready', signal)
@@ -716,7 +726,7 @@ if (!demoMode && !hero && !filmed && !host)
     // A link such as ?sample=bees&lesson=1 opens that sample with its pack, waiting to be played.
     const sample = params.get('sample')
     if (params.get('lesson') === '1' && sample && /^[a-z0-9-]+$/.test(sample) && !film)
-      playSample(sample, params.get('lang')).then(() => {
+      playSample(sample, params.get('lang'), params.get('voice')).then(() => {
         if (film?.sample !== sample) return
         pause()
         return lesson.open()
@@ -823,6 +833,9 @@ if (demoMode) {
   // Let the normal player setup below add its audio element before the sample starts.
   if (sample && /^[a-z0-9-]+$/.test(sample)) queueMicrotask(() => (hero ? playHero(sample) : filmed ? playFilm(sample) : playDemo(sample)))
 } else if (!host) {
+  const sample = params.get('sample')
+  if (sample && /^[a-z0-9-]+$/.test(sample) && params.get('lesson') !== '1')
+    queueMicrotask(() => playSample(sample, params.get('lang'), params.get('voice')))
   samples()
     .then((list) => {
       $('samples').hidden = !list.length
