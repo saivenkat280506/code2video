@@ -1,5 +1,6 @@
 /** Voice Lab: one sentence acted in eight feelings, drawn and counted from /lab/lab.json. */
 import { languageButtons } from '/langs.js'
+import { setWorld } from '/world.js'
 import { LANGUAGES, codeOf } from '/languages.js'
 
 const $ = (id) => document.getElementById(id)
@@ -115,6 +116,9 @@ async function play(name) {
   cancelAnimationFrame(frame)
   mood = name
   playing = true
+  // The page takes the colour of the feeling that is heard.
+  const card = cards.find((c) => c.dataset.mood === name)
+  setWorld({ pattern: 'sound', bg: getComputedStyle(card).getPropertyValue('--mood').trim() }, card)
   $('status').textContent = ''
   mark()
   for (const head of document.querySelectorAll('.playhead')) head.style.left = '0'

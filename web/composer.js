@@ -1,4 +1,6 @@
 /** The topic box of the home page and the maker: small menus for the language, look and voice, and topics to begin with. */
+import { setWorld } from './world.js'
+
 const topic = document.getElementById('topic')
 for (const button of document.querySelectorAll('[data-topic]'))
   button.addEventListener('click', () => {
@@ -17,6 +19,10 @@ if (topic.form.getAttribute('action') === '/video.html')
     event.preventDefault()
     topic.form.requestSubmit()
   })
+
+// The maker puts on the look that is chosen for the video. Automatic is the poster of the first visit.
+for (const look of document.querySelectorAll('.pick [name="style"]'))
+  look.addEventListener('change', () => setWorld({ pattern: look.value || 'poster' }, look.closest('.pick')))
 
 const picks = [...document.querySelectorAll('.pick')]
 for (const pick of picks) {

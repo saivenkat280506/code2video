@@ -17,10 +17,12 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23161616'/%3E%3Cpath d='M12 10 7 16l5 6M20 10l5 6-5 6' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/demo.css">
+<link rel="stylesheet" href="/world.css">
 </head>
-<body>
+<body class="worlded world-demo" data-world="folk" data-world-end=".showcase">
 <script src="/site-shell.js"></script>
   <main>
+    <div class="world-bg" aria-hidden="true"></div>
     <section class="intro" aria-labelledby="page-title">
       <h1 id="page-title">Code2Video demos</h1>
       <p class="intro-copy">Written as code by models on Sarvam's platform, and played live by your browser.</p>
@@ -59,6 +61,7 @@
     <span>Made with Code2Video</span>
     <a href="https://github.com/saivenkat280506/code2video">View the source on GitHub <span aria-hidden="true">↗</span></a>
   </footer>
+  <script type="module" src="/world.js"></script>
   <script type="module" src="/demo.js"></script>
 </body>
 </html>

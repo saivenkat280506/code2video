@@ -20,10 +20,12 @@
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/simulations.css">
 <link rel="stylesheet" href="/play.css">
+<link rel="stylesheet" href="/world.css">
 </head>
-<body class="sims play">
+<body class="sims play worlded world-play" data-world="heart" data-world-end="#picture">
 <script src="/site-shell.js"></script>
 <main>
+  <div class="world-bg" aria-hidden="true"></div>
   <div class="intro">
     <h1 id="title">Playable video</h1>
     <p class="lede" id="lede">The video stops and asks you. Change it and see.</p>
@@ -138,6 +140,7 @@
   <span>Made with Code2Video. The voice is AI-generated.</span>
   <a href="https://github.com/saivenkat280506/code2video">View the source on GitHub <span aria-hidden="true">↗</span></a>
 </footer>
+<script type="module" src="/world.js"></script>
 <script type="module" src="/play.js"></script>
 </body>
 </html>

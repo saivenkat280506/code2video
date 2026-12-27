@@ -1,4 +1,5 @@
 @import url('site.css');
+@import url('world.css');
 /* The maker and the player: opened on its own, framed in the website, and inside the harness, which sets the colours from its theme.
    The design system comes from site.css. The names below are what this page, inputs.css, edit.css and download.css call its colours. */
 :root {

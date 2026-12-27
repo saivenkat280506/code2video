@@ -21,9 +21,10 @@ if (query.get('demo') === '1' && query.get('hero') === '1') document.documentEle
 if (query.get('demo') === '1' && query.get('film') === '1') document.documentElement.classList.add('hero', 'film')
 </script>
 </head>
-<body>
+<body class="worlded world-make" data-world="poster" data-world-end="#form">
 <script src="site-shell.js"></script>
 <main>
+  <div class="world-bg" aria-hidden="true"></div>
   <form id="form">
     <h1>Type a topic. Watch it as a video.</h1>
     <p class="closed-note" data-when-closed hidden><strong>Making your own video opens here soon.</strong> Until then, <a href="/demo">watch the demos</a>, or <a href="https://github.com/saivenkat280506/code2video#run-it">run it on your computer</a> with your own Sarvam key.</p>

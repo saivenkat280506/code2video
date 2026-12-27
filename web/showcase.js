@@ -1,5 +1,6 @@
 /** The 3D showcase page: chooses or describes the product and the motion, plays it, and saves it. */
 import { languageButtons, languagesOf } from '/langs.js'
+import { setWorld } from '/world.js'
 import { LANGUAGES, codeOf } from '/languages.js'
 import { ask, lookProblem } from '/showcase-build.js'
 import { checkShowcase } from '/showcase-spec.js'
@@ -19,6 +20,14 @@ const $ = (id) => document.getElementById(id)
 const canvas = $('screen'), pen = canvas.getContext('2d', { alpha: false })
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 const state = { motion: 'turntable', length: 10, shape: '16:9', title: '', line: '', labels: true, captions: true, music: false, from: '#f4f1ec', to: '#cfc8bd' }
+/** The studio's colour behind each ready product. */
+const ROOMS = {
+  headphones: { bg: '#4a2f1d', line: '#b9814f' },
+  watch: { bg: '#14284a', line: '#4f78b8' },
+  bottle: { bg: '#0f4744', line: '#3f9a90' },
+  kulhad: { bg: '#7a3418', line: '#d08147' },
+  car: { bg: '#7c1f2b', line: '#d2606a' },
+}
 let stage, points = [], source = null, opened = ''
 /** The showcase that was made from a sentence, while it is the one on the table. */
 let made = null, about = '', language = 'en-IN', making = false, creating = false
@@ -121,6 +130,7 @@ function press(id, value) {
 function sync() {
   if (state.motion === 'ad' && !talking()) state.motion = 'turntable'
   press('products', opened)
+  setWorld({ pattern: 'studio', ...ROOMS[opened] }, document.querySelector('#products [aria-pressed="true"]'))
   press('motions', state.motion)
   press('lengths', state.length)
   press('shapes', state.shape)

@@ -1,5 +1,6 @@
 /** The Simulation Lab: shows one simulation at a time and turns a voice clip into the numbers that push it. */
 import { measure } from '/feel.js'
+import { setWorld } from '/world.js'
 import { languageButtons } from '/langs.js'
 import { flock, info as flockInfo } from '/sim-flock.js'
 import { fluid, info as fluidInfo } from '/sim-fluid.js'
@@ -27,6 +28,8 @@ const title = (word) => word[0].toUpperCase() + word.slice(1)
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 const audio = new Audio()
 audio.crossOrigin = 'anonymous'
+/** What the page around each kind looks like. */
+const WORLDS = { water: { pattern: 'waves' }, wind: { pattern: 'blueprint' }, fluid: { pattern: 'sound', bg: '#3a2486' }, flock: { pattern: 'glow', bg: '#6b2a4a', line: '#f2a07a' } }
 let lab, lang = 'hi', kind, sim, canvas, running = false, inSight = true, last = 0, clock = 0
 /** The clip that plays: { mood, loud, pitch, usual }. */
 let voice
@@ -118,6 +121,7 @@ function open(next) {
   kind = next
   const { make, info } = KINDS[kind]
   for (const button of $('kinds').children) button.setAttribute('aria-pressed', String(button.dataset.kind === kind))
+  setWorld(WORLDS[kind], $('kinds').querySelector('[aria-pressed="true"]'))
   $('name').textContent = info.name
   $('about').textContent = info.about
   $('science').textContent = info.science

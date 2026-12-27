@@ -1,0 +1,55 @@
+/* The coloured world behind the top of a page, put there by world.js. A page in a frame has none. */
+html:not(.site) .world-bg { display: none; }
+.site .worlded main { position: relative; isolation: isolate; }
+.world-bg { position: absolute; z-index: -1; top: 0; left: 50%; width: calc(100vw - var(--side)); height: 480px; translate: -50% 0; overflow: hidden; }
+.world-bg i { --w-bg: #17194a; position: absolute; inset: 0; background-color: var(--w-bg); animation: world .9s cubic-bezier(.5, 0, .2, 1) both; }
+.world-bg i:only-child { animation: none; }
+@keyframes world { from { clip-path: circle(0 at var(--from, 50% 50%)); } to { clip-path: circle(150% at var(--from, 50% 50%)); } }
+.world-bg i::before { content: ''; position: absolute; inset: 0; }
+
+[data-pattern="poster"]::before { inset: auto !important; left: 50% !important; top: 60% !important; width: 260vmax; aspect-ratio: 1; translate: -50% -50%; background: repeating-conic-gradient(var(--w-line) 0 7deg, transparent 7deg 15deg); animation: world-turn 160s linear infinite; }
+@keyframes world-turn { to { rotate: 360deg; } }
+[data-pattern="paper"]::before { background: radial-gradient(60% 70% at 12% 112%, color-mix(in srgb, var(--w-line) 80%, #4f7d3a) 99%, transparent), radial-gradient(70% 60% at 82% 116%, var(--w-line) 99%, transparent), radial-gradient(circle at 88% 8%, rgb(255 255 255 / .35) 0 150px, transparent 151px); }
+[data-pattern="blueprint"]::before { background: linear-gradient(var(--w-line) 1px, transparent 1px) 0 0 / 100% 40px, linear-gradient(90deg, var(--w-line) 1px, transparent 1px) 0 0 / 40px 100%; opacity: .55; }
+[data-pattern="glow"]::before { background: radial-gradient(circle, #fff 0 1.2px, transparent 2px) 0 0 / 130px 110px, radial-gradient(circle, var(--w-line) 0 2px, transparent 3px) 47px 63px / 190px 170px, radial-gradient(60% 90% at 78% 0, color-mix(in srgb, var(--w-line) 28%, transparent), transparent); }
+[data-pattern="folk"]::before { background: radial-gradient(circle, var(--w-line) 0 5px, transparent 6px) 0 0 / 84px 84px, radial-gradient(circle, var(--w-line) 0 3px, transparent 4px) 42px 42px / 84px 84px; opacity: .42; }
+[data-pattern="folk"]::after { content: ''; position: absolute; inset: auto 0 0; height: 24px; background: conic-gradient(from 135deg at 50% 0, #f7c873 90deg, transparent 0) 0 0 / 34px 24px; }
+[data-pattern="science"]::before { background: radial-gradient(circle, var(--w-line) 0 1.6px, transparent 2.4px) 0 0 / 26px 26px; }
+[data-pattern="sound"]::before { background: repeating-radial-gradient(circle at 50% 112%, transparent 0 46px, color-mix(in srgb, var(--w-line) 17%, transparent) 47px 50px); animation: world-hum 2.6s ease-in-out infinite; transform-origin: 50% 112%; }
+@keyframes world-hum { 50% { scale: 1.05; } }
+[data-pattern="heart"]::before { inset: -20% !important; background: repeating-radial-gradient(circle at 60% 60%, transparent 0 88px, color-mix(in srgb, var(--w-line) 24%, transparent) 89px 91px, transparent 92px 176px); animation: world-beat 1.7s cubic-bezier(.2, .8, .3, 1) infinite; transform-origin: 60% 60%; }
+@keyframes world-beat { 0%, 100% { scale: 1; } 14% { scale: 1.022; } 26% { scale: 1.004; } 36% { scale: 1.014; } }
+[data-pattern="waves"]::before { inset: 0 -120px 0 0 !important; background: radial-gradient(circle at 50% 135%, transparent 0 58px, var(--w-line) 59px 61px, transparent 62px) 0 0 / 120px 46px; opacity: .55; animation: world-drift 9s linear infinite; }
+@keyframes world-drift { to { translate: -120px 0; } }
+[data-pattern="studio"]::before { background: radial-gradient(46% 90% at 36% 100%, color-mix(in srgb, var(--w-line) 85%, transparent), transparent), conic-gradient(from 160deg at 36% -12%, transparent 0 8deg, color-mix(in srgb, var(--w-line) 32%, transparent) 14deg 26deg, transparent 32deg); }
+
+/* Words that lie straight on the world. Cards keep their own colours. */
+.site .worlded { --w-ink: #fff; }
+.site .worlded :is(h1, .lede, .intro-copy) { color: var(--w-ink); transition: color .5s; }
+.site .worlded h1 { letter-spacing: -.03em; }
+
+.world-demo .intro { max-width: 900px; }
+.world-demo h1, .world-voices h1 { font-size: clamp(40px, 5.6vw, 72px); }
+.world-demo :is(.section-label h2, #demo-count) { color: var(--w-ink); }
+.world-demo .demo-card[aria-current="true"] { border-color: var(--ink); background: #fff; box-shadow: 0 0 0 2px var(--ink), var(--shadow); }
+
+.world-voices .now { background: #fff; }
+
+.world-sims :is(.ready > span, h2.touch, .touch-how, #ask .status, #work, #made > h2, #made > .status, #made > .proof) { color: var(--w-ink); }
+.world-sims h1 { font-size: clamp(38px, 4.6vw, 62px); }
+.world-sims .tank, .world-show .tank, .world-play .film { box-shadow: 0 26px 70px rgb(0 0 0 / .38); }
+.world-show h1 { font-size: clamp(36px, 4.4vw, 60px); }
+.world-show #products button { border-color: transparent; }
+.world-show #products button[aria-pressed="true"] { border-color: #fff; }
+
+.site .world-make #form h1 { max-width: 14ch; margin-inline: auto; font-size: clamp(42px, 6vw, 76px); line-height: 1; }
+.site .world-make #form h1::before { display: none; }
+.site .world-make #form .under-form, .site .world-make #form #status:not(.bad) { color: var(--w-ink); }
+/* What is closed looks faint by its contents, so the world does not show through it. */
+.site .world-make form.closed :is(.tray, .starters) { opacity: 1; }
+.site .world-make form.closed :is(.tray-head, .composer, .starters button) > * { opacity: .55; }
+.site .world-make .closed-note, .site .world-make .guest-note { background: #fff; }
+
+@media (max-width: 600px) { .site .world-play h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: reduce) { .world-bg i, .world-bg i::before { animation: none !important; } }
+@media (forced-colors: active) { .world-bg { display: none; } }

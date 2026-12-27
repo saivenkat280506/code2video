@@ -1,3 +1,4 @@
+import { setWorld } from '/world.js'
 import { isExpressiveIn, languageButtons, languagesOf, short } from '/langs.js'
 
 const $ = (id) => document.getElementById(id)
@@ -30,6 +31,8 @@ function choose(sample, { writeHistory = true, scroll = false } = {}) {
     card.setAttribute('aria-current', String(selected))
     if (selected) showCard(card)
   }
+  const { style: pattern, bg, ink, soft: line } = sample.look ?? {}
+  setWorld({ pattern, bg, ink, line }, document.querySelector('.demo-card[aria-current="true"] .card-play'))
   $('player-title').textContent = sample.title
   $('player-share').href = `${url.pathname}${url.search}`
   $('player-share').setAttribute('aria-label', `Share ${sample.title}`)

@@ -20,10 +20,12 @@
 <link rel="preload" href="/fonts/anek-devanagari.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/voices.css">
+<link rel="stylesheet" href="/world.css">
 </head>
-<body class="voices">
+<body class="voices worlded world-voices" data-world="sound" data-world-end="#moods">
 <script src="/site-shell.js"></script>
 <main>
+  <div class="world-bg" aria-hidden="true"></div>
   <section class="lab" aria-labelledby="headline">
     <h1 id="headline">One line. Eight feelings. Eleven languages.</h1>
     <p class="lede">We asked Sarvam's latest TTS model to act the same sentence, then measured what changed.</p>
@@ -104,6 +106,7 @@
   <span>Made with Code2Video</span>
   <a href="https://github.com/saivenkat280506/code2video">View the source on GitHub <span aria-hidden="true">↗</span></a>
 </footer>
+<script type="module" src="/world.js"></script>
 <script type="module" src="/voices.js"></script>
 <script type="module" src="/guess.js"></script>
 </body>

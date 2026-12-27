@@ -21,11 +21,13 @@
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/simulations.css">
 <link rel="stylesheet" href="/showcase.css">
+<link rel="stylesheet" href="/world.css">
 <script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js" } }</script>
 </head>
-<body class="sims">
+<body class="sims worlded world-show" data-world="studio" data-world-end="#tank">
 <script src="/site-shell.js"></script>
 <main>
+  <div class="world-bg" aria-hidden="true"></div>
   <h1>A product film from a turntable.</h1>
   <p class="lede">Describe a product, pick a ready one or open your own 3D model. Choose how it moves, or make it talk in any of 11 languages, and save the film.</p>
   <form id="ask" class="tray">
@@ -123,6 +125,7 @@
   <span>Made with Code2Video. 3D by three.js (MIT).</span>
   <a href="https://github.com/saivenkat280506/code2video">View the source on GitHub <span aria-hidden="true">↗</span></a>
 </footer>
+<script type="module" src="/world.js"></script>
 <script type="module" src="/showcase.js"></script>
 <script type="module" src="/ready.js"></script>
 </body>

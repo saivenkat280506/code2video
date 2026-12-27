@@ -121,6 +121,20 @@ test('how it works shows what the steps really made, with a mistake that was cau
   // It moves by itself, so it can be stopped.
   assert.match(html, /id="making-auto"[^>]*>Pause</)
 })
+test('every page but the home page has a world of its own, that ends at a part it has', async () => {
+  const looks = await readFile(new URL('world.js', web), 'utf8')
+  const patterns = await readFile(new URL('world.css', web), 'utf8')
+  for (const name of ['video.html', 'demo/index.html', 'play/index.html', 'voices/index.html', 'simulations/index.html', 'showcase/index.html']) {
+    const html = await readFile(new URL(name, web), 'utf8')
+    const [, look, end] = html.match(/<body class="[^"]*worlded[^"]*" data-world="(\w+)" data-world-end="([^"]+)">/) ?? []
+    assert.ok(look, name)
+    assert.match(looks, new RegExp(`^  ${look}: \\{ bg:`, 'm'))
+    assert.ok(patterns.includes(`[data-pattern="${look}"]`), look)
+    const last = end.split(' ').at(-1)!
+    assert.match(html, last[0] === '#' ? new RegExp(`id="${last.slice(1)}"`) : new RegExp(`class="[^"]*\\b${last.slice(1)}\\b`), name)
+    assert.match(html, /<div class="world-bg" aria-hidden="true"><\/div>/)
+  }
+})
 test('every page has the one shell, before anything else in its body, and no menu of its own', async () => {
   for (const name of ['index.html', 'video.html', '404.html', 'harness.html', 'demo/index.html', 'play/index.html', 'voices/index.html', 'simulations/index.html', 'showcase/index.html']) {
     const html = await readFile(new URL(name, web), 'utf8')
