@@ -99,6 +99,28 @@ test('the home page has a visible label above the hero language buttons', async 
   assert.match(html, /<p id="hero-languages-label"[^>]*>Change the language while it plays<\/p>\s*<div id="hero-languages"[^>]*aria-labelledby="hero-languages-label"/)
   assert.match(home, /\$\('hero-language-box'\)\.hidden = false/)
 })
+test('the home picture can be pulled back to show the code that is running, by hand or by keyboard', async () => {
+  const html = await readFile(new URL('index.html', web), 'utf8')
+  const home = await readFile(new URL('home.js', web), 'utf8')
+  const app = await readFile(new URL('app.js', web), 'utf8')
+  assert.match(html, /<input id="xray-cut"[^>]*type="range"[^>]*aria-label="[^"]+"/)
+  // The code comes from the player, at the picture's own time, so it is right in every language.
+  assert.match(app, /code2video: 'state', code: scene\.code\.animation, scene: video\.scenes\.indexOf\(scene\), at: pictureTime\(scene, local\)/)
+  assert.equal([...html.matchAll(/<li><a [^>]*><img src="\/images\/new\//g)].length, 4)
+})
+test('how it works shows what the steps really made, with a mistake that was caught', async () => {
+  const html = await readFile(new URL('index.html', web), 'utf8')
+  const making = await readFile(new URL('making.js', web), 'utf8')
+  const steps = [...html.matchAll(/data-step="(\w+)"/g)].map((m) => m[1])
+  assert.equal(steps.length, 7)
+  for (const step of steps) assert.match(making, new RegExp(`async ${step}\\(film\\)`))
+  const bees = JSON.parse(await readFile(new URL('samples/bees.json', web), 'utf8'))
+  const { log } = bees.scenes[1]
+  assert.ok(log.length > 1 && /no problems found/.test(log.at(-1)) && !/no problems found/.test(log[0]))
+  assert.ok(bees.board.checks.length)
+  // It moves by itself, so it can be stopped.
+  assert.match(html, /id="making-auto"[^>]*>Pause</)
+})
 test('every page has the one shell, before anything else in its body, and no menu of its own', async () => {
   for (const name of ['index.html', 'video.html', '404.html', 'harness.html', 'demo/index.html', 'play/index.html', 'voices/index.html', 'simulations/index.html', 'showcase/index.html']) {
     const html = await readFile(new URL(name, web), 'utf8')

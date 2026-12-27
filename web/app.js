@@ -2,6 +2,7 @@ import { guestHeaders } from './guest.js'
 import { plainScene, sceneDocument } from './scene.js'
 import { LANGUAGES, codeOf, fontCss } from './languages.js'
 import { join } from './sound.js'
+import { turn } from './knobs.js'
 import { feelOf, filterOf, moodAt, poseAt, transformOf } from './feel.js'
 import { checkLine, moodLine, pictureTime, relabel, reword, variantFile, variantOf, voiceDetail, voiceOf } from './versions.js'
 
@@ -114,7 +115,7 @@ function reply(frame, type, signal, seconds = 8) {
 }
 
 /** Loads a scene and has it review itself. No answer means its code never finished. */
-async function load(code, look, about, signal) {
+async function load(code, look, about, signal, checked = false) {
   const duration = about.length
   const frame = element('iframe', { title: 'Video scene', tabIndex: -1 })
   // Scripts only: the frame gets its own empty origin, so it cannot read this page or its storage.
@@ -126,6 +127,7 @@ async function load(code, look, about, signal) {
   const ready = reply(frame, 'ready', signal)
   $('frames').append(frame)
   if (!(await ready)) return { frame, problems: ['the scene did not load; its code may be stuck in a loop'] }
+  if (checked) return { frame, problems: [] }
   const reviewed = reply(frame, 'reviewed', signal)
   ask(frame, { type: 'review', duration })
   const answer = await reviewed
@@ -1105,7 +1107,7 @@ function tick() {
   if (silent.on && silent.going && now() >= video.length) seek(0)
   if (filmed) atStop()
   draw()
-  if (performance.now() - told > 500) tell()
+  if (performance.now() - told > 200) tell()
   if (filmed) report('time')
   requestAnimationFrame(tick)
 }
@@ -1120,8 +1122,9 @@ let told = 0
 function tell() {
   if (!hero || !film?.shown || parent === window) return
   told = performance.now()
+  const { scene, local } = sceneAt(poster ?? now())
   parent.postMessage(
-    { code2video: 'state', lang: LANGUAGES[film.shown.board.language].lang, time: poster ?? now(), length: video.length, sound: !silent.on, mood: video.feel && moodAt(video.feel, poster ?? now()) },
+    { code2video: 'state', code: scene.code.animation, scene: video.scenes.indexOf(scene), at: pictureTime(scene, local), lang: LANGUAGES[film.shown.board.language].lang, time: poster ?? now(), length: video.length, sound: !silent.on, mood: video.feel && moodAt(video.feel, poster ?? now()) },
     location.origin,
   )
 }
@@ -1148,6 +1151,30 @@ async function setSound(on) {
       // The sound did not arrive, so the silent picture goes on.
     }
   } else if (film?.shown && !on && !silent.on) hush()
+  tell()
+}
+let turnedLast = 0
+/** Changes one number in the code of a scene, for as long as this version stays loaded, and shows that moment again. */
+async function turnKnob({ scene: index, changes, from }) {
+  const version = film?.shown
+  const scene = version && video.scenes[index]
+  if (!scene || !Array.isArray(changes) || !changes.length || changes.length > 40) return
+  // The places are counted, and a number stays a number, so the order of the changes does not matter.
+  const animation = changes.reduce((code, change) => code && turn(code, change?.[0], change?.[1]), scene.code.animation)
+  if (!animation) return
+  const mine = ++turnedLast
+  const { board, symbols } = version
+  const code = { ...scene.code, animation }
+  const { frame, problems } = await load(code, board.look, { scene: board.scenes[index], language: board.language, symbols, length: scene.pictureLength, index }, run.signal, true)
+  if (mine !== turnedLast || film?.shown !== version || problems.length) return frame.remove()
+  scene.frame.remove()
+  Object.assign(scene, { frame, code })
+  Object.assign(version.scenes[index], { frame, code })
+  const local = Math.max(0, Number(from) - 0.3 || 0) * (scene.length / scene.pictureLength)
+  poster = undefined
+  turning = undefined
+  seek(scene.start + Math.min(scene.length - 0.5, Math.max(0.02, local)))
+  draw()
   tell()
 }
 async function playHero(sample) {
@@ -1185,6 +1212,13 @@ async function playHero(sample) {
         pause()
       } else if (moves) play()
     }
+    // The page covers the left of the picture with its code, so the caption moves into what is left.
+    if (data?.code2video === 'cut') {
+      const at = Math.min(55, Math.max(0, Number(data.at) || 0))
+      document.documentElement.style.setProperty('--cut', `${at}%`)
+      document.documentElement.style.setProperty('--squeeze', String(at / 55))
+    }
+    if (data?.code2video === 'knob') turnKnob(data)
     if (data?.code2video === 'sound') sounds = sounds.then(() => setSound(data.on === true))
   })
 }

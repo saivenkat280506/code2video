@@ -65,7 +65,8 @@
     // Without storage the choice lasts for this page only.
   }
   function layOut() {
-    const rail = choice ? choice === 'rail' : !wide.matches
+    // The home page is all picture, so there it starts folded.
+    const rail = choice ? choice === 'rail' : !wide.matches || here === '/'
     root.classList.toggle('site-rail', rail)
     fold.setAttribute('aria-expanded', String(!rail))
     fold.setAttribute('aria-label', 'Sidebar labels')

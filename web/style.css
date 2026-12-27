@@ -777,6 +777,13 @@ pre {
 .hero.film #big-play:not([hidden]) {
   display: grid;
 }
+.hero #caption {
+  padding-left: calc(var(--cut, 0%) + 1%);
+  /* Long words need to fit beside the code. */
+  font-size: calc(3.1cqw - var(--squeeze, 0) * 0.9cqw);
+  white-space: normal;
+  transition: padding .4s;
+}
 .hero #screen {
   width: min(100vw, calc(100vh * 16 / 9));
   border-radius: 0;

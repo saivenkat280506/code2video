@@ -23,9 +23,10 @@ else if (location.hash === '#video') location.replace('/video.html')
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/home.css">
 </head>
-<body class="home">
+<body class="home" data-world="heart-play">
 <script src="/site-shell.js"></script>
 <main>
+  <div id="worlds" class="worlds" aria-hidden="true"><i data-look="heart-play"></i></div>
   <!-- The first screen: what it is, a video that plays, and what is new. -->
   <div class="first">
     <section class="hero-words" aria-labelledby="headline">
@@ -52,30 +53,42 @@ else if (location.hash === '#video') location.replace('/video.html')
     </section>
 
     <section class="hero-video" aria-label="A video, playing live">
-      <div class="stage">
-        <iframe id="hero-player" src="/video.html?demo=1&amp;sample=save100&amp;hero=1&amp;lang=en" title="A Code2Video video about saving 100 rupees a day, playing live from code" allow="autoplay; fullscreen"></iframe>
+      <div class="stage xray" id="xray">
+        <iframe id="hero-player" src="/video.html?demo=1&amp;sample=heart-play&amp;hero=1&amp;lang=en" title="A Code2Video video, playing live from code" allow="autoplay; fullscreen"></iframe>
+        <div id="xray-code" class="xray-code" role="group" aria-label="The code drawing this scene. Its underlined numbers can be changed." inert hidden><p>Live code. Drag an underlined number.</p><ol></ol></div>
+        <input id="xray-cut" class="xray-cut" type="range" min="0" max="100" value="0" aria-label="Pull the picture back to see its code" hidden>
+        <span id="xray-grip" class="xray-grip" aria-hidden="true" hidden></span>
       </div>
       <div class="hero-controls">
-        <p class="hero-line">One video. <strong>Eleven languages.</strong></p>
+        <div class="films" role="group" aria-label="Choose a film. The page takes its colours.">
+          <button type="button" data-film="heart-play" aria-pressed="true"><img src="/samples/thumbs/heart-play.jpg" width="640" height="360" alt="">Your heart</button>
+          <button type="button" data-film="seed-story" aria-pressed="false"><img src="/samples/thumbs/seed-story.jpg" width="640" height="360" alt="">A seed's story</button>
+          <button type="button" data-film="bees" aria-pressed="false"><img src="/samples/thumbs/bees.jpg" width="640" height="360" alt="">Bees</button>
+        </div>
+        <div class="hero-top">
+          <p class="hero-line">This video is code. <strong>Change it yourself.</strong></p>
+          <div class="hero-buttons"><button id="hero-more" class="sound more" type="button" disabled>Exaggerate it</button><button id="hero-sound" class="sound" type="button" disabled>Turn sound on</button></div>
+        </div>
         <div id="hero-language-box" class="hero-language-box" hidden>
           <p id="hero-languages-label" class="hero-languages-label">Change the language while it plays</p>
           <div id="hero-languages" class="languages" role="group" aria-labelledby="hero-languages-label"></div>
         </div>
-        <button id="hero-sound" class="sound" type="button" disabled>Turn sound on</button>
       </div>
     </section>
+  </div>
 
     <!-- What is new, newest first. A new update goes in as the first item of the list; the last one then moves down into "Earlier updates". List only what works on the live site. -->
     <section class="news" aria-labelledby="news-title">
       <h2 id="news-title">New on Code2Video</h2>
       <ol class="news-list">
+        <li><a href="#xray"><img src="/images/new/xray.jpg" width="960" height="540" alt="The heart film pulled back on the left, showing its code with the running lines lit up"><span><time datetime="2026-12-27">27 December</time><strong>Change a video while it plays</strong><span class="about">Pull the picture back, drag a number in its code, and the video changes in front of you.</span></span></a></li>
         <li><a href="/video.html?sample=bees"><img src="/images/new/teach.jpg" width="960" height="540" alt="Teach it back showing Got it, Almost and Missed rows with Watch this part buttons"><span><time datetime="2026-12-27">27 December</time><strong>Teach it back: check what you understood</strong><span class="about">Explain a video in your own words by voice or typing. Sarvam 105B shows what you covered and jumps to any part you missed.</span></span></a></li>
         <li><a href="/video.html?sample=bees&amp;lesson=1"><img src="/images/new/lesson.jpg" width="960" height="540" alt="A quiz question about the video, with the right answer marked and the reason below it"><span><time datetime="2026-12-26">26 December</time><strong>Lesson pack: ready to teach</strong><span class="about">A Sarvam Cowork agent reads the video's script and writes a lesson plan, a quiz you can play and homework.</span></span></a></li>
         <li><a href="/play"><img src="/images/new/teacher.jpg" width="960" height="540" alt="A talk with the teacher in Telugu, with both sides written out"><span><time datetime="2026-12-26">26 December</time><strong>Interrupt the video and ask</strong><span class="about">Pause the heart film and ask the teacher aloud, in any of 11 languages. A Sarvam voice agent answers, and you can cut in.</span></span></a></li>
-        <li><a href="/showcase?open=watch&amp;ad=hi"><img src="/images/new/talk.jpg" width="960" height="540" alt="A watch on a turntable with Hindi captions"><span><time datetime="2026-12-26">26 December</time><strong>Products that sell themselves</strong><span class="about">Sarvam writes the ad and speaks it, in 11 languages. The camera goes to each part as the voice names it.</span></span></a></li>
       </ol>
       <details class="news-more"><summary>Earlier updates</summary>
         <ul>
+          <li><time datetime="2026-12-26">26 December</time><a href="/showcase?open=watch&amp;ad=hi">Products that sell themselves: talking ads in 11 languages</a></li>
           <li><time datetime="2026-12-26">26 December</time><a href="/play">A video you can play with: it stops and asks what happens next</a></li>
           <li><time datetime="2026-12-26">26 December</time><a href="/showcase">3D product films: describe a product and it turns in studio light</a></li>
           <li><time datetime="2026-12-26">26 December</time><a href="/simulations#water">A water tank in real 3D</a></li>
@@ -90,34 +103,30 @@ else if (location.hash === '#video') location.replace('/video.html')
         </ul>
       </details>
     </section>
-  </div>
 
-  <section id="how" class="band panel" aria-labelledby="how-title">
-    <h2 id="how-title">How it works</h2>
-    <p class="band-copy">One topic goes in. Each step hands its work to the next, and the video that comes out is code.</p>
-    <ol class="pipeline">
-      <li><h3>Director</h3><p>Writes the script and splits it into scenes.</p><small>Sarvam 105B</small></li>
-      <li><h3>Script Check</h3><p>Works out every sum again and looks for wrong facts.</p><small>Sarvam Prism</small></li>
-      <li><h3>Voice</h3><p>Narrates every scene, or acts it with feeling.</p><small>Bulbul v4 Flash, or Sarvam's latest TTS model</small></li>
-      <li><h3>Captions</h3><p>Times every word to the voice.</p><small>Saaras v4</small></li>
-      <li><h3>Scene Coder</h3><p>Draws each scene as code.</p><small>GLM on Sarvam Token Factory</small></li>
-      <li class="review"><h3>Self Review</h3><p>Watches the scene and sends mistakes back to be fixed.</p><small>Runs in your browser</small></li>
-      <li><h3>Translate</h3><p>Gives the same video another language.</p><small>Mayura</small></li>
-    </ol>
-
-    <figure class="proof">
-      <img src="/images/scene-save100.jpg" width="1280" height="720" loading="lazy" alt="A scene from the saving video, The Daily Habit: a piggy bank, a pile of coins and the amount ₹36,500">
-      <figcaption>
-        <p><strong>This picture is code.</strong> Part of the animation the Scene Coder wrote for it:</p>
-        <pre tabindex="0"><code>tl.along('.coin-fly','#dropPath',{duration:1.2,ease:'power1.in'},0.6);
-tl.sway('.piggy',{y:4,rotation:1.5,period:3});
-tl.from('.pile .c',{y:-260,opacity:0,rotation:-90,transformOrigin:'50% 50%',duration:.7,ease:'bounce.out',stagger:.14},3.4);
-tl.count('.figure',{from:100,to:36500,duration:2.2,prefix:'₹'},4.7);</code></pre>
-      </figcaption>
-    </figure>
+  <section class="band" aria-labelledby="watch-title">
+    <div class="band-head"><h2 id="watch-title">Watch one</h2><a href="/demo">All demos</a></div>
+    <ul id="cards" class="cards"></ul>
   </section>
 
-  <section class="band feel" aria-labelledby="feel-title">
+  <section id="how" class="band bleed how" aria-labelledby="how-title">
+    <div class="band-head"><h2 id="how-title">Watch one scene get made</h2><button id="making-auto" class="sound" type="button">Pause</button></div>
+    <p class="band-copy">This is scene 2 of the bees film. Everything here is what each step really made, including the mistake that was caught.</p>
+    <div class="making">
+      <ol class="steps">
+        <li><button type="button" data-step="director" aria-pressed="true" aria-controls="making-stage"><strong>Director</strong><small>Sarvam 105B</small></button><p>Writes the script, splits it into scenes and says what to draw.</p></li>
+        <li><button type="button" data-step="check" aria-pressed="false" aria-controls="making-stage"><strong>Script Check</strong><small>Sarvam Prism</small></button><p>Works out every sum again and looks for wrong facts.</p></li>
+        <li><button type="button" data-step="voice" aria-pressed="false" aria-controls="making-stage"><strong>Voice</strong><small>Bulbul v4 Flash, or Sarvam's latest TTS model</small></button><p>Narrates every scene, or acts it with feeling.</p></li>
+        <li><button type="button" data-step="captions" aria-pressed="false" aria-controls="making-stage"><strong>Captions</strong><small>Saaras v4</small></button><p>Times every word to the voice.</p></li>
+        <li><button type="button" data-step="coder" aria-pressed="false" aria-controls="making-stage"><strong>Scene Coder</strong><small>GLM on Sarvam Token Factory</small></button><p>Draws and moves each scene as code.</p></li>
+        <li><button type="button" data-step="review" aria-pressed="false" aria-controls="making-stage"><strong>Self Review</strong><small>Runs in your browser</small></button><p>Watches the scene and sends mistakes back to be fixed.</p></li>
+        <li><button type="button" data-step="translate" aria-pressed="false" aria-controls="making-stage"><strong>Translate</strong><small>Mayura</small></button><p>Gives the same film another language.</p></li>
+      </ol>
+      <div id="making-stage" class="making-stage"></div>
+    </div>
+  </section>
+
+  <section class="band bleed feel" aria-labelledby="feel-title">
     <h2 id="feel-title">It can act, too</h2>
     <p class="band-copy">The Director marks how each sentence should feel, and Sarvam's latest TTS model acts it. Then the picture follows the voice: fear dims it, a shout shakes it. Nobody edits that in. The page measures the recording.</p>
     <div class="acting">
@@ -139,7 +148,7 @@ tl.count('.figure',{from:100,to:36500,duration:2.2,prefix:'₹'},4.7);</code></p
     <p class="feel-links"><a href="/voices">Hear all eight feelings in 11 languages, with measurements</a><a href="/voices#game">Play: can you hear the feeling?</a></p>
   </section>
 
-  <section class="band panel beyond" aria-labelledby="beyond-title">
+  <section class="band bleed beyond" aria-labelledby="beyond-title">
     <div class="beyond-words">
       <h2 id="beyond-title">Beyond video</h2>
       <p class="band-copy">Because everything here is code, it does not have to be a film. Ask a question and get a simulation you can change. Predict what happens, then try it. Self Review runs every experiment first, so the answer is one the simulation really gives.</p>
@@ -148,12 +157,7 @@ tl.count('.figure',{from:100,to:36500,duration:2.2,prefix:'₹'},4.7);</code></p
     <a class="beyond-picture" href="/simulations" tabindex="-1" aria-hidden="true"><img src="/images/simulation.jpg" width="1280" height="720" loading="lazy" alt=""></a>
   </section>
 
-  <section class="band" aria-labelledby="watch-title">
-    <div class="band-head"><h2 id="watch-title">Watch one</h2><a href="/demo">All demos</a></div>
-    <ul id="cards" class="cards"></ul>
-  </section>
-
-  <section class="band panel who" aria-labelledby="who-title">
+  <section class="band who" aria-labelledby="who-title">
     <h2 id="who-title">Who it helps</h2>
     <dl>
       <div><dt>A teacher</dt><dd>explaining a chapter, in the language the class speaks at home.</dd></div>
@@ -172,6 +176,7 @@ tl.count('.figure',{from:100,to:36500,duration:2.2,prefix:'₹'},4.7);</code></p
   </span>
 </footer>
 <script type="module" src="/home.js"></script>
+<script type="module" src="/making.js"></script>
 <script type="module" src="/composer.js"></script>
 <script type="module" src="/ready.js"></script>
 </body>
