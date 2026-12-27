@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSarvam } from '../src/sarvam.ts'
 import { handleApi } from '../src/api.ts'
-import { requestOriginAllowed } from '../src/server.ts'
+import { createAppServer, requestOriginAllowed } from '../src/server.ts'
 import { wavDuration, mapCaptionWords } from '../src/voice.ts'
 import { checkCode } from '../src/coder.ts'
 import { normaliseStoryboard } from '../src/director.ts'
@@ -14,6 +14,19 @@ test('API validates inputs before calling providers', async () => {
   assert.equal(r.status, 400)
   const v = await handleApi('/api/voice', { text: 'hello', language: 'xx' }, {})
   assert.equal(v.status, 400)
+})
+test('local server serves the bundled demo videos', async (t) => {
+  const server = createAppServer()
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(() => server.close())
+  const address = server.address() as import('node:net').AddressInfo
+  for (const name of ['code2video-demo.mp4', 'tutorial.mp4', 'lesson-pack-demo.mp4']) {
+    const response = await fetch(`http://127.0.0.1:${address.port}/${name}`)
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('content-type'), 'video/mp4')
+    assert.ok((await response.arrayBuffer()).byteLength > 0)
+  }
 })
 test('Sarvam retries rate limits and hides upstream body and key', async () => {
   let calls = 0
