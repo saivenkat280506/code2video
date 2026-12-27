@@ -417,7 +417,7 @@ export async function handlePublic(path: string, body: any, context: Context, op
       dailyLimit: options.limits?.daily ?? 400,
       totalLimit: options.limits?.total ?? 3000,
       refused: [
-        'You have sent 20 messages today. Come back tomorrow.',
+        `You have sent ${options.limits?.visitor ?? 20} ${options.limits?.visitor === 1 ? 'message' : 'messages'} today. Come back tomorrow.`,
         "Today's free chat is used up. Come back tomorrow.",
       ],
       paused: 'Chat is paused right now. Please try again later.',
