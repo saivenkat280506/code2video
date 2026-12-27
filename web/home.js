@@ -100,7 +100,7 @@ fetch('/samples/index.json')
     const codes = languagesOf(samples.find((s) => s.id === 'save100'))
     if (codes.length < 2) return
     row.replaceChildren(...languageButtons(codes, lang, choose))
-    row.hidden = false
+    $('hero-language-box').hidden = false
   })
   .catch(() => {
     const note = document.createElement('li')

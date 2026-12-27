@@ -77,7 +77,10 @@ else if (location.hash === '#video') location.replace('/video.html')
         <iframe id="hero-player" src="/video.html?demo=1&amp;sample=save100&amp;hero=1&amp;lang=en" title="A Code2Video video about saving 100 rupees a day, playing live from code" allow="autoplay; fullscreen"></iframe>
       </div>
       <div class="hero-controls">
-        <div id="hero-languages" class="languages" role="group" aria-label="Video language" hidden></div>
+        <div id="hero-language-box" class="hero-language-box" hidden>
+          <p id="hero-languages-label" class="hero-languages-label">Change the language while it plays</p>
+          <div id="hero-languages" class="languages" role="group" aria-labelledby="hero-languages-label"></div>
+        </div>
         <button id="hero-sound" class="sound" type="button" disabled>Turn sound on</button>
       </div>
     </div>

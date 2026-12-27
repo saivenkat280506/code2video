@@ -83,3 +83,9 @@ test('teach.js writes only textContent, uses dictate, tracks retries, and drops 
   assert.match(teach, /First try: \$\{firstScore\} of \$\{shown\.length\}\. Now: \$\{latest\} of \$\{shown\.length\}\./)
   assert.match(teach, /watch\(index\)/)
 })
+test('the home page has a visible label above the hero language buttons', async () => {
+  const html = await readFile(new URL('index.html', web), 'utf8')
+  const home = await readFile(new URL('home.js', web), 'utf8')
+  assert.match(html, /<p id="hero-languages-label"[^>]*>Change the language while it plays<\/p>\s*<div id="hero-languages"[^>]*aria-labelledby="hero-languages-label"/)
+  assert.match(home, /\$\('hero-language-box'\)\.hidden = false/)
+})
