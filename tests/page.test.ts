@@ -182,3 +182,12 @@ test('every page names its one address, so /demo, /demo/ and shared links with c
     assert.deepEqual([...html.matchAll(/<link rel="canonical" href="([^"]+)">/g)].map((x) => x[1]), [SITE + path], name)
   }
 })
+test('a link to any page is shared with a title, words, a picture and its size', async () => {
+  for (const [name, path] of Object.entries(PAGES)) {
+    const html = await readFile(new URL(name, web), 'utf8')
+    for (const key of ['og:type', 'og:title', 'og:description', 'og:image', 'og:image:width', 'og:image:height'])
+      assert.match(html, new RegExp(`<meta property="${key}" content="[^"]+">`), `${name} ${key}`)
+    assert.ok(html.includes(`<meta property="og:url" content="${SITE + path}">`), name)
+    assert.match(html, /<meta name="theme-color"/, name)
+  }
+})
