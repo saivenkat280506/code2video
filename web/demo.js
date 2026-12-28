@@ -1,4 +1,5 @@
 import { setWorld } from '/world.js'
+import { isPresenter, presenterButtons } from '/presenter.js'
 import { isExpressiveIn, languageButtons, languagesOf, short } from '/langs.js'
 
 const $ = (id) => document.getElementById(id)
@@ -10,6 +11,8 @@ let samples = []
 let lang = ''
 /** The voice asked for: 'expressive' or empty. Each video uses it where it can. */
 let voice = ''
+/** The character beside the picture. Empty means none. */
+let presenter = ''
 
 const languageFor = (sample) => (languagesOf(sample).includes(lang) ? lang : '')
 const codeFor = (sample) => languageFor(sample) || short(sample.lang)
@@ -20,6 +23,8 @@ function shareUrl(sample) {
   url.searchParams.set('video', sample.id)
   if (languageFor(sample)) url.searchParams.set('lang', lang)
   if (voiceFor(sample)) url.searchParams.set('voice', voice)
+  // Always written, because a link without it may get the presenter of the first view.
+  url.searchParams.set('presenter', presenter || 'none')
   return url
 }
 
@@ -41,7 +46,7 @@ function choose(sample, { writeHistory = true, scroll = false } = {}) {
   player.title = `Playing ${sample.title}`
   const code = languageFor(sample)
   // replace() keeps the player out of the browser's history, so Back goes to the demo before this one.
-  const address = `/video.html?demo=1&sample=${encodeURIComponent(sample.id)}${code ? `&lang=${code}` : ''}${voiceFor(sample) ? `&voice=${voice}` : ''}`
+  const address = `/video.html?demo=1&sample=${encodeURIComponent(sample.id)}${code ? `&lang=${code}` : ''}${voiceFor(sample) ? `&voice=${voice}` : ''}&presenter=${presenter || 'none'}`
   playing = sample
   listens = false
   if (player.contentWindow) player.contentWindow.location.replace(address)
@@ -52,6 +57,7 @@ function choose(sample, { writeHistory = true, scroll = false } = {}) {
   $('player-language').replaceChildren(...languageButtons(codes).map(({ textContent, lang, dataset }) => Object.assign(new Option(textContent, dataset.lang), { lang })))
   showLanguage()
   showVoice()
+  showPresenter()
   updateLinks()
   if (scroll) panel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
 }
@@ -126,6 +132,26 @@ function setVoice(next) {
   const url = shareUrl(playing)
   history.replaceState({ video: playing.id }, '', `${url.pathname}${url.search}`)
 }
+
+function showPresenter() {
+  for (const button of $('player-presenter').querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.id === presenter))
+}
+
+function choosePresenter(id) {
+  if (id && !isPresenter(id)) return
+  presenter = id
+  showPresenter()
+  // Also puts the new choice in the share link.
+  showVoice()
+  updateLinks()
+  const url = shareUrl(playing)
+  history.replaceState({ video: playing.id }, '', `${url.pathname}${url.search}`)
+  if (listens) player.contentWindow.postMessage({ code2video: 'watch', presenter: presenter || 'none' }, location.origin)
+  else choose(playing, { writeHistory: false })
+}
+
+$('player-presenter').querySelector('button').addEventListener('click', () => choosePresenter(''))
+$('player-presenter').append(...presenterButtons(choosePresenter))
 
 addEventListener('message', ({ origin, source, data }) => {
   if (origin !== location.origin || source !== player.contentWindow || data?.code2video !== 'voice' || data.sample !== playing?.id) return
@@ -228,6 +254,9 @@ function showFromUrl() {
   const sample = samples.find((item) => item.id === params.get('video'))
   lang = short(params.get('lang'))
   voice = params.get('voice') === 'expressive' ? 'expressive' : ''
+  const asked = params.get('presenter')
+  // The first view shows what a presenter does. A link to another demo stays without one.
+  presenter = isPresenter(asked) ? asked : asked !== 'none' && (sample ?? samples[0]) === samples[0] ? 'gajju' : ''
   if (sample) choose(sample, { writeHistory: false })
   // Nobody should land on an empty player.
   else if (samples.length) choose(samples[0], { writeHistory: false })

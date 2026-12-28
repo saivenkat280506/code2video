@@ -773,6 +773,8 @@ async function saveLink() {
 
 // presenter hook: a drawn character beside the picture, whose mouth follows the voice. Not in the picture on the home page, a film with stops or the harness.
 let presenter, presenterParts
+/** Kept here too, because the demos page may choose before the presenter has loaded. */
+let wantedPresenter = params.get('presenter')
 if (!hero && !filmed && !host && $('presenters'))
   import('./presenter.js').then((parts) => {
     presenterParts = parts
@@ -780,7 +782,7 @@ if (!hero && !filmed && !host && $('presenters'))
       screen: $('screen'),
       canvas: $('presenter'),
       picker: demoMode ? undefined : $('presenters'),
-      initial: params.get('presenter'),
+      initial: wantedPresenter,
       calm,
       current: () =>
         video && film?.shown && { version: film.shown, look: film.shown.board.look, feel: video.feel, t: sceneAt(poster ?? now()).t, waiting: poster !== undefined },
@@ -1102,15 +1104,24 @@ function tellVoice() {
   if (film.wanted !== keyOf(language, voiceOf(film.shown))) return
   parent.postMessage({ code2video: 'voice', sample: film.sample, lang: LANGUAGES[language].lang, voice: voiceOf(film.shown) }, location.origin)
 }
-/** The demos page switches the language and voice without loading the player again, so the video goes on. */
+/** The demos page switches the language, voice and presenter without loading the player again, so the video goes on. */
 function playDemo(sample) {
   const opened = playSample(sample, params.get('lang'), params.get('voice'))
   window.addEventListener('message', async ({ source, origin, data }) => {
     if (source !== parent || parent === window || origin !== location.origin || data?.code2video !== 'watch') return
+    // A presenter comes on its own and only changes the drawing, so the voice is left alone.
+    if (data.presenter !== undefined) {
+      wantedPresenter = data.presenter === 'none' ? '' : data.presenter
+      presenter?.choose(wantedPresenter)
+      return
+    }
     await opened
     if (!film?.shown) return
     const code = codeOf(data.lang)
-    if (code && ['natural', 'expressive'].includes(data.voice) && exists(film, code, data.voice)) watchIn(code, data.voice)
+    if (!code || !['natural', 'expressive'].includes(data.voice)) return tellVoice()
+    // The page asks for natural when it offers no choice, but a film made expressive, such as the seed story, has only that voice.
+    const voice = exists(film, code, data.voice) ? data.voice : film.voice
+    if (exists(film, code, voice)) watchIn(code, voice)
     else tellVoice()
   })
 }

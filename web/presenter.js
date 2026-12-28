@@ -41,6 +41,22 @@ export function paintPresenter(pen, { id, track, feel, still }, t, place) {
 
 export const isPresenter = (id) => AVATARS.some((avatar) => avatar.id === id)
 
+/** A button with a small portrait for each character. The player and the demos page both offer them. */
+export function presenterButtons(choose) {
+  return AVATARS.map(({ id, name, about }) => {
+    const button = Object.assign(document.createElement('button'), { type: 'button', title: about, ariaLabel: `${name}: ${about}` })
+    button.dataset.id = id
+    button.onclick = () => choose(id)
+    // At least two dots for each CSS pixel, so that it stays sharp.
+    const size = Math.round(40 * Math.max(2, devicePixelRatio))
+    const portrait = Object.assign(document.createElement('canvas'), { width: size, height: size })
+    portrait.setAttribute('aria-hidden', 'true')
+    drawAvatar(portrait.getContext('2d'), id, poseOf(undefined, 0, { still: true }), { x: 0, y: 0, size })
+    button.append(portrait, name)
+    return button
+  })
+}
+
 /**
  * `current` answers { version, look, feel, t, waiting } of the film on the screen, or undefined. `changed` lets the
  * player fit the picture again. `picker` is the section with the buttons, or undefined where only a link chooses.
@@ -112,20 +128,15 @@ export function setupPresenter({ screen, canvas, picker, initial, calm, current,
   if (picker) {
     const list = picker.querySelector('.choices')
     list.querySelector('button').onclick = () => choose('')
-    for (const { id, name, about } of AVATARS) {
-      const button = Object.assign(document.createElement('button'), { type: 'button', title: about, ariaLabel: `${name}: ${about}` })
-      button.dataset.id = id
-      button.onclick = () => choose(id)
-      // At least two dots for each CSS pixel, so that it stays sharp.
-      const size = Math.round(40 * Math.max(2, devicePixelRatio))
-      const portrait = Object.assign(document.createElement('canvas'), { width: size, height: size })
-      portrait.setAttribute('aria-hidden', 'true')
-      drawAvatar(portrait.getContext('2d'), id, poseOf(undefined, 0, { still: true }), { x: 0, y: 0, size })
-      button.append(portrait, name)
-      list.append(button)
-    }
+    list.append(...presenterButtons(choose))
   }
   calm.addEventListener('change', draw)
   update()
-  return { draw, update, id: () => chosen }
+  return {
+    draw,
+    update,
+    id: () => chosen,
+    /** For the page around the player. An empty id is nobody, and an unknown one changes nothing. */
+    choose: (id) => (id === '' || isPresenter(id)) && id !== chosen && choose(id),
+  }
 }
