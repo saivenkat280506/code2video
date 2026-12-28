@@ -28,8 +28,49 @@ else if (location.hash === '#video') location.replace('/video.html')
 <script src="/site-shell.js"></script>
 <main>
   <div id="worlds" class="worlds" aria-hidden="true"><i data-look="heart-play"></i></div>
-  <!-- The first screen: what it is, a video that plays, and what is new. -->
+  <!-- The first screen: what is new this week, what it is, and a video that plays. -->
   <div class="first">
+    <!-- The big update: what this week added, and a note to the people who review it. update.js draws the five presenters and lets them speak. -->
+    <section class="update" aria-labelledby="update-title">
+      <div class="up-head">
+        <h2 id="update-title">The big update</h2>
+        <div class="up-about">
+          <p>Built this week with eleven Sarvam products.</p>
+          <p class="up-links"><a href="/video.html?sample=bees&amp;presenter=mithu">See Mithu in a film</a><a href="/tour.mp4">One-minute tour</a></p>
+        </div>
+      </div>
+      <div class="up-stage">
+        <div class="up-talk">
+          <p id="up-hint" class="up-hint">Press one. It speaks.</p>
+          <p id="up-says" class="up-says" hidden></p>
+        </div>
+        <div id="up-cast" class="up-cast" role="group" aria-label="Five presenters. Press one to hear it.">
+          <canvas id="up-canvas" aria-hidden="true"></canvas>
+          <button type="button" data-presenter="tara" data-lang="te" aria-pressed="false" aria-label="Tara speaks Telugu"><span>Tara <b lang="te">తెలుగు</b></span></button>
+          <button type="button" data-presenter="kabir" data-lang="en" aria-pressed="false" aria-label="Kabir speaks English"><span>Kabir <b lang="en">English</b></span></button>
+          <button type="button" data-presenter="gajju" data-lang="hi" aria-pressed="false" aria-label="Gajju speaks Hindi"><span>Gajju <b lang="hi">हिन्दी</b></span></button>
+          <button type="button" data-presenter="mithu" data-lang="kn" aria-pressed="false" aria-label="Mithu speaks Kannada"><span>Mithu <b lang="kn">ಕನ್ನಡ</b></span></button>
+          <button type="button" data-presenter="bittu" data-lang="ta" aria-pressed="false" aria-label="Bittu speaks Tamil"><span>Bittu <b lang="ta">தமிழ்</b></span></button>
+        </div>
+      </div>
+      <div class="up-tiles">
+        <a class="up-sims" href="/simulations"><span class="up-slices" aria-hidden="true"><i><img src="/images/update/water.jpg" width="800" height="416" alt=""></i><i><img src="/images/update/wind.jpg" width="800" height="416" alt=""></i><i><img src="/images/update/birds.jpg" width="800" height="416" alt=""></i></span><strong>Simulations you can touch</strong></a>
+        <a class="up-look" href="/demo"><span class="up-wipe" aria-hidden="true"><img src="/images/update/look-before.jpg" width="800" height="500" alt=""><img src="/images/update/look-after.jpg" width="800" height="500" alt=""><i></i><small>now</small><small>25 December</small></span><strong>A new look on every page</strong></a>
+        <a class="up-keep" href="/video.html?sample=bees&amp;save=1"><span class="up-copies" aria-hidden="true"><i></i><i></i></span><strong>One file, or a phone video</strong></a>
+      </div>
+      <aside class="up-note" aria-labelledby="note-title">
+        <h3 id="note-title">To the Sarvam team</h3>
+        <p>Thank you for looking again. Code2Video helps students learn in the language they think in. This week it got presenters, simulations you can touch, and a new look. If you have two minutes, please try these:</p>
+        <ol>
+          <li><a href="/video.html?sample=bees&amp;presenter=mithu">Let Mithu tell a film</a></li>
+          <li><a href="/play">Guess what the heart does</a></li>
+          <li><a href="/simulations">Push the ball in the water</a></li>
+        </ol>
+        <p>Then please tell me what I should fix.</p>
+        <p class="up-sign">the student who made this</p>
+      </aside>
+    </section>
+
     <section class="hero-words" aria-labelledby="headline">
       <h1 id="headline">Type a topic. <span>Get a video.</span> <em>In your language.</em></h1>
       <p class="lede">Code2Video writes a narrated video as code, and your browser plays it.</p>
@@ -193,6 +234,7 @@ else if (location.hash === '#video') location.replace('/video.html')
   </span>
 </footer>
 <script type="module" src="/home.js"></script>
+<script type="module" src="/update.js"></script>
 <script type="module" src="/making.js"></script>
 <script type="module" src="/composer.js"></script>
 <script type="module" src="/ready.js"></script>

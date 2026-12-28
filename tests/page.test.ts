@@ -218,3 +218,27 @@ test('the presenter picker starts at None under the title, and only the pages wi
   assert.match(html, /<div id="picture"><div id="frames"><\/div><\/div>\s*<canvas id="presenter"[^>]*hidden><\/canvas>\s*<p id="caption"/)
   assert.match(app, /if \(!hero && !filmed && !host && \$\('presenters'\)\)\s+import\('\.\/presenter\.js'\)/)
 })
+
+test('the big update comes first on the home page: five presenters that speak, pictures that lead somewhere, and a short note', async () => {
+  const html = await readFile(new URL('index.html', web), 'utf8')
+  const start = html.indexOf('<section class="update"')
+  const section = html.slice(start, html.indexOf('</section>', start))
+  assert.ok(start !== -1 && start < html.indexOf('id="headline"'))
+  const links = new Set([...section.matchAll(/href="([^"]+)"/g)].map((m) => m[1].replaceAll('&amp;', '&')))
+  for (const link of ['/video.html?sample=bees&presenter=mithu', '/video.html?sample=bees&save=1', '/tour.mp4', '/simulations', '/play', '/demo']) assert.ok(links.has(link), link)
+  // Each presenter has a language of its own, and its recording and words are there.
+  const cast = [...section.matchAll(/<button type="button" data-presenter="(\w+)" data-lang="(\w+)"[^>]*aria-label="[^"]+"/g)]
+  assert.deepEqual(cast.map((m) => m[1]).sort(), ['bittu', 'gajju', 'kabir', 'mithu', 'tara'])
+  assert.equal(new Set(cast.map((m) => m[2])).size, 5)
+  for (const [, , lang] of cast) {
+    const name = `samples/bees${lang === 'en' ? '' : `.${lang}`}`
+    await access(new URL(`${name}.mp3`, web))
+    const { words } = JSON.parse(await readFile(new URL(`${name}.json`, web), 'utf8')).scenes[0]
+    assert.ok(words.some(({ text }: { text: string }) => text.endsWith('?')), lang)
+  }
+  // The note asks for a look, not for a score, and names no model.
+  const note = section.slice(section.indexOf('class="up-note"')).replace(/<[^>]+>/g, ' ')
+  assert.doesNotMatch(note, /score|point|prize|\bwin|\bvote|rank|bulbul|saaras|mayura|model|\bv\d/i)
+  assert.doesNotMatch(section, /—/)
+  assert.ok(section.match(/<aside[\s\S]*<\/aside>/)![0].replace(/<ol>[\s\S]*<\/ol>|<h3[\s\S]*<\/h3>|<[^>]+>/g, ' ').trim().split(/\s+/).length <= 60)
+})

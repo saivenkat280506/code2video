@@ -18,6 +18,18 @@ let heard = false
 
 const tell = (message) => player.contentWindow?.postMessage(message, location.origin)
 
+/** One voice at a time: whoever begins to speak says so, and the others stop. The presenters in update.js listen too. */
+const speaks = (who) => document.dispatchEvent(new CustomEvent('voice', { detail: who }))
+document.addEventListener('voice', ({ detail: who }) => {
+  if (who !== 'film') tell({ code2video: 'sound', on: false })
+  if (who !== 'acting') acting.contentWindow?.postMessage({ code2video: 'sound', on: false }, location.origin)
+  if (who !== 'line') line.pause()
+  // "Hear it" belongs to making.js, so its own button stops it.
+  const hear = $('making-stage').querySelector('.sound')
+  if (who !== 'making' && hear?.textContent === 'Stop') hear.click()
+})
+$('making-stage').addEventListener('click', ({ target }) => target.closest('.sound')?.textContent === 'Hear it' && speaks('making'))
+
 function show() {
   for (const button of row.children) button.setAttribute('aria-pressed', String(button.dataset.lang === lang))
   $('hero-sound').textContent = sound ? 'Turn sound off' : 'Turn sound on'
@@ -40,6 +52,8 @@ addEventListener('message', (event) => {
   heard = true
   $('hero-sound').disabled = false
   if (event.data.lang) lang = short(event.data.lang)
+  // Only the moment it is turned on counts, as this report comes a few times a second.
+  if (event.data.sound && !sound) speaks('film')
   sound = Boolean(event.data.sound)
   show()
   if (event.data.code) showCode(event.data)
@@ -227,6 +241,7 @@ const FEELINGS = { fear: 'afraid', whisper: 'whispering', shout: 'shouting' }
 let actingSound = false
 function showActing(data) {
   if (data?.code2video !== 'state') return
+  if (data.sound && !actingSound) speaks('acting')
   actingSound = Boolean(data.sound)
   $('acting-sound').disabled = false
   $('acting-sound').textContent = actingSound ? 'Turn sound off' : 'Turn sound on'
@@ -305,14 +320,22 @@ for (const button of feelings)
     const again = button.ariaPressed === 'true'
     line.pause()
     if (again) return
+    speaks('line')
     line.src = `/lab/hi-${button.dataset.clip}.mp3`
     await line.play().catch(() => {})
     quiet()
     button.ariaPressed = String(!line.paused)
   }
 
-// The world ends where the first screen does.
-new ResizeObserver(() => document.querySelector('main').style.setProperty('--world', `${document.querySelector('.first').offsetHeight}px`)).observe(document.querySelector('.first'))
+// The world ends where the first screen does, and its rings leave from the middle of the film.
+new ResizeObserver(() => {
+  const { style } = document.querySelector('main')
+  style.setProperty('--world', `${document.querySelector('.first').offsetHeight}px`)
+  const area = $('worlds').getBoundingClientRect()
+  const film = xray.getBoundingClientRect()
+  style.setProperty('--film-x', `${film.x + film.width / 2 - area.x}px`)
+  style.setProperty('--film-y', `${film.y + film.height / 2 - area.y}px`)
+}).observe(document.querySelector('.first'))
 
 // ---------- "Tell the film what to change" ----------
 
@@ -393,8 +416,8 @@ mic.addEventListener('click', async () => {
   if (stopRecording() || listening) return
   listening = true
   const label = mic.querySelector('span')
-  // The film is quiet while it listens.
-  if (sound) tell({ code2video: 'sound', on: false })
+  // Everything is quiet while it listens.
+  speaks('microphone')
   mic.classList.add('on')
   mic.setAttribute('aria-label', 'Stop recording')
   try {
