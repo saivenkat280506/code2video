@@ -381,10 +381,15 @@ async function play() {
   poster = false
   try {
     await audio.play()
-  } catch {
-    // The browser wants another press, or another sound came in between.
-    show()
+  } catch (error) {
+    blocked(error)
   }
+}
+/** The browser wants another press, or another sound came in between. At the start the still picture and its large button come back. */
+function blocked(error) {
+  if (error?.name === 'NotAllowedError' && now() < 0.1) poster = true
+  show()
+  go()
 }
 const toggle = () => (audio.paused ? play() : audio.pause())
 
@@ -492,7 +497,7 @@ async function choose(next) {
       // A new source starts at its default speed.
       audio.defaultPlaybackRate = audio.playbackRate = speed
       if (before) URL.revokeObjectURL(before.sound)
-      if (goOn) audio.play().catch(show)
+      if (goOn) audio.play().catch(blocked)
       showScenes(one)
     }
     for (const frame of each('#frames iframe')) if (!frames.includes(frame)) frame.remove()
@@ -563,7 +568,11 @@ document.addEventListener('keydown', (event) => {
 })
 
 $('play').onclick = $('big').onclick = toggle
-$('again').onclick = () => change(failed)
+$('again').onclick = () => {
+  // The button goes away, and the keyboard needs a place to be.
+  $('play').focus()
+  change(failed)
+}
 $('swap').onclick = () => change(swapped(asked))
 let speed = 1
 $('speed').onclick = () => {

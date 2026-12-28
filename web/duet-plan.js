@@ -121,7 +121,8 @@ export const scenesOf = ({ turns }) => turns.filter(({ scene }, i) => scene !== 
 
 /** The turn at a moment, whether its voice is heard, the word that is being said and the moment of the scene's picture. */
 export function momentOf({ length, turns }, t) {
-  const index = Math.max(0, turns.findLastIndex(({ start }) => start <= t))
+  // A player that was sent to the start of a turn may stop a hair before it.
+  const index = Math.max(0, turns.findLastIndex(({ start }) => start <= t + 0.002))
   const turn = turns[index],
     next = turns[index + 1]
   const until = next?.start ?? length
