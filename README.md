@@ -4,6 +4,8 @@
 
 Code2Video writes a narrated video as code, and your browser plays it. No video model. No GPU.
 
+[![Tests](https://github.com/saivenkat280506/code2video/actions/workflows/test.yml/badge.svg)](https://github.com/saivenkat280506/code2video/actions/workflows/test.yml) [![Live site](https://img.shields.io/badge/live-code2video--inky.vercel.app-e6651b)](https://code2video-inky.vercel.app) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-1f4d33)](LICENSE)
+
 [![A film changing from English to Hindi to Tamil while it plays. Press to watch the one-minute tour](docs/screenshots/tour.gif)](https://code2video-inky.vercel.app/tour.mp4)
 
 **[Open the site](https://code2video-inky.vercel.app)** · **[Watch the tour](https://code2video-inky.vercel.app/tour.mp4)** · **[Try the demos](https://code2video-inky.vercel.app/demo)** · **[Run it yourself](#run-it)**
@@ -13,7 +15,24 @@ Code2Video writes a narrated video as code, and your browser plays it. No video 
 >
 > [Make your own video](https://code2video-inky.vercel.app/video.html) on the site: up to 3 a day for each visitor. There is also a daily and a total limit, to protect the project's credits. To make more, [run it](#run-it) with your own Sarvam key.
 
-**On this page:** [Why code](#why-a-video-made-of-code) · [Presenters](#meet-the-presenters) · [Screenshots](#screenshots) · [What it does](#what-it-does) · [Sarvam products](#eleven-sarvam-products-each-with-a-job) · [How it works](#how-it-works) · [Run it](#run-it) · [Safety](#safety) · [Known limits](#known-limits)
+**On this page:** [The problem](#the-problem) · [At a glance](#at-a-glance) · [Why code](#why-a-video-made-of-code) · [Presenters](#meet-the-presenters) · [Screenshots](#screenshots) · [What it does](#what-it-does) · [Sarvam products](#eleven-sarvam-products-each-with-a-job) · [How it works](#how-it-works) · [Run it](#run-it) · [Safety](#safety) · [Known limits](#known-limits)
+
+## The problem
+
+A student may think in Kannada and have to learn from a video in English. Making a video again in another language usually means recording and editing it again, so many good lessons exist in only one or two languages.
+
+**Code2Video makes the film once and lets it change:** its language, its narrator, its speed, its shape, and even what is drawn in it.
+
+## At a glance
+
+| You want to | You get |
+|---|---|
+| explain something | a narrated film from a topic, a spoken question or a photo of a page |
+| reach every home | the same film in 11 languages, with captions in a second one |
+| have someone tell it | five drawn presenters whose mouths follow the voice |
+| check that it was understood | a film that stops and asks, "Teach it back", a quiz and homework |
+| try it yourself | simulations with sliders: water, wind, ink, birds, a heart, a tsunami |
+| keep it | one file that plays offline, an MP4, a phone video or a comic page |
 
 ## Why a video made of code
 
@@ -45,7 +64,10 @@ They are drawn by code, and your own browser moves the mouth with the sound of t
 
 ## What it does
 
-### Make a video
+Press a line to open it.
+
+<details>
+<summary><strong>Make a video</strong></summary>
 
 - **Start from anything:** type a topic, say it out loud, or use a photo or PDF of a page.
 - **One video, 11 languages:** switch a finished video to English, Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi or Odia in about 10 seconds. The scenes stay; the words on screen, the voice and the captions change.
@@ -56,7 +78,10 @@ They are drawn by code, and your own browser moves the mouth with the sound of t
 - **A presenter:** Tara, Kabir, Gajju the elephant, Mithu the parrot or Bittu the robot stands beside the film and says it, in any of its languages. They are drawn by code ([`avatar.js`](web/avatar.js)), and your browser measures the voice to move the mouth. With the expressive voice, the face shows the feeling of each sentence too, except in a film saved as one file. No real person, no video model, no extra cost. [Meet Mithu](https://code2video-inky.vercel.app/video.html?sample=bees&presenter=mithu).
 - **Science figures:** a science look, 30 drawings of cells, organs and molecules made for this project, and motion for them: a camera that zooms into a part, flowing particles, shapes that change into each other and cut-aways.
 
-### Take it with you
+</details>
+
+<details>
+<summary><strong>Take it with you</strong></summary>
 
 All of this is made by your own browser, and nothing is asked of Sarvam.
 
@@ -64,7 +89,10 @@ All of this is made by your own browser, and nothing is asked of Sarvam.
 - **MP4** ([`download.js`](web/download.js)): wide, or upright for phones, with voice and captions in one language or two. In Chrome and Edge for now.
 - **Comic page** ([`comic.js`](web/comic.js)): every scene and its words on a sheet of A4, to print for a class. In Chrome and Edge for now.
 
-### Learn with it
+</details>
+
+<details>
+<summary><strong>Learn with it</strong></summary>
 
 - **Two languages at once:** the same sentence in a second language under the captions, so a class can hear Kannada and read English ([`study.js`](web/study.js)).
 - **Press a word, hear it:** the script lights up word by word, and any word can be pressed to hear the film from there. If it is too fast, play it at three quarters or half of the speed.
@@ -73,24 +101,35 @@ All of this is made by your own browser, and nothing is asked of Sarvam.
 - **Play the video:** a [playable video](https://code2video-inky.vercel.app/play) stops by itself and asks what happens next. The picture opens into the live simulation, you guess and move one slider, and the film goes on from the same place. A question is only asked if Self Review proved its answer on your device. In the first one, about the heart, Sarvam's models made the script, the voice and the first scene; the other four pictures were redrawn by hand.
 - **Ask the teacher:** on the same page, press a button and the film waits while you talk aloud with a voice agent on Sarvam Voice Agents. It answers by voice in any of the 11 languages, and you can interrupt it.
 
-### Change it while it plays
+</details>
+
+<details>
+<summary><strong>Change it while it plays</strong></summary>
 
 - **By words:** on the [home page](https://code2video-inky.vercel.app) say or type a change. Sarvam 105B only picks from fixed lists ([`remix.js`](web/remix.js)); the code that runs is ours. A changed film can be shared as a link.
 - **By hand:** pull the picture back to see its code, and drag any underlined number.
 
-### A voice that acts
+</details>
+
+<details>
+<summary><strong>A voice that acts</strong></summary>
 
 - **Acting:** the Director marks how each sentence should feel, and Sarvam's latest TTS model (early preview) acts it. The voice shows only where the server has access to that model.
 - **A picture that feels the voice:** the page measures the recording and moves the picture with it. A frightened line dims it and moves in, a shout shakes it. It stays still for people who ask for less motion.
 - **It listens to itself:** a whisper or a shout that does not measure like one is recorded once more, and the better take stays.
 - **Voice Lab:** [one line in 8 feelings and 11 languages](https://code2video-inky.vercel.app/voices), with measurements. In its [listening game](https://code2video-inky.vercel.app/voices#game) real listeners choose the feeling they hear, and the answers are counted.
 
-### More than video
+</details>
+
+<details>
+<summary><strong>More than video</strong></summary>
 
 - **Ask, predict, try:** in the [Simulation Lab](https://code2video-inky.vercel.app/simulations) a question becomes a simulation with sliders, meters and three experiments. Sarvam 105B plans it and GLM on Token Factory writes it as code. Self Review then runs every experiment and checks that the meter really goes the way the answer says. An experiment that does not is sent back, or left out.
 - **Simulations to touch:** a live water tank, wind tunnel, ink and a murmuration of birds in three dimensions, worked out on your own device. A finger moves them, or a voice clip does: its loudness, pitch and breath are the numbers that push them.
 - **3D product films:** on the [3D showcase](https://code2video-inky.vercel.app/showcase) you describe a product and GLM on Token Factory writes it as data: shapes, colours and finishes, never code. It turns in studio light and is saved as an MP4. You can also open your own `.glb` model, which stays on your device.
 - **Talking ads:** Sarvam 105B writes a short ad, Bulbul v4 Flash speaks it in any of 11 languages, and the camera goes to each part as the voice names it. An ad may only use what the name, tagline, details and description say; a check in code sends back new numbers, prices, and the common words for awards, guarantees, cures and big brands.
+
+</details>
 
 ## Eleven Sarvam products, each with a job
 
