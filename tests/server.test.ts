@@ -8,6 +8,7 @@ import { checkCode } from '../src/coder.ts'
 import { normaliseStoryboard } from '../src/director.ts'
 import { ART_STYLES } from '../src/looks.ts'
 import { once } from 'node:events'
+import { readFile } from 'node:fs/promises'
 
 test('API validates inputs before calling providers', async () => {
   const r = await handleApi('/api/plan', { topic: 'no', language: 'te-IN' }, {})
@@ -238,4 +239,10 @@ test('a slow response body is inside the call time limit', async () => {
   } finally {
     globalThis.setTimeout = realTimer
   }
+})
+
+test('the live site lets browsers keep fonts and libraries, but asks again for our own code', async () => {
+  const { headers } = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'))
+  const cached = headers.filter((rule: any) => rule.headers.some(({ key }: any) => key === 'Cache-Control')).map((rule: any) => rule.source)
+  assert.deepEqual(cached, ['/fonts/(.*)', '/vendor/(.*)'])
 })
