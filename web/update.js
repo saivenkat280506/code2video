@@ -54,15 +54,22 @@ function draw(time) {
   })
   // The speaker is drawn last, in front of its friends.
   for (const i of buttons.map((_, i) => i).sort((a, b) => forward[a] - forward[b])) {
-    // Each has its own clock, or they would all blink at once.
-    const pose = poseOf(undefined, still ? 0 : time / 1000 + i * 7.3, { still })
-    if (i === speaker) {
-      const voice = poseOf(now.track, heard(), { still })
-      Object.assign(pose, { open: voice.open, shape: voice.shape, nod: voice.nod, glance: 0 })
-    } else if (speaker >= 0) pose.mood = 'happy'
+    // Each has its own clock, or they would all blink at once. While one speaks, its friends smile.
+    const pose =
+      i === speaker
+        ? poseOf(now.track, heard(), { still })
+        : poseOf(undefined, still ? 0 : time / 1000 + i * 7.3, { still, greet: hello(i, time), ...(speaker >= 0 && { mood: 'happy' }) })
     const big = size * (1 + forward[i] * 0.098)
     drawAvatar(pen, AVATARS[order[i]].id, pose, { x: cell * (i + 0.5) - spare - big / 2, y: height - big, size: big })
   }
+}
+
+/** When they were first seen. They wave one after the other, once. */
+let met
+function hello(i, time) {
+  met ??= time
+  const since = (time - met) / 1000 - 0.5 - i * 0.28
+  return since >= 0 && since < 1.3 ? since : undefined
 }
 
 function tick(time) {

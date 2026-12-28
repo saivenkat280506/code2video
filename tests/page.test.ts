@@ -74,12 +74,12 @@ test('teach it back sits above lesson pack and only loads on the interactive vid
   assert.match(html, /<textarea id="teach-answer"[^>]*minlength="15"[^>]*maxlength="1500"/)
   assert.match(app, /if \(!demoMode && !hero && !filmed && !host\)\s*import\('\.\/teach\.js'\)/)
 })
-test('a New update note at the top has a Click here button that jumps to Teach it back Start', async () => {
+test('a quiet line under the title has a button that jumps to Teach it back', async () => {
   const html = await readFile(new URL('video.html', web), 'utf8')
   const teach = await readFile(new URL('teach.js', web), 'utf8')
   const note = html.indexOf('id="new-update"')
-  assert.ok(note !== -1 && note < html.indexOf('id="screen"'))
-  assert.match(html, /<section id="new-update"[^>]*hidden[^>]*>\s*<p class="new-update-kicker">New update<\/p>\s*<h2 id="new-update-title"[^>]*>Teach it back<\/h2>\s*<button id="new-update-go"[^>]*>Click here<\/button>/)
+  assert.ok(note > html.indexOf('id="title-row"') && note < html.indexOf('<section id="teach"'))
+  assert.match(html, /<section id="new-update"[^>]*hidden[^>]*>\s*<h2 id="new-update-title"[^>]*>[^<]+<\/h2>\s*<button id="new-update-go"[^>]*>Teach it back<\/button>/)
   assert.match(teach, /updateLabel\.hidden = !available/)
   assert.match(teach, /updateGo\.addEventListener\('click'/)
   assert.match(teach, /target\.scrollIntoView\(/)
@@ -106,7 +106,14 @@ test('the home picture can be pulled back to show the code that is running, by h
   assert.match(html, /<input id="xray-cut"[^>]*type="range"[^>]*aria-label="[^"]+"/)
   // The code comes from the player, at the picture's own time, so it is right in every language.
   assert.match(app, /code2video: 'state', added: scene\.added \?\? \[\], code: scene\.code\.animation, scene: video\.scenes\.indexOf\(scene\), at: pictureTime\(scene, local\)/)
-  assert.equal([...html.matchAll(/<li><a [^>]*><img src="\/images\/new\//g)].length, 4)
+})
+test('what is new is a list of days, newest first, and each day has links with words', async () => {
+  const html = await readFile(new URL('index.html', web), 'utf8')
+  const news = html.slice(html.indexOf('<section class="news"'), html.indexOf('id="watch-title"'))
+  const days = [...news.matchAll(/<li class="news-day">\s*<h3><time datetime="([\d-]+)">[\s\S]*?<\/h3>([\s\S]*?)<\/ul>/g)]
+  assert.ok(days.length >= 4)
+  assert.deepEqual(days.map((day) => day[1]), days.map((day) => day[1]).sort().reverse())
+  for (const [, day, list] of days) assert.ok([...list.matchAll(/<li><a href="[^"]+">(?:<strong>)?[^<]+/g)].length >= 2, day)
 })
 test('how it works shows what the steps really made, with a mistake that was caught', async () => {
   const html = await readFile(new URL('index.html', web), 'utf8')
@@ -168,7 +175,7 @@ test('a slider that shares its label with an <output> has a name and a spoken va
   }
 })
 /** The pages a search engine may list: their files, and their addresses on the site. */
-const PAGES = { 'index.html': '/', 'video.html': '/video.html', 'demo/index.html': '/demo', 'play/index.html': '/play', 'voices/index.html': '/voices', 'simulations/index.html': '/simulations', 'showcase/index.html': '/showcase', 'harness.html': '/harness.html' }
+const PAGES = { 'index.html': '/', 'video.html': '/video.html', 'demo/index.html': '/demo', 'play/index.html': '/play', 'duet/index.html': '/duet', 'voices/index.html': '/voices', 'simulations/index.html': '/simulations', 'showcase/index.html': '/showcase', 'harness.html': '/harness.html' }
 const SITE = 'https://code2video-inky.vercel.app'
 test('the sitemap lists every page once, and robots.txt points at it', async () => {
   const map = await readFile(new URL('sitemap.xml', web), 'utf8')
@@ -225,7 +232,7 @@ test('the big update comes first on the home page: five presenters that speak, p
   const section = html.slice(start, html.indexOf('</section>', start))
   assert.ok(start !== -1 && start < html.indexOf('id="headline"'))
   const links = new Set([...section.matchAll(/href="([^"]+)"/g)].map((m) => m[1].replaceAll('&amp;', '&')))
-  for (const link of ['/video.html?sample=bees&presenter=mithu', '/video.html?sample=bees&save=1', '/tour.mp4', '/simulations', '/play', '/demo']) assert.ok(links.has(link), link)
+  for (const link of ['/duet', '/video.html?sample=bees&presenter=mithu', '/tour.mp4', '/simulations', '/play', '/demo']) assert.ok(links.has(link), link)
   // Each presenter has a language of its own, and its recording and words are there.
   const cast = [...section.matchAll(/<button type="button" data-presenter="(\w+)" data-lang="(\w+)"[^>]*aria-label="[^"]+"/g)]
   assert.deepEqual(cast.map((m) => m[1]).sort(), ['bittu', 'gajju', 'kabir', 'mithu', 'tara'])

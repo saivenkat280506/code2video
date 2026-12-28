@@ -56,13 +56,13 @@ else if (location.hash === '#video') location.replace('/video.html')
       <div class="up-tiles">
         <a class="up-sims" href="/simulations"><span class="up-slices" aria-hidden="true"><i><img src="/images/update/water.jpg" width="800" height="416" alt=""></i><i><img src="/images/update/wind.jpg" width="800" height="416" alt=""></i><i><img src="/images/update/birds.jpg" width="800" height="416" alt=""></i></span><strong>Simulations you can touch</strong></a>
         <a class="up-look" href="/demo"><span class="up-wipe" aria-hidden="true"><img src="/images/update/look-before.jpg" width="800" height="500" alt=""><img src="/images/update/look-after.jpg" width="800" height="500" alt=""><i></i><small>now</small><small>25 December</small></span><strong>A new look on every page</strong></a>
-        <a class="up-keep" href="/video.html?sample=bees&amp;save=1"><span class="up-copies" aria-hidden="true"><i></i><i></i></span><strong>One file, or a phone video</strong></a>
+        <a class="up-duet" href="/duet"><span aria-hidden="true"><img src="/images/update/duet.jpg" width="800" height="338" alt=""></span><strong>One film in two voices</strong></a>
       </div>
       <aside class="up-note" aria-labelledby="note-title">
         <h3 id="note-title">To the Sarvam team</h3>
         <p>Thank you for looking again. Code2Video helps students learn in the language they think in. This week it got presenters, simulations you can touch, and a new look. If you have two minutes, please try these:</p>
         <ol>
-          <li><a href="/video.html?sample=bees&amp;presenter=mithu">Let Mithu tell a film</a></li>
+          <li><a href="/duet">Hear one film in two voices</a></li>
           <li><a href="/play">Guess what the heart does</a></li>
           <li><a href="/simulations">Push the ball in the water</a></li>
         </ol>
@@ -127,38 +127,59 @@ else if (location.hash === '#video') location.replace('/video.html')
     </section>
   </div>
 
-    <!-- What is new, newest first. A new update goes in as the first item of the list; the last one then moves down into "Earlier updates". List only what works on the live site. -->
+    <!-- What is new, by day, newest first. A new update goes in as the first line of its day; whole days then move down into "Earlier updates". List only what works on the live site. -->
     <section class="news" aria-labelledby="news-title">
       <h2 id="news-title">New on Code2Video</h2>
       <ol class="news-list">
-        <li><a href="/video.html?sample=bees&amp;presenter=mithu"><img src="/images/new/presenter.jpg" width="960" height="540" alt="Mithu, a green parrot, stands beside the bees film with an open beak, and the captions are on a desk under it"><span><time datetime="2026-12-28">28 December</time><strong>Someone to tell it</strong><span class="about">Choose Mithu the parrot, Bittu the robot or three more. They stand beside the film and speak it, in all its languages.</span></span></a></li>
-        <li><a href="/video.html?sample=bees&amp;save=1"><img src="/images/new/one-file.jpg" width="960" height="540" alt="The bees film in Telugu with English under it, playing from a saved file, with buttons for 11 languages"><span><time datetime="2026-12-28">28 December</time><strong>The whole film in one file</strong><span class="about">Save it with all its languages. It opens in a browser without internet, and you can still change the language.</span></span></a></li>
-        <li><a href="/video.html?sample=bees&amp;lang=kn&amp;second=en&amp;save=1"><img src="/images/new/for-phones.jpg" width="960" height="540" alt="Three tall pictures of the bees film for phones, with large captions in Kannada and English"><span><time datetime="2026-12-28">28 December</time><strong>A video in the shape of a phone</strong><span class="about">For WhatsApp Status, Reels and Shorts: an upright MP4 with large captions, in one language or two.</span></span></a></li>
-        <li><a href="/video.html?sample=bees&amp;lang=kn&amp;second=en"><img src="/images/new/second.jpg" width="960" height="540" alt="The bees film with a Kannada caption and the same sentence in English under it"><span><time datetime="2026-12-28">28 December</time><strong>Two languages at once</strong><span class="about">Hear a video in Kannada and read it in English under the caption, or choose any two of the languages it has.</span></span></a></li>
+        <li class="news-day">
+          <h3><time datetime="2026-12-28"><b>28</b> December</time></h3>
+          <ul>
+            <li><a href="/duet"><strong>Two voices</strong><span>Kabir says it in Tamil, and Tara says it in English. Two presenters tell one film in any two of 11 languages.</span></a></li>
+            <li><a href="/video.html?sample=bees&amp;presenter=mithu"><strong>Someone to tell it</strong><span>Choose Mithu the parrot, Bittu the robot or three more. They stand beside the film and speak it, in all its languages.</span></a></li>
+            <li><a href="/video.html?sample=bees&amp;save=1"><strong>The whole film in one file</strong><span>Save it with all its languages. It opens in a browser without internet, and you can still change the language.</span></a></li>
+            <li><a href="/video.html?sample=bees&amp;lang=kn&amp;second=en&amp;save=1"><strong>A video in the shape of a phone</strong><span>For WhatsApp Status, Reels and Shorts: an upright MP4 with large captions, in one language or two.</span></a></li>
+            <li><a href="/video.html?sample=bees&amp;lang=kn&amp;second=en"><strong>Two languages at once</strong><span>Hear a video in Kannada and read it in English under the caption, or choose any two of the languages it has.</span></a></li>
+            <li><a href="/video.html?sample=bees&amp;lang=hi&amp;second=en&amp;comic=1"><strong>A comic page</strong><span>A video on one sheet of paper, to print for a class without internet.</span></a></li>
+            <li><a href="/video.html?sample=bees&amp;lang=hi"><strong>Slower, please</strong><span>Play any film at three quarters or half of the speed.</span></a></li>
+            <li><a href="/video.html?sample=bees&amp;lang=hi"><strong>Press a word</strong><span>The film goes on from that word of the script.</span></a></li>
+            <li><a href="#tell"><strong>Tell the film what to change</strong><span>Ask in any of 11 languages, and share your version by link.</span></a></li>
+          </ul>
+        </li>
+        <li class="news-day">
+          <h3><time datetime="2026-12-27"><b>27</b> December</time></h3>
+          <ul>
+            <li><a href="#xray"><strong>The code under the picture</strong><span>Pull the picture back and drag a number while the video plays.</span></a></li>
+            <li><a href="/video.html?sample=bees"><strong>Teach it back</strong><span>Explain a video in your own words and see what you missed.</span></a></li>
+          </ul>
+        </li>
       </ol>
       <details class="news-more"><summary>Earlier updates</summary>
-        <ul>
-          <li><time datetime="2026-12-28">28 December</time><a href="/video.html?sample=bees&amp;lang=hi&amp;second=en&amp;comic=1">A video on one sheet of paper, to print for a class without internet</a></li>
-          <li><time datetime="2026-12-28">28 December</time><a href="/video.html?sample=bees&amp;lang=hi">Too fast? Play any film at three quarters or half of the speed</a></li>
-          <li><time datetime="2026-12-28">28 December</time><a href="/video.html?sample=bees&amp;lang=hi">Press a word in the script, and the film goes on from there</a></li>
-          <li><time datetime="2026-12-28">28 December</time><a href="#tell">Tell the film what to change, in any of 11 languages, and share your version by link</a></li>
-          <li><time datetime="2026-12-27">27 December</time><a href="#xray">Change a video while it plays: pull the picture back and drag a number in its code</a></li>
-          <li><time datetime="2026-12-27">27 December</time><a href="/video.html?sample=bees">Teach it back: explain a video in your own words and see what you missed</a></li>
-          <li><time datetime="2026-12-26">26 December</time><a href="/video.html?sample=bees&amp;lesson=1">Lesson pack: a lesson plan, a quiz and homework from any video</a></li>
-          <li><time datetime="2026-12-26">26 December</time><a href="/play">Interrupt the heart film and ask the teacher aloud, in 11 languages</a></li>
-          <li><time datetime="2026-12-26">26 December</time><a href="/showcase?open=watch&amp;ad=hi">Products that sell themselves: talking ads in 11 languages</a></li>
-          <li><time datetime="2026-12-26">26 December</time><a href="/play">A video you can play with: it stops and asks what happens next</a></li>
-          <li><time datetime="2026-12-26">26 December</time><a href="/showcase">3D product films: describe a product and it turns in studio light</a></li>
-          <li><time datetime="2026-12-26">26 December</time><a href="/simulations#water">A water tank in real 3D</a></li>
-          <li><time datetime="2026-12-26">26 December</time><a href="/video.html">Science videos: 30 drawings of cells and organs, and a camera that zooms in</a></li>
-          <li><time datetime="2026-12-26">26 December</time><a href="/simulations?open=heart">Two new simulations: a beating heart and a tsunami</a></li>
-          <li><time datetime="2026-12-26">26 December</time><a href="/simulations#wind">Wind tunnel: a ball, a wing, a car and a truck in the wind</a></li>
-          <li><time datetime="2026-12-25">25 December</time><a href="/simulations">Ask a question, get a simulation you can change</a></li>
-          <li><time datetime="2026-12-25">25 December</time><a href="/voices#game">A listening game: can you hear the feeling?</a></li>
-          <li><time datetime="2026-12-25">25 December</time><a href="/demo?video=seed-story">A story whose picture follows the voice</a></li>
-          <li><time datetime="2026-12-25">25 December</time><a href="/demo">Change a video's language while it plays</a></li>
-          <li><time datetime="2026-12-25">25 December</time><a href="/voices">Voice Lab: eight feelings in 11 languages</a></li>
-        </ul>
+        <ol class="news-list">
+        <li class="news-day">
+          <h3><time datetime="2026-12-26"><b>26</b> December</time></h3>
+          <ul>
+            <li><a href="/video.html?sample=bees&amp;lesson=1">Lesson pack: a lesson plan, a quiz and homework from any video</a></li>
+            <li><a href="/play">Interrupt the heart film and ask the teacher aloud, in 11 languages</a></li>
+            <li><a href="/showcase?open=watch&amp;ad=hi">Products that sell themselves: talking ads in 11 languages</a></li>
+            <li><a href="/play">A video you can play with: it stops and asks what happens next</a></li>
+            <li><a href="/showcase">3D product films: describe a product and it turns in studio light</a></li>
+            <li><a href="/simulations#water">A water tank in real 3D</a></li>
+            <li><a href="/video.html">Science videos: 30 drawings of cells and organs, and a camera that zooms in</a></li>
+            <li><a href="/simulations?open=heart">Two new simulations: a beating heart and a tsunami</a></li>
+            <li><a href="/simulations#wind">Wind tunnel: a ball, a wing, a car and a truck in the wind</a></li>
+          </ul>
+        </li>
+        <li class="news-day">
+          <h3><time datetime="2026-12-25"><b>25</b> December</time></h3>
+          <ul>
+            <li><a href="/simulations">Ask a question, get a simulation you can change</a></li>
+            <li><a href="/voices#game">A listening game: can you hear the feeling?</a></li>
+            <li><a href="/demo?video=seed-story">A story whose picture follows the voice</a></li>
+            <li><a href="/demo">Change a video's language while it plays</a></li>
+            <li><a href="/voices">Voice Lab: eight feelings in 11 languages</a></li>
+          </ul>
+        </li>
+        </ol>
       </details>
     </section>
 
