@@ -246,3 +246,11 @@ test('the live site lets browsers keep fonts and libraries, but asks again for o
   const cached = headers.filter((rule: any) => rule.headers.some(({ key }: any) => key === 'Cache-Control')).map((rule: any) => rule.source)
   assert.deepEqual(cached, ['/fonts/(.*)', '/vendor/(.*)'])
 })
+test('.env.example names every setting that the public site reads', async () => {
+  const api = await readFile(new URL('../api/[step].ts', import.meta.url), 'utf8')
+  const example = await readFile(new URL('../.env.example', import.meta.url), 'utf8')
+  const read = [...api.matchAll(/process\.env\.([A-Z_]+)|positive\('([A-Z_]+)'/g)].map((x) => x[1] ?? x[2])
+  // VERCEL_ENV is set by Vercel, and the UPSTASH names are the store's other spelling of the KV ones.
+  const missing = [...new Set(read)].filter((name) => name !== 'VERCEL_ENV' && !name.startsWith('UPSTASH_') && !new RegExp(`^${name}=`, 'm').test(example))
+  assert.deepEqual(missing, [])
+})
