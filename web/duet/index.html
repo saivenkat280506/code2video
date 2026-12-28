@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two voices: one film in two languages</title>
+<meta name="description" content="Two presenters tell one film together, sentence by sentence, in any two of 11 Indian languages.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Two voices: one film in two languages">
+<meta property="og:description" content="Two presenters tell one film together, sentence by sentence, in any two of 11 Indian languages.">
+<meta property="og:url" content="https://code2video-inky.vercel.app/duet">
+<meta property="og:image" content="https://code2video-inky.vercel.app/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://code2video-inky.vercel.app/duet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23161616'/%3E%3Cpath d='M12 10 7 16l5 6M20 10l5 6-5 6' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/duet.css">
+</head>
+<body class="duet">
+<script src="/site-shell.js"></script>
+<main>
+  <div class="halves" aria-hidden="true"></div>
+  <div class="intro">
+    <h1><span>Two</span> <span>voices</span></h1>
+    <p id="line"><span>Kabir says it in Tamil.</span> <span>Tara says it in English.</span></p>
+  </div>
+
+  <section class="show" id="show" aria-label="The film">
+    <div class="stage" id="stage">
+      <canvas id="room" aria-hidden="true"></canvas>
+      <div class="picture" id="picture"><div id="frames"></div></div>
+      <canvas id="people" role="img" aria-label="The two presenters"></canvas>
+      <p class="sign" data-side="0"><b></b><span></span></p>
+      <p class="sign" data-side="1"><b></b><span></span></p>
+      <button id="big" type="button" aria-label="Play the film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2Z"/></svg></button>
+      <div class="notice" id="notice"><p id="status" role="status">Getting both voices ready.</p><button id="again" type="button" hidden>Try again</button></div>
+    </div>
+    <div class="caption" id="caption"><p id="said"></p><p id="same"></p></div>
+  </section>
+
+  <div class="bar" id="bar">
+    <button id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.5v15l12.5-7.5z"/><path class="i-pause" d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg></button>
+    <div id="scenes" class="scenes" role="group" aria-label="Scenes"></div>
+    <output id="time" aria-label="Time">0:00</output>
+    <button id="speed" type="button" aria-label="Speed: normal">1x</button>
+  </div>
+
+  <div class="voices" role="group" aria-label="The two voices">
+    <fieldset data-side="0">
+      <legend>First voice</legend>
+      <label class="tongue"><span class="unseen">Language of the first voice</span><select id="a"></select></label>
+      <div class="people" role="group" aria-label="Presenter of the first voice"></div>
+    </fieldset>
+    <button id="swap" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h14m-4-4 4 4-4 4M20 15.5H6m4-4-4 4 4 4"/></svg><span>Swap</span></button>
+    <fieldset data-side="1">
+      <legend>Second voice</legend>
+      <label class="tongue"><span class="unseen">Language of the second voice</span><select id="b"></select></label>
+      <div class="people" role="group" aria-label="Presenter of the second voice"></div>
+    </fieldset>
+  </div>
+
+  <div class="more">
+    <div class="films" role="group" aria-labelledby="film-label">
+      <h2 id="film-label">Film</h2>
+      <button type="button" data-film="bees"><img src="/samples/thumbs/bees.jpg" alt="" width="640" height="360"><span>How Bees Make Honey</span></button>
+      <button type="button" data-film="seed-story"><img src="/samples/thumbs/seed-story.jpg" alt="" width="640" height="360"><span>The Little Seed and the Dark</span></button>
+    </div>
+    <div class="why">
+      <p>Someone learning a language, or a family that speaks two, hears each sentence in both and sees what it means.</p>
+      <button id="copy" type="button">Copy link</button><span id="copied" role="status"></span>
+      <p class="note">AI-generated voices. The presenters are drawn by code. Written by AI, so check facts before you rely on them.</p>
+    </div>
+  </div>
+</main>
+<script type="module" src="/duet.js"></script>
+</body>
+</html>

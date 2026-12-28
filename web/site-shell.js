@@ -11,6 +11,7 @@
     home: '<path d="M4 10.8 12 4l8 6.8V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19zM9.5 20.5V14h5v6.5"/>',
     demos: '<rect x="3.5" y="5" width="17" height="14" rx="3.5"/><path d="m10.3 9.3 4.4 2.7-4.4 2.7z"/>',
     play: '<path d="M9.5 4.5v9.2M9.5 7a2 2 0 0 1 4 0v4.2l4.2.9a2 2 0 0 1 1.6 2.2l-.5 3.4a3 3 0 0 1-3 2.6h-3.4a3 3 0 0 1-2.4-1.2L5.5 13.5a1.5 1.5 0 0 1 2.3-1.8l1.7 1.7"/>',
+    duet: '<path d="M4 5.5h7.5A1.5 1.5 0 0 1 13 7v4a1.5 1.5 0 0 1-1.5 1.5H8L5 15v-2.5H4A1.5 1.5 0 0 1 2.5 11V7A1.5 1.5 0 0 1 4 5.5ZM16 9.5h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-1V19l-3-2.5h-3.5A1.5 1.5 0 0 1 11 15"/>',
     voice: '<path d="M4 10v4M8 6.5v11M12 3.5v17M16 7.5v9M20 10v4"/>',
     waves: '<path d="M3 8.5c3-3 6-3 9 0s6 3 9 0M3 15.5c3-3 6-3 9 0s6 3 9 0"/>',
     cube: '<path d="m12 3.5 7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7zM4.5 7.7 12 12l7.5-4.3M12 12v8.5"/>',
@@ -22,7 +23,7 @@
   const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`
   // "How it works" is a part of the home page, so it is never the current page.
   const GROUPS = [
-    ['', [['/', 'home', 'Home'], ['/demo', 'demos', 'Demos'], ['/play', 'play', 'Playable video']]],
+    ['', [['/', 'home', 'Home'], ['/demo', 'demos', 'Demos'], ['/play', 'play', 'Playable video'], ['/duet', 'duet', 'Two voices']]],
     ['Labs', [['/voices', 'voice', 'Voice Lab'], ['/simulations', 'waves', 'Simulations'], ['/showcase', 'cube', '3D showcase']]],
     ['About', [['/#how', 'how', 'How it works'], ['https://github.com/saivenkat280506/code2video', 'source', 'GitHub']]],
   ]
