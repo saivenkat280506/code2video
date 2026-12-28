@@ -349,6 +349,10 @@ const HINT = 'Ask in any of 11 languages. The new code lights up in pink.'
 const say = (text) => ($('tell-says').textContent = text)
 function offer() {
   $('tell-text').placeholder = EXAMPLES[film]
+  $('tell-undo').hidden = $('tell-share').hidden = isEmpty(remix)
+  // The same film keeps its buttons, so that the keyboard stays where it is.
+  if ($('tell-ideas').dataset.film === film) return
+  $('tell-ideas').dataset.film = film
   $('tell-ideas').replaceChildren(
     ...IDEAS[film].map((text) => {
       const button = document.createElement('button')
@@ -358,7 +362,6 @@ function offer() {
       return button
     }),
   )
-  $('tell-undo').hidden = $('tell-share').hidden = isEmpty(remix)
 }
 function change(direction) {
   remix = addChanges(film, remix, direction)
@@ -397,7 +400,11 @@ $('tell').addEventListener('submit', (event) => {
   event.preventDefault()
   direct($('tell-text').value.trim())
 })
-$('tell-undo').addEventListener('click', () => change({ undo: ['all'] }))
+$('tell-undo').addEventListener('click', () => {
+  change({ undo: ['all'] })
+  // This button goes away, and the keyboard goes on from the ready changes.
+  $('tell-ideas').firstChild?.focus({ preventScroll: true })
+})
 $('tell-share').addEventListener('click', async () => {
   const url = `${location.origin}/?remix=${encodeURIComponent(toCode(film, remix))}`
   try {

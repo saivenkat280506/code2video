@@ -208,10 +208,17 @@ export function setupLesson({ current }) {
     sync()
   }
 
+  /** The button that was pressed has gone, so the keyboard goes on from the pack. */
+  function arrive() {
+    if (!lesson || document.activeElement !== document.body) return
+    pack.tabIndex = -1
+    pack.focus({ preventScroll: true })
+  }
+
   start.onclick = async () => {
     const source = current()
     if (working || !can(source)) return
-    if (source.ready) return openReady(source)
+    if (source.ready) return openReady(source).then(arrive)
     const mine = ++round
     const until = Date.now() + LIMIT_MS
     working = true
@@ -245,6 +252,7 @@ export function setupLesson({ current }) {
           lesson = got
           sync()
           say('')
+          arrive()
           return
         }
         if (seen.status === 200 && seen.body?.status === 'pending') {
