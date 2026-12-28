@@ -25,6 +25,8 @@ An MP4 is finished the moment it is saved. A film made of code can still change.
 | **The whole film in one small file.** The bees film is 0.8 MB in Kannada, 6.4 MB with all 11. It opens in a browser without internet, and still changes its language. [Watch, 29 seconds](https://code2video-inky.vercel.app/one-file.mp4) | **Made again in the shape of a phone.** For WhatsApp Status, Reels and Shorts, with large captions in two languages. [Watch, 28 seconds](https://code2video-inky.vercel.app/for-phones.mp4) |
 | [![The bees film with huge purple bees and the new lines of code in pink](web/images/new/tell.jpg)](https://code2video-inky.vercel.app/tell-the-film.mp4) | [![A Kannada caption with the same sentence in English under it](web/images/new/second.jpg)](https://code2video-inky.vercel.app/video.html?sample=bees&lang=kn&second=en) |
 | **Tell the film what to change.** Say “make the bee purple” in any of 11 languages, and it changes while it plays. [Watch, 49 seconds](https://code2video-inky.vercel.app/tell-the-film.mp4) | **Hear one language, read another.** The voice in Kannada and the same sentence in English, or any two of 11. [Try it](https://code2video-inky.vercel.app/video.html?sample=bees&lang=kn&second=en) |
+| [![Mithu, a green parrot, stands beside the bees film and speaks](web/images/new/presenter.jpg)](https://code2video-inky.vercel.app/presenter.mp4) | [![Two printed pages of the bees film, in Hindi and in Kannada](web/images/new/comic.jpg)](https://code2video-inky.vercel.app/video.html?sample=bees&lang=hi&second=en&comic=1) |
+| **Someone to tell it.** Five presenters drawn by code. The mouth follows the voice, in every language of the film. [Watch, 40 seconds](https://code2video-inky.vercel.app/presenter.mp4) | **The whole film on one sheet of paper.** Every scene and its words, to print for a class. [Try it](https://code2video-inky.vercel.app/video.html?sample=bees&lang=hi&second=en&comic=1) |
 
 ## What it does
 
@@ -36,6 +38,7 @@ An MP4 is finished the moment it is saved. A film made of code can still change.
 - **Reviews its own work:** Self Review plays each scene, finds mistakes and has them fixed.
 - **Change one thing:** type or say "Make scene 2 simpler", and only that scene is made again.
 - **Your look, your voice:** six art directions, and narration in your own voice if you agree to it.
+- **A presenter:** Tara, Kabir, Gajju the elephant, Mithu the parrot or Bittu the robot stands beside the film and says it, in any of its languages. They are drawn by code ([`avatar.js`](web/avatar.js)), and your browser measures the voice to move the mouth. With the expressive voice, the face shows the feeling of each sentence too, except in a film saved as one file. No real person, no video model, no extra cost. [Meet Mithu](https://code2video-inky.vercel.app/video.html?sample=bees&presenter=mithu).
 - **Science figures:** a science look, 30 drawings of cells, organs and molecules made for this project, and motion for them: a camera that zooms into a part, flowing particles, shapes that change into each other and cut-aways.
 
 ### Take it with you
@@ -93,18 +96,18 @@ All of this is made by your own browser, and nothing is asked of Sarvam.
 ## How it works
 
 ```mermaid
-flowchart LR
-  A[Topic, speech or page] --> B[Director]
-  B --> C[Script Check]
-  C --> D[Voice and captions]
-  B --> E[Illustrator]
-  D --> F[Scene Coder]
+flowchart TD
+  A["Topic, speech or a page"] --> B["Director: script and storyboard"]
+  B --> C["Script Check: sums and facts"]
+  C --> D["Voice and captions"]
+  B --> E["Illustrator: the drawings"]
+  D --> F["Scene Coder: each scene as code"]
   E --> F
-  F --> G[Self Review]
-  G -- fix it --> F
-  G --> H[Player]
-  H --> I[Translate]
-  H --> J[One file, MP4 or comic page]
+  F --> G["Self Review: plays it, finds mistakes"]
+  G -- "fix it" --> F
+  G --> H["Player, in your browser"]
+  H --> I["Another language, or one changed scene"]
+  H --> J["One file, MP4 or comic page"]
 ```
 
 Self Review looks for blank scenes, broken code, tiny or overlapping text, text that leaves the screen or is hidden behind shapes, pictures that are too small, labels that do not point at the part they name, and large numbers that the narration never says. Each scene gets up to three attempts. If Sarvam is busy, the page waits and tries again. If no attempt is good enough, a ready-made layout with the same drawings is used. Every scene shows its review log and its code.
@@ -125,6 +128,7 @@ Self Review looks for blank scenes, broken code, tiny or overlapping text, text 
 | Path | What is there |
 |---|---|
 | [`src`](src) | Every step above, and the local server |
+| [`avatar.js`](web/avatar.js) | The presenters: how they are drawn, and how the sound of the voice moves the mouth |
 | [`feel.js`](web/feel.js) | Measures the voice, moves the picture with it, and tells when a take missed its feeling |
 | [`simulate.ts`](src/simulate.ts), [`maker.js`](web/maker.js), [`sim-worker.js`](web/sim-worker.js) | A question becomes a tested simulation: the plan and the code, the page, and Self Review |
 | [`play.js`](web/play.js), [`play-spec.js`](web/play-spec.js), [`plays`](web/plays) | The playable video: the page, what one may contain, and the ready ones |
@@ -199,6 +203,7 @@ To run your own copy, deploy this repository to Vercel, add an Upstash Redis sto
 
 ## Known limits
 
+- A presenter's mouth follows how loud and how bright the voice sounds. It does not form each letter.
 - Self Review does not catch everything. Shapes can still leave the screen, and small labels can be wrong.
 - Scripts are written by AI. Check facts before you rely on them.
 - No native speaker has checked every language yet. Corrections are welcome.
