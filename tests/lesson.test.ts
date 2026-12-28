@@ -944,7 +944,7 @@ test('the page offers the lesson pack only where a video can be made, and never 
   const css = await readFile(new URL('style.css', web), 'utf8')
   // The section is hidden until the server says it has an agent, and its labels are exact.
   assert.match(html, /<section id="lesson" hidden[\s\S]*?<button id="lesson-start" type="button">Make a lesson pack<\/button>[\s\S]*?<div id="lesson-actions" hidden>\s*<button id="lesson-copy" type="button">Copy<\/button>\s*<button id="lesson-print" type="button">Print<\/button>/)
-  assert.ok(html.indexOf('id="languages"') < html.indexOf('id="lesson"') && html.indexOf('id="lesson"') < html.indexOf('id="title-row"'))
+  assert.ok(html.indexOf('id="languages"') < html.indexOf('id="lesson"') && html.indexOf('id="title-row"') < html.indexOf('id="languages"'))
   assert.match(html, /<pre id="lesson-print-text" hidden><\/pre>/)
   assert.deepEqual([...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((x) => x[1]), ['style.css'])
   // No agent words go into the page as markup.

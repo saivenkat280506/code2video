@@ -1,0 +1,47 @@
+/* The saved film's page. onefile.js puts this text into the file, so nothing here may load anything. */
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { background: #14131c; color: #ece9f5; font: 16px/1.5 system-ui, -apple-system, sans-serif; padding: 12px; }
+/* The picture is as large as the window allows, with room for the controls under it. */
+main { width: min(100%, max(480px, calc((100vh - 230px) * 16 / 9))); margin: 0 auto; }
+button, select { font: inherit; color: inherit; cursor: pointer; }
+button { border: 0; background: none; }
+button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #ffb000; outline-offset: 2px; }
+button svg { width: 24px; height: 24px; fill: currentColor; }
+#screen { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; container-type: inline-size; border-radius: 14px; }
+#screen:fullscreen { display: flex; align-items: center; justify-content: center; border-radius: 0; aspect-ratio: auto; }
+#frames { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
+#frames iframe { position: absolute; inset: 0; width: 1280px; height: 720px; border: 0; visibility: hidden; pointer-events: none; }
+#frames iframe.on { visibility: visible; }
+#caption { position: absolute; inset: auto 4% 3.2%; text-align: center; font-size: max(11px, 3.1cqw); font-weight: 650; line-height: 1.35; color: #fff; pointer-events: none; }
+#caption span { display: inline-block; background: rgb(8 16 30 / 0.86); padding: 0.25em 0.7em; border-radius: 0.4em; }
+#caption b { color: #ffb000; font-weight: inherit; }
+#caption small { display: block; margin-top: 0.3em; font-size: 0.74em; font-weight: 550; }
+#caption small span { color: #ffe2b0; }
+#big { position: absolute; inset: 0; margin: auto; width: clamp(56px, 16cqw, 88px); height: clamp(56px, 16cqw, 88px); border-radius: 50%; background: #ffb000; color: #14131c; display: grid; place-items: center; }
+#big svg { width: 52%; height: 52%; }
+#wait { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 6%; background: #000; }
+#strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 0; }
+#play, #full { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #2b2938; display: grid; place-items: center; }
+#play:disabled { opacity: 0.5; }
+.i-pause, .playing .i-play { display: none; }
+.playing .i-pause { display: block; }
+#clips { flex: 1; display: flex; gap: 4px; min-width: 0; }
+.clip { position: relative; height: 44px; min-width: 24px; padding: 0; border-radius: 8px; background: #2b2938; overflow: hidden; }
+.clip i { position: absolute; inset: 0; background: #ffb000; transform: scaleX(0); transform-origin: left; }
+#time { flex: none; font-variant-numeric: tabular-nums; min-width: 88px; }
+h1 { font-size: 22px; line-height: 1.35; margin: 4px 0 12px; overflow-wrap: anywhere; }
+#languages { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+#languages button { min-height: 44px; min-width: 44px; padding: 6px 16px; border-radius: 99px; border: 1px solid #454158; }
+#languages button[aria-pressed='true'] { background: #ece9f5; color: #14131c; border-color: #ece9f5; }
+#languages button[aria-busy='true'] { border-color: #ffb000; }
+#second { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+/* WebKit keeps its own small box unless the native look is taken off, so the arrow is drawn here. */
+#pick { -webkit-appearance: none; appearance: none; min-height: 44px; min-width: 120px; padding: 6px 36px 6px 14px; border-radius: 12px; border: 1px solid #454158; background: linear-gradient(45deg, transparent 50%, currentColor 50%) right 19px center / 5px 5px no-repeat, linear-gradient(-45deg, transparent 50%, currentColor 50%) right 14px center / 5px 5px no-repeat, #201e2b; }
+#about { color: #a7a2bb; font-size: 14px; }
+#about a { color: inherit; display: block; padding: 12px 0; }
+@media (max-width: 560px) {
+  #clips { order: -1; flex-basis: 100%; }
+  #full { margin-left: auto; }
+  #caption { font-size: max(11px, 3.5cqw); bottom: 1.5%; }
+}

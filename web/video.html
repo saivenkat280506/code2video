@@ -111,8 +111,10 @@ if (query.get('demo') === '1' && query.get('film') === '1') document.documentEle
     <div id="strip">
       <button id="play" disabled aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.5v15l12.5-7.5z"/><path class="i-pause" d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg></button>
       <div id="clips"></div>
+      <button id="speed" type="button" lang="en" aria-label="Speed: normal">1×</button>
       <output id="time">0:00</output>
     </div>
+    <div id="title-row"><h2 id="title"></h2></div>
     <section id="voices" hidden lang="en" aria-label="Voice of the video">
       <div id="voice-switch" class="choices" role="group" aria-label="Voice of the video">
         <button type="button" data-voice="natural">Natural voice</button>
@@ -168,7 +170,6 @@ if (query.get('demo') === '1' && query.get('film') === '1') document.documentEle
       </div>
       <div id="lesson-pack" hidden></div>
     </section>
-    <div id="title-row"><h2 id="title"></h2></div>
     <details id="checks" hidden lang="en">
       <summary></summary>
       <ul></ul>

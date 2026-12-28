@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { captionAt, cut, fileName, momentAt, pictures, wrap } from '../web/frame.js'
+import { PHONE, TURNS as turns, captionAt, cut, fileName, fit, momentAt, phoneCaptions, phoneTitle, pictures, wrap } from '../web/frame.js'
 import { mp4, webm } from '../web/mux.js'
 
 const FPS = 30
@@ -134,9 +134,35 @@ test('a caption too wide for the picture takes another line', () => {
     [2, [['cc', 0, 2]]],
   ])
 })
-test('every scene change of the player can be drawn on a canvas', async () => {
-  const app = await readFile(new URL('../web/app.js', import.meta.url), 'utf8')
-  const turns = new Function(`const percent = ${app.match(/const percent = (.*)/)![1]}\nreturn ${app.match(/const TURNS = (\{[\s\S]*?\n\})/)![1]}`)()
+/** Every letter half as wide as it is high. */
+const measure = (text: string, size: number) => (text.length * size) / 2
+
+test('a text shrinks until its rows, its height and its longest word all fit', () => {
+  const rules = { room: 100, from: 20, least: 10, leading: 1 }
+  assert.equal(fit(['abcd'], rules, measure).size, 20)
+  assert.equal(fit(['abcdefghijklmnop'], rules, measure).size, 12)
+  assert.equal(fit(['abcdefgh', 'abcdefgh'], { ...rules, count: 1 }, measure).size, 10)
+  assert.equal(fit(['abcdefgh', 'abcdefgh'], { ...rules, height: 30 }, measure).size, 14)
+})
+test('the title of a phone video stays in its zone, on three rows at most', () => {
+  for (const title of ['Bees', 'How the honey bee tells the others where the flowers are '.repeat(2)]) {
+    const { rows, line, top, size } = phoneTitle(title, measure)
+    assert.ok(rows.length <= 3 && size <= 104)
+    assert.ok(top >= PHONE.title.top && top + rows.length * line <= PHONE.title.bottom)
+    assert.ok(rows.every((row: any) => row.width <= PHONE.width - 2 * PHONE.margin))
+  }
+  assert.equal(phoneTitle('Bees', measure).size, 104)
+})
+test('the captions of a phone video stay large, and the second one takes the room that is left', () => {
+  const { first, second } = phoneCaptions(['one', 'two', 'three'], 'short words', measure)
+  assert.deepEqual([first.size, second!.size], [76, 46])
+  assert.equal(second!.top, first.top + first.rows.length * first.line + 36)
+  assert.equal(phoneCaptions(['a'.repeat(30)], undefined, measure).first.size, 62)
+  // The whole text of a scene, which is shown when its sentences cannot be matched.
+  const long = phoneCaptions(['one', 'two'], 'many words of a whole scene '.repeat(14), measure).second!
+  assert.ok(long.size < 46 && long.top + long.rows.length * long.line <= PHONE.caption.bottom)
+})
+test('every scene change of the player can be drawn on a canvas', () => {
   assert.deepEqual(cut(turns.paper(0.25), 1280, 720), { points: [[0, 540], [1280, 540], [1280, 720], [0, 720]] })
   assert.deepEqual(cut(turns.blueprint(0.25), 1280, 720), { points: [[0, 0], [320, 0], [320, 720], [0, 720]] })
   assert.deepEqual(cut(turns.poster(0.5), 1000, 100), { points: [[0, 0], [650, 0], [350, 100], [0, 100]] })

@@ -4,6 +4,7 @@ import { LANGUAGES, codeOf, fontCss } from './languages.js'
 import { join } from './sound.js'
 import { turn } from './knobs.js'
 import { applyRemix, cleanRemix, fromCode, touches } from './remix.js'
+import { TURN, TURNS } from './frame.js'
 import { feelOf, filterOf, moodAt, poseAt, transformOf } from './feel.js'
 import { checkLine, moodLine, pictureTime, relabel, reword, variantFile, variantOf, voiceDetail, voiceOf } from './versions.js'
 
@@ -761,6 +762,13 @@ function noteVoice() {
 addEventListener('code2video:own-voice', noteVoice)
 for (const radio of $('form').elements.voice) radio.addEventListener('change', noteVoice)
 
+/** A link such as ?sample=bees&save=1 goes to the buttons that save the film. */
+async function saveLink() {
+  if (demoMode || !params.get('sample') || params.get('save') !== '1') return
+  for (let n = 0; n < 100 && !(video && film?.shown); n++) await new Promise((resolve) => setTimeout(resolve, 100))
+  $('download').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' })
+}
+
 // download hook: a video file, made in this browser. Not in the picture on the home page or inside the harness app.
 let showDownload
 if (!hero && !filmed && !host)
@@ -768,10 +776,35 @@ if (!hero && !filmed && !host)
     showDownload = setupDownload({
       title: $('title'),
       current: () =>
-        video && film?.shown && { board: film.shown.board, symbols: film.shown.symbols, sound: film.shown.sound, feel: calm.matches ? undefined : video.feel, scenes: video.scenes, length: video.length, turn: video.turn, signal: run.signal },
+        video && film?.shown && { board: film.shown.board, symbols: film.shown.symbols, sound: film.shown.sound, feel: calm.matches ? undefined : video.feel, scenes: video.scenes, length: video.length, turn: video.turn, second: study?.second(), signal: run.signal },
       stageScript,
       loadFont,
       turn: TURN,
+    })
+    // onefile hook: the finished film as one .html file that plays offline.
+    import('./onefile.js').then(({ setupOneFile }) => {
+      const showVideo = showDownload
+      const showOneFile = setupOneFile({
+        box: $('download'),
+        current: () =>
+          video && film?.shown && { board: film.shown.board, symbols: film.shown.symbols, sound: film.shown.sound, scenes: video.scenes, length: video.length, second: study?.second(), signal: run.signal },
+        languages: () => (film ? film.offered.filter((code) => !needsMaking(code)) : []),
+        // Read without mounting, so no frames are added and nothing on the screen changes.
+        versionIn: async (code) => {
+          const mine = film,
+            voice = voiceIn(mine, code)
+          const version = mine.versions.get(keyOf(code, voice)) ?? (await bundled(mine, code, voice, run.signal))
+          return { ...version, scenes: version.scenes.map((scene) => ({ ...scene, code: wear({ ...scene }).code })) }
+        },
+        stageScript,
+        loadFont,
+        lines,
+      })
+      showDownload = () => {
+        showVideo()
+        showOneFile()
+      }
+      saveLink()
     })
   })
 
@@ -1088,18 +1121,6 @@ function lines(words) {
 
 // ---------- Playing it ----------
 
-/** How long one scene takes to replace another, in seconds, and how it does so in each art direction. */
-const TURN = 0.5
-const percent = (n) => `${(n * 100).toFixed(2)}%`
-const TURNS = {
-  paper: (p) => ({ clipPath: `inset(${percent(1 - p)} 0 0 0)` }),
-  poster: (p) => ({ clipPath: `polygon(0 0, ${percent(p * 1.3)} 0, ${percent(p * 1.3 - 0.3)} 100%, 0 100%)` }),
-  blueprint: (p) => ({ clipPath: `inset(0 ${percent(1 - p)} 0 0)` }),
-  glow: (p) => ({ opacity: p }),
-  folk: (p) => ({ clipPath: `circle(${percent(p * 0.8)} at 50% 46%)` }),
-  science: (p) => ({ opacity: p }),
-}
-
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 /**
@@ -1410,6 +1431,23 @@ $('sound').addEventListener('ended', () => {
   $('big-play').hidden = filmed
 })
 $('play').onclick = $('big-play').onclick = toggle
+
+/** Slower speech, for people who are learning the language. */
+const SPEEDS = [
+  { rate: 1, text: '1×', label: 'Speed: normal' },
+  { rate: 0.75, text: '0.75×', label: 'Speed: slower' },
+  { rate: 0.5, text: '0.5×', label: 'Speed: half' },
+]
+let speed = 0
+$('speed')?.addEventListener('click', () => {
+  const { rate, text, label } = SPEEDS[(speed = (speed + 1) % SPEEDS.length)]
+  const sound = $('sound')
+  // A new source starts at the default rate, so both are set and the speed stays with another language.
+  sound.defaultPlaybackRate = sound.playbackRate = rate
+  sound.preservesPitch = true
+  $('speed').textContent = text
+  $('speed').ariaLabel = label
+})
 
 let size = 1
 function fit() {

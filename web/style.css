@@ -436,6 +436,17 @@ button:disabled {
 .playing .i-pause {
   display: block;
 }
+#speed {
+  flex: none;
+  width: 56px;
+  height: 44px;
+  padding: 0;
+  border-radius: 99px;
+  background: #333;
+  color: #fff;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
 #clips {
   flex: 1;
   display: flex;
@@ -681,6 +692,23 @@ pre {
   }
   #time {
     min-width: 40px;
+  }
+}
+/* On the smallest phones the scenes get a row of their own, above the buttons, so that each stays wide enough to tap. */
+@media (max-width: 420px) {
+  html:not(.demo) #strip {
+    flex-wrap: wrap;
+  }
+  html:not(.demo) #clips {
+    order: -1;
+    flex-basis: 100%;
+  }
+  html:not(.demo) #time {
+    margin-left: auto;
+  }
+  /* A player in a frame has a set height and no room for a second row, so it goes without the speed button. */
+  .demo #speed {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
