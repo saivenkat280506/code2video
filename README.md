@@ -13,7 +13,7 @@ Code2Video writes a narrated video as code, and your browser plays it. No video 
 >
 > [Make your own video](https://code2video-inky.vercel.app/video.html) on the site: up to 3 a day for each visitor. There is also a daily and a total limit, to protect the project's credits. To make more, [run it](#run-it) with your own Sarvam key.
 
-**On this page:** [Why code](#why-a-video-made-of-code) · [What it does](#what-it-does) · [Sarvam products](#eleven-sarvam-products-each-with-a-job) · [How it works](#how-it-works) · [Run it](#run-it) · [Safety](#safety) · [Known limits](#known-limits)
+**On this page:** [Why code](#why-a-video-made-of-code) · [Presenters](#meet-the-presenters) · [Screenshots](#screenshots) · [What it does](#what-it-does) · [Sarvam products](#eleven-sarvam-products-each-with-a-job) · [How it works](#how-it-works) · [Run it](#run-it) · [Safety](#safety) · [Known limits](#known-limits)
 
 ## Why a video made of code
 
@@ -27,6 +27,21 @@ An MP4 is finished the moment it is saved. A film made of code can still change.
 | **Tell the film what to change.** Say “make the bee purple” in any of 11 languages, and it changes while it plays. [Watch, 49 seconds](https://code2video-inky.vercel.app/tell-the-film.mp4) | **Hear one language, read another.** The voice in Kannada and the same sentence in English, or any two of 11. [Try it](https://code2video-inky.vercel.app/video.html?sample=bees&lang=kn&second=en) |
 | [![Mithu, a green parrot, stands beside the bees film and speaks](web/images/new/presenter.jpg)](https://code2video-inky.vercel.app/presenter.mp4) | [![Two printed pages of the bees film, in Hindi and in Kannada](web/images/new/comic.jpg)](https://code2video-inky.vercel.app/video.html?sample=bees&lang=hi&second=en&comic=1) |
 | **Someone to tell it.** Five presenters drawn by code. The mouth follows the voice, in every language of the film. [Watch, 40 seconds](https://code2video-inky.vercel.app/presenter.mp4) | **The whole film on one sheet of paper.** Every scene and its words, to print for a class. [Try it](https://code2video-inky.vercel.app/video.html?sample=bees&lang=hi&second=en&comic=1) |
+
+## Meet the presenters
+
+[![Tara, Kabir, Gajju the elephant, Mithu the parrot and Bittu the robot stand side by side](docs/screenshots/presenters.jpg)](https://code2video-inky.vercel.app/demo?video=seed-story&presenter=gajju)
+
+They are drawn by code, and your own browser moves the mouth with the sound of the voice. [Hear one tell a story](https://code2video-inky.vercel.app/demo?video=seed-story&presenter=gajju).
+
+## Screenshots
+
+| | |
+|---|---|
+| [![The home page, with the big update at the top and five presenters](docs/screenshots/home.jpg)](https://code2video-inky.vercel.app) **Home:** what is new, and a film you can change while it plays | [![The demos page, with a story told by Gajju the elephant](docs/screenshots/demos.jpg)](https://code2video-inky.vercel.app/demo) **Demos:** finished films, their languages and presenters |
+| [![The bees film with Mithu the parrot, in Kannada with English under it](docs/screenshots/film-with-presenter.jpg)](https://code2video-inky.vercel.app/video.html?sample=bees&lang=kn&second=en&presenter=mithu) **A film:** a presenter, two languages and three ways to keep it | [![A question about the heart, with a slider to try the answer](docs/screenshots/playable-film.jpg)](https://code2video-inky.vercel.app/play) **Playable film:** it stops, asks, and lets you try |
+| [![Thousands of birds at sunset, and a falcon](docs/screenshots/birds.jpg)](https://code2video-inky.vercel.app/simulations#flock) **Birds:** 4,000 of them, and nobody leads | [![A ball in a water tank, with controls and measurements](docs/screenshots/water-tank.jpg)](https://code2video-inky.vercel.app/simulations) **Water tank:** push the ball, change the gravity |
+| [![Headphones turning in studio light](docs/screenshots/showcase.jpg)](https://code2video-inky.vercel.app/showcase) **3D showcase:** describe a product, and it can talk | [![One Hindi line in eight feelings, with measurements](docs/screenshots/voice-lab.jpg)](https://code2video-inky.vercel.app/voices) **Voice Lab:** one line, eight feelings, 11 languages |
 
 ## What it does
 
@@ -208,7 +223,7 @@ To run your own copy, deploy this repository to Vercel, add an Upstash Redis sto
 - Scripts are written by AI. Check facts before you rely on them.
 - No native speaker has checked every language yet. Corrections are welcome.
 - MP4 downloads and the comic page work in Chrome and Edge for now, not yet in Safari, Firefox or on an iPhone.
-- A film saved as one file was tried in Chrome and in WebKit, the engine of Safari, on a Mac. It has not been tried on a phone or in Firefox yet. The sizes above are for the ready films, whose voices are MP3. A film you make here has a larger kind of sound file (WAV), so its file will be several times larger, and saving one of those has not been tried on the live site yet. In it the picture does not move with an expressive voice, as it does on the site.
+- A film saved as one file was tried in Chrome and in WebKit, the engine of Safari, on a Mac. It has not been tried on a phone or in Firefox yet. The sizes above are for the ready films, whose voices are MP3. A film you make here has a larger kind of sound file (WAV): one with two languages was 4.5 MB. That was tried on a computer with a stand-in for Sarvam, not with a new film on the live site. In it the picture does not move with an expressive voice, as it does on the site.
 
 ## Related work
 
