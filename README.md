@@ -211,7 +211,7 @@ You need Node.js 24 and a [Sarvam API key](https://indus.sarvam.ai). There is no
 git clone https://github.com/saivenkat280506/code2video.git
 cd code2video
 cp .env.example .env   # then add your key
-npm start              # then open http://localhost:4848
+npm start              # then open the address it prints
 ```
 
 Tests, which need no key: `npm test`.
