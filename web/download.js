@@ -3,6 +3,7 @@ import { LANGUAGES, fontCss } from './languages.js'
 import { pictureTime } from './versions.js'
 import { PHONE, PHONE_PRESENTER, captionAt, cut, fileName, momentAt, phoneCaptions, phoneTitle, pictures, wrap } from './frame.js'
 import { secondLine } from './words.js'
+import { patience } from './patience.js'
 import { filterOf, poseAt } from './feel.js'
 import { mp4, webm } from './mux.js'
 import { STUDIO } from './avatar.js'
@@ -80,7 +81,7 @@ async function pickKind(seconds, shape) {
 function answer(frame, type, signal, id) {
   return new Promise((resolve, reject) => {
     const stop = () => {
-      clearTimeout(timer)
+      rest()
       removeEventListener('message', hear)
       signal.removeEventListener('abort', abort)
     }
@@ -93,10 +94,10 @@ function answer(frame, type, signal, id) {
       stop()
       reject(signal.reason)
     }
-    const timer = setTimeout(() => {
+    const rest = patience(20_000, () => {
       stop()
-      reject(new Error('A scene did not answer. Try the download again.'))
-    }, 20_000)
+      reject(new Error('A scene did not answer. Please try again.'))
+    })
     addEventListener('message', hear)
     signal.addEventListener('abort', abort)
   })
@@ -131,18 +132,18 @@ export async function openScene(film, index, room, script, fonts, signal) {
       const { body } = await ask({ type: 'picture', id: ++count }, 'picture')
       if (typeof body !== 'string' || body.length > 3e6) throw new Error(TOO_BIG)
       const image = new Image()
-      let timer
+      let rest
       const stop = () => image.onerror()
       try {
         await new Promise((resolve, reject) => {
           image.onload = resolve
           image.onerror = () => reject(signal.aborted ? signal.reason : new Error('A scene could not be turned into a picture.'))
-          timer = setTimeout(stop, 15_000)
+          rest = patience(15_000, stop)
           signal.addEventListener('abort', stop)
           image.src = address(body)
         })
       } finally {
-        clearTimeout(timer)
+        rest()
         signal.removeEventListener('abort', stop)
       }
       return image

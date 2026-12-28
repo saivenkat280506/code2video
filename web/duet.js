@@ -2,6 +2,7 @@ import { AVATARS, drawAvatar, mouthTrack, poseOf } from './avatar.js'
 import { addressOf, carryOver, changed, introduce, mixDuet, momentOf, planDuet, readChoice, scenesOf, sideTrack, swapped, wav } from './duet-plan.js'
 import { TURN, TURNS, momentAt, studioLook } from './frame.js'
 import { LANGUAGES, codeOf, fontCss } from './languages.js'
+import { patience } from './patience.js'
 import { sceneDocument } from './scene.js'
 import { variantOf } from './versions.js'
 
@@ -60,7 +61,7 @@ const voice = kept(async (film, lang) => {
 function ready(frame) {
   return new Promise((resolve, reject) => {
     const stop = () => {
-      clearTimeout(timer)
+      rest()
       removeEventListener('message', hear)
     }
     const hear = ({ source, data }) => {
@@ -68,10 +69,10 @@ function ready(frame) {
       stop()
       resolve()
     }
-    const timer = setTimeout(() => {
+    const rest = patience(20_000, () => {
       stop()
       reject(new Error('A scene did not answer.'))
-    }, 20_000)
+    })
     addEventListener('message', hear)
   })
 }
