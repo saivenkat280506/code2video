@@ -65,7 +65,7 @@ test('Prism is asked all questions at once, in the documented shape, and never t
   assert.equal(sent.length, 2)
 })
 
-test('a confident problem goes back to the Director once', async () => {
+test('a confident problem goes back to the Director, and the last try may say less', async () => {
   const sarvam = fake(yes(0.97), yes(0.03))
   const board = await plan(input, sarvam)
   assert.equal(board.title, 'Script 2')
@@ -73,7 +73,9 @@ test('a confident problem goes back to the Director once', async () => {
   assert.ok(board.checks!.every(({ ok }) => ok))
   const stubborn = fake(yes(0.97))
   const kept = await plan(input, stubborn)
-  assert.equal(stubborn.asked.length, 2)
+  assert.equal(stubborn.asked.length, 3)
+  assert.match(stubborn.asked[2].user, /second time\. Leave out every number/)
+  assert.equal(kept.title, 'Script 1')
   assert.equal(kept.checks![0].ok, false)
 })
 
@@ -162,4 +164,19 @@ test('a myth in a picture goes back to the Director with the truth, and a silent
   assert.deepEqual(board.checks, [{ name: 'Pictures and facts, read by a second model', ok: true }])
   const slow = await checkPictures('x', { ...script(), language: 'en-IN' } as any, { chatJson: () => new Promise(() => {}) }, 5)
   assert.deepEqual(slow, { checks: [], fix: '' })
+})
+
+test('a mistake that the second model names is told to the viewer, and a clean third script is used', async () => {
+  const mistake = { mistakes: [{ scene: 2, where: 'words', wrong: 'sound does not travel 1 km a second.', right: 'Sound travels about 0.34 km a second in air.' }] }
+  const run = async (clean: number) => {
+    const sarvam = fake(yes(0.02))
+    const write = sarvam.chatJson
+    let read = 0
+    sarvam.chatJson = async (x: any) => (x.model === 'glm5.3-flash' ? (++read >= clean ? { mistakes: [] } : mistake) : write(x))
+    return plan(input, sarvam)
+  }
+  assert.equal((await run(3)).title, 'Script 3')
+  const kept = await run(99)
+  assert.equal(kept.title, 'Script 1')
+  assert.deepEqual(kept.checks!.at(-1)!.about, ['Scene 2: sound does not travel 1 km a second. Sound travels about 0.34 km a second in air.'])
 })

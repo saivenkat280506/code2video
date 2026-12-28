@@ -136,7 +136,13 @@ export async function checkPictures(topic: string, board: Storyboard, sarvam: { 
       .filter((m: any) => Number.isInteger(m?.scene) && m.scene >= 1 && m.scene <= board.scenes.length && short(m.wrong) && short(m.right))
       .slice(0, 4)
     return {
-      checks: [{ name: 'Pictures and facts, read by a second model', ok: mistakes.length ? false : true }],
+      checks: [
+        {
+          name: 'Pictures and facts, read by a second model',
+          ok: !mistakes.length,
+          ...(mistakes.length ? { about: mistakes.map((m: any) => `Scene ${m.scene}: ${short(m.wrong).replace(/[.\s]+$/, '')}. ${short(m.right)}`) } : {}),
+        },
+      ],
       fix: mistakes.map((m: any) => `scene ${m.scene}, ${m.where === 'words' ? 'narration' : 'visual'}: ${short(m.wrong)}. The truth: ${short(m.right)}`).join('; '),
     }
   } catch {

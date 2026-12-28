@@ -73,6 +73,8 @@ export interface ScriptCheck {
   ok: boolean | null
   /** Only for checks that give one. */
   confidence?: number
+  /** What is wrong and what is true, for the viewer, when a check can say so. */
+  about?: string[]
 }
 
 export interface Word {
