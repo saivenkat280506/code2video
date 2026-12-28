@@ -61,7 +61,7 @@
 .sc-colours label, .sc-check { display: flex; align-items: center; gap: 8px; }
 .sc-colours input { width: 44px; height: 32px; padding: 2px; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; }
 .sc-check { min-height: 28px; font-size: 13px; font-weight: 600; }
-.sc-check input { accent-color: var(--orange); }
+.sc-check input { width: 24px; height: 24px; margin: 0; accent-color: var(--orange); }
 .sc-progress { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
 .sc-progress progress { flex: 1; min-width: 0; accent-color: var(--orange); }
 .sc-file { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 1px dashed var(--line-strong); border-radius: var(--r-m); font-size: var(--t-s); font-weight: 600; cursor: pointer; }

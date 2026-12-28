@@ -160,7 +160,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 48px 28px 64px; }
 .eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: var(--t-xs); font-weight: 650; color: var(--muted); }
 
 body > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; max-width: 1240px; margin: 0 auto; padding: 8px 32px 32px; font-size: 13px; color: var(--muted); }
-body > footer a { text-underline-offset: 3px; }
+body > footer a { display: inline-block; padding-block: 4px; text-underline-offset: 3px; }
 body > footer a:hover { color: var(--orange-text); }
 
 /* ---------- The shell: a sidebar and the page on one white sheet, inset from the window.
