@@ -156,6 +156,8 @@ $('player-presenter').append(...presenterButtons(choosePresenter))
 addEventListener('message', ({ origin, source, data }) => {
   if (origin !== location.origin || source !== player.contentWindow || data?.code2video !== 'voice' || data.sample !== playing?.id) return
   listens = true
+  // A choice made while an older player was going away did not reach this one. The same choice again changes nothing.
+  player.contentWindow.postMessage({ code2video: 'watch', presenter: presenter || 'none' }, location.origin)
   // The player could not open the language that was asked for.
   if (data.lang !== codeFor(playing) && languagesOf(playing).includes(data.lang)) {
     lang = data.lang
