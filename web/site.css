@@ -242,6 +242,14 @@ body > footer a:hover { color: var(--orange-text); }
 @media (max-width: 899.98px) and (max-height: 480px) { .site { scroll-padding-top: 8px; } .site-shell { position: absolute; } }
 @keyframes site-drop { from { opacity: 0; translate: 0 -8px; } }
 
+/* Fingers need more room than a mouse. */
+@media (max-width: 760px) {
+  .site-brand { min-height: 44px; }
+  .site main :is(.languages, .langs, .tools, .ready, .kinds, .moods, .menu, .language-menu, #kinds, #moods, #products, #motions, #lengths, #shapes) :is(button, select, summary),
+  .site main :is(.sc-menu summary, .sc-text, input#title) { min-height: 44px; }
+  .site main .slide > input[type="range"] { height: 44px; }
+  body > footer a, .card-actions :is(a, button), .links a, .quiet-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .site { transition: none; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }

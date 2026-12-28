@@ -526,33 +526,31 @@ h2 {
   line-height: 1.25;
   margin: 28px 0 14px;
 }
+/* The script reads as one text, with the number of each scene beside it. */
 #scenes {
   list-style: none;
   padding: 0;
-  display: grid;
-  gap: 10px;
+  counter-reset: scene;
 }
 #scenes li {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 16px 18px;
-}
-#scenes {
-  counter-reset: scene;
+  position: relative;
+  padding: 18px 0 18px 58px;
+  border-top: 1px solid var(--line);
 }
 #scenes > li::before {
   counter-increment: scene;
-  content: 'Scene ' counter(scene);
-  display: block;
-  margin-bottom: 4px;
-  font: 600 16px var(--serif);
+  content: counter(scene);
+  position: absolute;
+  left: 4px;
+  top: 11px;
+  font: 500 34px/1.1 var(--serif);
+  color: var(--orange-text);
 }
 #scenes small {
   display: block;
   margin-top: 8px;
   color: var(--quiet);
-  font-size: 15px;
+  font-size: 14px;
 }
 #scenes ul {
   margin: 8px 0 0 18px;
@@ -643,7 +641,7 @@ h2 {
   font-weight: 600;
 }
 #checks {
-  margin: -6px 0 16px;
+  margin: 0 0 6px;
   color: var(--quiet);
   font-size: 15px;
 }
@@ -657,7 +655,39 @@ h2 {
 details {
   margin-top: 8px;
 }
+/* One small arrow for everything that opens, as in the topic box. */
+:is(#checks, #scenes) summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 32px;
+  list-style: none;
+}
+:is(#checks, #scenes) summary::-webkit-details-marker {
+  display: none;
+}
+:is(#checks, #scenes) summary::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: -45deg;
+  transition: rotate 0.16s;
+}
+:is(#checks, #scenes) [open] > summary::before,
+#checks[open] > summary::before {
+  rotate: 45deg;
+}
+#scenes summary {
+  font-size: 14px;
+  color: var(--quiet);
+}
+#scenes summary:hover {
+  color: var(--ink);
+}
 summary {
+  width: fit-content;
   cursor: pointer;
   font-weight: 600;
   font-size: 15px;
@@ -889,48 +919,199 @@ form.closed :is(.tray, .starters) {
   opacity: 0.6;
 }
 
+/* ---------- Under the player: how to watch it, then what to learn from it, then the script ---------- */
+#studio #title-row {
+  margin: 22px 0 0;
+  gap: 12px 20px;
+}
+#studio #title-row h2 {
+  flex-basis: 100%;
+  font-size: clamp(27px, 3.4vw, 36px);
+  line-height: 1.12;
+}
+/* One of the three ways to keep the film leads. */
+#studio #download #download-start {
+  border-color: var(--solid);
+  background: var(--solid);
+  color: var(--on-solid);
+  font-weight: 600;
+}
+#studio #download button {
+  border-color: var(--line-strong);
+}
+#onefile-all {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--solid);
+}
+.ways {
+  display: grid;
+  gap: 26px 40px;
+  margin-top: 16px;
+}
+#studio :is(.ways, .tellers, .learn-cards) > section {
+  margin: 0;
+}
+#studio .tellers > section + section {
+  margin-top: 18px;
+}
+.ways:not(:has(section:not([hidden]))),
+.learn:not(:has(section:not([hidden]))),
+.script:not(:has(~ #scenes > li)) {
+  display: none;
+}
+:is(.learn, .script) h2 {
+  margin: 40px 0 14px;
+  font-size: 26px;
+}
+/* Three quiet cards. The open one takes a row, and the others fill the next. */
+.learn-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.learn-cards > section {
+  --tint: #fff3d3;
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 18px;
+  border-radius: var(--r-xl);
+  background: var(--tint);
+}
+.learn-cards > #comic {
+  --tint: #e6f0da;
+}
+.learn-cards > #lesson {
+  --tint: #e9ebff;
+}
+.learn-cards > section[hidden] {
+  display: none;
+}
+.learn-cards > section:has(#teach-panel:not([hidden]), #teach-result:not([hidden]), #comic-done:not([hidden]), #lesson-pack:not([hidden])) {
+  flex-basis: 100%;
+}
+.learn-cards > section > svg {
+  width: 26px;
+  margin-bottom: 12px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#studio .learn-cards h3 {
+  margin-bottom: 4px;
+  font: 560 21px/1.2 var(--serif);
+  letter-spacing: -0.015em;
+}
+.learn-cards :is(#teach-about, #comic-about, #lesson-about) {
+  margin-bottom: 16px;
+  font-size: 14.5px;
+  color: var(--text);
+}
+/* Once it has begun, the panel says what to do. */
+#teach:not(:has(#teach-start:not([hidden]))) #teach-about {
+  display: none;
+}
+.learn-cards :is(#teach-panel, #teach-result, #lesson-pack, #comic-done) {
+  width: 100%;
+}
+.learn-cards :is(#teach-start, #comic-make, #lesson-start) {
+  margin-top: auto;
+  padding: 10px 18px;
+  border: 1px solid rgb(0 0 0 / 0.16);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+}
+.learn-cards :is(#teach-start, #comic-make, #lesson-start):hover:enabled {
+  border-color: var(--ink);
+  box-shadow: none;
+}
+.learn-cards :is(#teach-prompt, #teach-status, .teach-item p, #comic-status, #lesson-status) {
+  color: var(--text);
+}
+.learn-cards :is(#teach-answer, .teach-item, #lesson-pack) {
+  background: #fff;
+}
+/* A link to a film: the film lies first on the coloured world, and the maker waits under it. */
+.film-first.site main {
+  padding-top: clamp(16px, 3.4vh, 34px);
+}
+.film-first.site #studio {
+  margin-top: 0;
+}
+.film-first #form {
+  width: 100%;
+  margin-top: 72px;
+}
+.film-first.site .world-make #form h1 {
+  max-width: none;
+  font-size: clamp(30px, 4vw, 46px);
+  color: var(--ink);
+}
+.film-first.site .world-make #form :is(.under-form, #status:not(.bad)) {
+  color: var(--quiet);
+}
+/* The maker waits for the film, so it does not show and then jump down. If the film cannot be opened, it comes at once. */
+.film-first #studio[hidden] ~ #form:not(:has(#status.bad)) {
+  visibility: hidden;
+  animation: maker 0s 3s forwards;
+}
+@keyframes maker {
+  to {
+    visibility: visible;
+  }
+}
+/* Not in a frame or in the harness app. */
+html:not(.site) body > footer {
+  display: none;
+}
+@media (min-width: 760px) {
+  .ways {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  }
+  /* It opens in the row where it was pressed. In the one column of a phone it is there already. */
+  .learn-cards > section:has(#teach-panel:not([hidden]), #teach-result:not([hidden]), #comic-done:not([hidden]), #lesson-pack:not([hidden])) {
+    order: -1;
+  }
+}
+
 /* Lesson pack: a lesson plan, a quiz and homework, made from the finished video's script. */
 #lesson {
   margin-top: 18px;
   scroll-margin-top: 16px;
 }
-/* New update note above the video: a small label, the feature name, and a Click here button. */
+/* One quiet line under the title, for somebody who has just watched the film. It leads to "Teach it back". */
 .new-update {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 2px 16px;
-  margin-bottom: 10px;
-  padding: 12px 16px;
-  border-radius: var(--r-l);
-  background: linear-gradient(120deg, var(--accent-soft), var(--card));
-}
-.new-update-kicker {
-  color: var(--orange-text);
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1.2;
+  gap: 0 10px;
+  margin-top: 6px;
 }
 .new-update-title {
-  font-family: var(--serif);
   margin: 0;
-  font-size: 21px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font: 400 15px/1.4 var(--sans);
+  letter-spacing: 0;
+  color: var(--quiet);
 }
 .new-update-go {
-  grid-area: 1 / 2 / 3 / 3;
-  min-height: 40px;
-  padding: 8px 18px;
-  border-radius: var(--r-pill);
-  background: var(--solid);
-  color: var(--on-solid);
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  color: var(--orange-text);
+  font-size: 15px;
   font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
 }
-.new-update-go:hover,
-.new-update-go:focus-visible {
-  box-shadow: 0 0 0 3px var(--accent-soft);
+.new-update-go:hover {
+  color: var(--ink);
 }
 .new-update[hidden] {
   display: none;
@@ -959,7 +1140,6 @@ form.closed :is(.tray, .starters) {
   border-radius: var(--r-pill);
   font-weight: 650;
 }
-#teach-start,
 #teach-check,
 #teach-again {
   background: var(--solid);
@@ -1059,11 +1239,6 @@ form.closed :is(.tray, .starters) {
   padding: 10px 20px;
   border-radius: var(--r-pill);
   font-weight: 650;
-}
-#lesson-start {
-  background: var(--solid);
-  color: var(--on-solid);
-  padding: 12px 24px;
 }
 #lesson-start:hover:enabled {
   box-shadow: 0 0 0 3px var(--accent-soft);
@@ -1203,11 +1378,12 @@ form.closed :is(.tray, .starters) {
   display: none;
 }
 #second select {
+  appearance: none;
   min-height: 44px;
-  padding: 8px 12px;
+  padding: 8px 36px 8px 14px;
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  background: var(--card);
+  border-radius: var(--r-pill);
+  background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23636363' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 15px center / 11px;
   color: inherit;
   font: inherit;
 }
@@ -1265,6 +1441,8 @@ form.closed :is(.tray, .starters) {
   line-height: 1.75;
 }
 #scenes p[data-words] span {
+  /* The room around a word must not push the words apart. */
+  margin-inline: -0.14em;
   padding: 0.12em 0.14em;
   border-radius: 5px;
   cursor: pointer;
@@ -1325,5 +1503,18 @@ form.closed :is(.tray, .starters) {
     color: var(--ink);
     font: 12pt/1.5 'Figtree Variable', Anek, system-ui, sans-serif;
     white-space: pre-wrap;
+  }
+}
+
+/* Fingers need more room than a mouse. */
+@media (max-width: 760px) {
+  .pick summary,
+  #form #inputs button,
+  #studio #edit .edit-ideas button,
+  .site :is(#checks, #scenes) summary {
+    min-height: 44px;
+  }
+  #scenes li {
+    padding-left: 44px;
   }
 }

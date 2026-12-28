@@ -25,6 +25,9 @@ const query = new URLSearchParams(location.search)
 if (query.get('demo') === '1') document.documentElement.classList.add('demo')
 if (query.get('demo') === '1' && query.get('hero') === '1') document.documentElement.classList.add('hero')
 if (query.get('demo') === '1' && query.get('film') === '1') document.documentElement.classList.add('hero', 'film')
+// A link to a film shows the film first, and the maker under it.
+const filmFirst = parent === window && !globalThis.code2videoHost && !query.has('demo') && /^[a-z0-9-]+$/.test(query.get('sample') ?? '')
+if (filmFirst) document.documentElement.classList.add('film-first')
 </script>
 </head>
 <body class="worlded world-make" data-world="poster" data-world-end="#form">
@@ -97,11 +100,6 @@ if (query.get('demo') === '1' && query.get('film') === '1') document.documentEle
     <div id="sample-list"></div>
   </section>
   <section id="studio" hidden aria-label="Your video">
-    <section id="new-update" class="new-update" hidden aria-labelledby="new-update-title">
-      <p class="new-update-kicker">New update</p>
-      <h2 id="new-update-title" class="new-update-title">Teach it back</h2>
-      <button id="new-update-go" class="new-update-go" type="button">Click here</button>
-    </section>
     <div id="screen">
       <div id="picture"><div id="frames"></div></div>
       <canvas id="presenter" aria-hidden="true" hidden></canvas>
@@ -116,67 +114,89 @@ if (query.get('demo') === '1' && query.get('film') === '1') document.documentEle
       <output id="time">0:00</output>
     </div>
     <div id="title-row"><h2 id="title"></h2></div>
-    <section id="presenters" hidden lang="en" aria-labelledby="presenters-title">
-      <h3 id="presenters-title">Presenter</h3>
-      <div class="choices" role="group" aria-labelledby="presenters-title">
-        <button type="button" data-id="" aria-pressed="true">None</button>
-      </div>
+    <section id="new-update" class="new-update" hidden aria-labelledby="new-update-title">
+      <h2 id="new-update-title" class="new-update-title">Watched it? See how much you remember.</h2>
+      <button id="new-update-go" class="new-update-go" type="button">Teach it back</button>
     </section>
-    <section id="voices" hidden lang="en" aria-label="Voice of the video">
-      <div id="voice-switch" class="choices" role="group" aria-label="Voice of the video">
-        <button type="button" data-voice="natural">Natural voice</button>
-        <button type="button" data-voice="expressive">Expressive voice</button>
+    <!-- How it is watched: these change the film that is playing. -->
+    <div class="ways">
+      <section id="languages" hidden lang="en" aria-labelledby="languages-title">
+        <h3 id="languages-title">Watch in another language</h3>
+        <div id="language-list"></div>
+        <p id="language-status" role="status"></p>
+        <p id="second" hidden><label for="second-language">Captions in a second language</label> <select id="second-language"></select></p>
+      </section>
+      <div class="tellers">
+        <section id="presenters" hidden lang="en" aria-labelledby="presenters-title">
+          <h3 id="presenters-title">Presenter</h3>
+          <div class="choices" role="group" aria-labelledby="presenters-title">
+            <button type="button" data-id="" aria-pressed="true">None</button>
+          </div>
+        </section>
+        <section id="voices" hidden lang="en" aria-label="Voice of the video">
+          <div id="voice-switch" class="choices" role="group" aria-label="Voice of the video">
+            <button type="button" data-voice="natural">Natural voice</button>
+            <button type="button" data-voice="expressive">Expressive voice</button>
+          </div>
+          <div class="choices"><button id="hear" type="button">Hear it in the expressive voice</button></div>
+          <p id="voice-status" role="status"></p>
+        </section>
       </div>
-      <div class="choices"><button id="hear" type="button">Hear it in the expressive voice</button></div>
-      <p id="voice-status" role="status"></p>
-    </section>
-    <section id="languages" hidden lang="en" aria-labelledby="languages-title">
-      <h3 id="languages-title">Watch in another language</h3>
-      <div id="language-list"></div>
-      <p id="language-status" role="status"></p>
-      <p id="second" hidden><label for="second-language">Captions in a second language</label> <select id="second-language"></select></p>
-    </section>
-    <section id="comic" hidden lang="en" aria-labelledby="comic-title">
-      <h3 id="comic-title">Comic page</h3>
-      <p id="comic-about">The whole video on one sheet of paper, with its pictures and words. Print it, or send it to a class. It adds your second language, if you chose one.</p>
-      <button id="comic-make" type="button">Make the comic page</button>
-      <p id="comic-status" role="status"></p>
-      <div id="comic-done" hidden>
-        <img id="comic-picture" alt="">
-        <div class="comic-actions"><button id="comic-save" type="button">Save picture</button><button id="comic-page" type="button">Print</button></div>
+    </div>
+    <!-- What can be done with it afterwards. A card that is opened takes the whole row. -->
+    <div class="learn" lang="en">
+      <h2>Learn from it</h2>
+      <div class="learn-cards">
+        <section id="teach" hidden lang="en" aria-labelledby="teach-title">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H11l-4.5 4v-4H4zM8.5 9h7M8.5 12h4"/></svg>
+          <h3 id="teach-title">Teach it back</h3>
+          <p id="teach-about">Explain the film in your own words, and see which ideas you missed.</p>
+          <button id="teach-start" type="button">Start</button>
+          <div id="teach-panel" hidden>
+            <p id="teach-prompt">Explain this video in your own words. Speak for up to 30 seconds, or type.</p>
+            <label for="teach-answer">Your explanation</label>
+            <textarea id="teach-answer" rows="4" minlength="15" maxlength="1500"></textarea>
+            <div class="teach-actions">
+              <button id="teach-speak" type="button">Speak</button>
+              <button id="teach-check" type="button" disabled>Check my explanation</button>
+            </div>
+            <p id="teach-status" role="status" aria-live="polite"></p>
+          </div>
+          <div id="teach-result" hidden>
+            <p id="teach-score" role="status"></p>
+            <p id="teach-improvement" role="status"></p>
+            <ol id="teach-rows"></ol>
+            <button id="teach-again" type="button">Try again</button>
+          </div>
+        </section>
+        <section id="comic" hidden lang="en" aria-labelledby="comic-title">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14v17H5zM5 9.5h14M12 9.5v11M12 15h7"/></svg>
+          <h3 id="comic-title">Comic page</h3>
+          <p id="comic-about">The whole film on one sheet of paper, to print for a class. It adds your second language, if you chose one.</p>
+          <button id="comic-make" type="button">Make the comic page</button>
+          <p id="comic-status" role="status"></p>
+          <div id="comic-done" hidden>
+            <img id="comic-picture" alt="">
+            <div class="comic-actions"><button id="comic-save" type="button">Save picture</button><button id="comic-page" type="button">Print</button></div>
+          </div>
+        </section>
+        <section id="lesson" hidden lang="en" aria-labelledby="lesson-title">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7.5 4.5 4 4.5v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2ZM12 6.5v13"/></svg>
+          <h3 id="lesson-title">Lesson pack</h3>
+          <p id="lesson-about">A lesson plan, a quiz and homework from this video's script, made by a Sarvam agent.</p>
+          <button id="lesson-start" type="button">Make a lesson pack</button>
+          <p id="lesson-status" role="status"></p>
+          <div id="lesson-actions" hidden>
+            <button id="lesson-copy" type="button">Copy</button>
+            <button id="lesson-print" type="button">Print</button>
+          </div>
+          <div id="lesson-pack" hidden></div>
+        </section>
       </div>
-    </section>
-    <section id="teach" hidden lang="en" aria-labelledby="teach-title">
-      <h3 id="teach-title">Teach it back</h3>
-      <button id="teach-start" type="button">Start</button>
-      <div id="teach-panel" hidden>
-        <p id="teach-prompt">Explain this video in your own words. Speak for up to 30 seconds, or type.</p>
-        <label for="teach-answer">Your explanation</label>
-        <textarea id="teach-answer" rows="4" minlength="15" maxlength="1500"></textarea>
-        <div class="teach-actions">
-          <button id="teach-speak" type="button">Speak</button>
-          <button id="teach-check" type="button" disabled>Check my explanation</button>
-        </div>
-        <p id="teach-status" role="status" aria-live="polite"></p>
-      </div>
-      <div id="teach-result" hidden>
-        <p id="teach-score" role="status"></p>
-        <p id="teach-improvement" role="status"></p>
-        <ol id="teach-rows"></ol>
-        <button id="teach-again" type="button">Try again</button>
-      </div>
-    </section>
-    <section id="lesson" hidden lang="en" aria-labelledby="lesson-title">
-      <h3 id="lesson-title">Lesson pack</h3>
-      <p id="lesson-about">A lesson plan, a quiz and homework from this video's script, made by a Sarvam agent.</p>
-      <button id="lesson-start" type="button">Make a lesson pack</button>
-      <p id="lesson-status" role="status"></p>
-      <div id="lesson-actions" hidden>
-        <button id="lesson-copy" type="button">Copy</button>
-        <button id="lesson-print" type="button">Print</button>
-      </div>
-      <div id="lesson-pack" hidden></div>
-    </section>
+    </div>
+    <div class="script" lang="en">
+      <h2>The script</h2>
+    </div>
     <details id="checks" hidden lang="en">
       <summary></summary>
       <ul></ul>
@@ -187,6 +207,17 @@ if (query.get('demo') === '1' && query.get('film') === '1') document.documentEle
     <p class="note">Written by AI and spoken by an AI-generated voice, so check facts before you rely on them.</p>
   </section>
 </main>
+<footer>
+  <span>Made with Code2Video. The voices are AI-generated.</span>
+  <a href="https://github.com/saivenkat280506/code2video">View the source on GitHub <span aria-hidden="true">↗</span></a>
+</footer>
+<script>
+// Moved in the page itself, so that the Tab key follows what the eye sees. The coloured world then ends at the film.
+if (filmFirst) {
+  document.querySelector('main').append(document.getElementById('form'))
+  document.body.dataset.worldEnd = '#screen'
+}
+</script>
 <pre id="lesson-print-text" hidden></pre>
 <img id="comic-print" alt="">
 <script type="module" src="app.js"></script>

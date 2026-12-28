@@ -9,19 +9,32 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23161616'/%3E%3Cpath d='M12 10 7 16l5 6M20 10l5 6-5 6' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/world.css">
 <style>
-.lost { display: grid; justify-items: center; align-content: center; min-height: 78dvh; text-align: center; }
+.site .world-bg { height: 100% !important; }
+.lost { display: grid; justify-items: center; align-content: center; max-width: none; min-height: calc(100dvh - 16px - var(--top)); text-align: center; }
+.lost canvas { width: 230px; height: 230px; }
+.site .lost h1 { margin-bottom: 12px; font-size: clamp(42px, 6vw, 76px); line-height: 1; }
 .lost p { max-width: 40ch; }
 .lost .go { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+.lost .go a:first-child { background: #ffc233; color: var(--ink); }
+.lost .go .second { border-color: rgb(255 255 255 / .4); background: none; color: #fff; }
+.lost .go .second:hover { background: rgb(255 255 255 / .12); }
 </style>
 </head>
-<body>
+<body class="worlded" data-world="glow" data-world-end=".go">
 <script src="/site-shell.js"></script>
 <main class="lost">
-  <img src="/images/flower.svg" alt="" width="56" height="56">
+  <div class="world-bg" aria-hidden="true"></div>
+  <canvas id="lost-bittu" width="460" height="460" aria-hidden="true"></canvas>
   <h1>This link has gone missing.</h1>
-  <p class="lede">Go to the home page, make a video of your own, or open a finished one.</p>
-  <div class="go"><a class="button" href="/">Go to Code2Video</a><a class="button second" href="/video.html">Make a video</a><a class="button second" href="/demo/">Browse the demos</a></div>
+  <p class="lede">Bittu looked everywhere. The home page and the films are still here.</p>
+  <div class="go"><a class="button" href="/">Go to Code2Video</a><a class="button second" href="/demo/">Watch the demos</a><a class="button second" href="/video.html">Make a video</a></div>
 </main>
+<script type="module" src="/world.js"></script>
+<script type="module">
+import { drawAvatar, poseOf } from '/avatar.js'
+drawAvatar(document.getElementById('lost-bittu').getContext('2d'), 'bittu', poseOf(undefined, 0, { still: true }), { x: 0, y: 0, size: 460 })
+</script>
 </body>
 </html>
