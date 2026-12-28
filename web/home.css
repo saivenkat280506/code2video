@@ -147,6 +147,7 @@ html { scroll-behavior: smooth; }
 .band:not(.panel) { padding-inline: 8px; }
 
 .band-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.band-links { display: flex; flex-wrap: wrap; gap: 4px 22px; }
 .band-head a { color: var(--orange-text); font-weight: 650; }
 .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 18px; align-items: start; }
 .cards a { display: block; color: var(--ink); text-decoration: none; }
