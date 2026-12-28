@@ -29,7 +29,7 @@ A student may think in Kannada and have to learn from a video in English. Making
 |---|---|
 | explain something | a narrated film from a topic, a spoken question or a photo of a page |
 | reach every home | the same film in 11 languages, with captions in a second one |
-| have someone tell it | five drawn presenters whose mouths follow the voice |
+| have someone tell it | five drawn presenters whose mouths follow the voice, or two of them in two languages |
 | check that it was understood | a film that stops and asks, "Teach it back", a quiz and homework |
 | try it yourself | simulations with sliders: water, wind, ink, birds, a heart, a tsunami |
 | keep it | one file that plays offline, an MP4, a phone video or a comic page |
@@ -44,6 +44,8 @@ An MP4 is finished the moment it is saved. A film made of code can still change.
 | **The whole film in one small file.** The bees film is 0.8 MB in Kannada, 6.4 MB with all 11. It opens in a browser without internet, and still changes its language. [Watch, 29 seconds](https://code2video-inky.vercel.app/one-file.mp4) | **Made again in the shape of a phone.** For WhatsApp Status, Reels and Shorts, with large captions in two languages. [Watch, 28 seconds](https://code2video-inky.vercel.app/for-phones.mp4) |
 | [![The bees film with huge purple bees and the new lines of code in pink](web/images/new/tell.jpg)](https://code2video-inky.vercel.app/tell-the-film.mp4) | [![A Kannada caption with the same sentence in English under it](web/images/new/second.jpg)](https://code2video-inky.vercel.app/video.html?sample=bees&lang=kn&second=en) |
 | **Tell the film what to change.** Say “make the bee purple” in any of 11 languages, and it changes while it plays. [Watch, 49 seconds](https://code2video-inky.vercel.app/tell-the-film.mp4) | **Hear one language, read another.** The voice in Kannada and the same sentence in English, or any two of 11. [Try it](https://code2video-inky.vercel.app/video.html?sample=bees&lang=kn&second=en) |
+| [![Kabir says it in Tamil and Tara says it in English, with the bees film between them](docs/screenshots/two-voices.jpg)](https://code2video-inky.vercel.app/duet) | [![The home page, with the big update and five presenters](docs/screenshots/home.jpg)](https://code2video-inky.vercel.app) |
+| **One film in two voices.** Kabir says a sentence in Tamil, and Tara says the same one in English. Any two of 11 languages. [Try it](https://code2video-inky.vercel.app/duet) · [Watch, 30 seconds](https://code2video-inky.vercel.app/two-voices.mp4) | **The big update.** What is new this week, and five presenters who speak when you press them. [Open the site](https://code2video-inky.vercel.app) |
 | [![Mithu, a green parrot, stands beside the bees film and speaks](web/images/new/presenter.jpg)](https://code2video-inky.vercel.app/presenter.mp4) | [![Two printed pages of the bees film, in Hindi and in Kannada](web/images/new/comic.jpg)](https://code2video-inky.vercel.app/video.html?sample=bees&lang=hi&second=en&comic=1) |
 | **Someone to tell it.** Five presenters drawn by code. The mouth follows the voice, in every language of the film. [Watch, 40 seconds](https://code2video-inky.vercel.app/presenter.mp4) | **The whole film on one sheet of paper.** Every scene and its words, to print for a class. [Try it](https://code2video-inky.vercel.app/video.html?sample=bees&lang=hi&second=en&comic=1) |
 
@@ -51,13 +53,13 @@ An MP4 is finished the moment it is saved. A film made of code can still change.
 
 [![Tara, Kabir, Gajju the elephant, Mithu the parrot and Bittu the robot stand side by side](docs/screenshots/presenters.jpg)](https://code2video-inky.vercel.app/demo?video=seed-story&presenter=gajju)
 
-They are drawn by code, and your own browser moves the mouth with the sound of the voice. [Hear one tell a story](https://code2video-inky.vercel.app/demo?video=seed-story&presenter=gajju).
+They were drawn as code for this project. They speak with Sarvam's voices, and your own browser moves the mouth with the sound. They also talk with their hands and wave hello. [Hear one tell a story](https://code2video-inky.vercel.app/demo?video=seed-story&presenter=gajju).
 
 ## Screenshots
 
 | | |
 |---|---|
-| [![The home page, with the big update at the top and five presenters](docs/screenshots/home.jpg)](https://code2video-inky.vercel.app) **Home:** what is new, and a film you can change while it plays | [![The demos page, with a story told by Gajju the elephant](docs/screenshots/demos.jpg)](https://code2video-inky.vercel.app/demo) **Demos:** finished films, their languages and presenters |
+| [![Two voices: a film between two presenters](docs/screenshots/two-voices.jpg)](https://code2video-inky.vercel.app/duet) **Two voices:** Tamil and English, in turn | [![The demos page, with a story told by Gajju the elephant](docs/screenshots/demos.jpg)](https://code2video-inky.vercel.app/demo) **Demos:** finished films, their languages and presenters |
 | [![The bees film with Mithu the parrot, in Kannada with English under it](docs/screenshots/film-with-presenter.jpg)](https://code2video-inky.vercel.app/video.html?sample=bees&lang=kn&second=en&presenter=mithu) **A film:** a presenter, two languages and three ways to keep it | [![A question about the heart, with a slider to try the answer](docs/screenshots/playable-film.jpg)](https://code2video-inky.vercel.app/play) **Playable film:** it stops, asks, and lets you try |
 | [![Thousands of birds at sunset, and a falcon](docs/screenshots/birds.jpg)](https://code2video-inky.vercel.app/simulations#flock) **Birds:** 4,000 of them, and nobody leads | [![A ball in a water tank, with controls and measurements](docs/screenshots/water-tank.jpg)](https://code2video-inky.vercel.app/simulations) **Water tank:** push the ball, change the gravity |
 | [![Headphones turning in studio light](docs/screenshots/showcase.jpg)](https://code2video-inky.vercel.app/showcase) **3D showcase:** describe a product, and it can talk | [![One Hindi line in eight feelings, with measurements](docs/screenshots/voice-lab.jpg)](https://code2video-inky.vercel.app/voices) **Voice Lab:** one line, eight feelings, 11 languages |
@@ -94,6 +96,7 @@ All of this is made by your own browser, and nothing is asked of Sarvam.
 <details>
 <summary><strong>Learn with it</strong></summary>
 
+- **Two voices** ([`duet.js`](web/duet.js), [`duet-plan.js`](web/duet-plan.js)): two presenters tell one film together, sentence by sentence, each in a language of its own. It uses the ready recordings of two films in 11 languages, cut in the pauses. [Hear Tamil and English](https://code2video-inky.vercel.app/duet).
 - **Two languages at once:** the same sentence in a second language under the captions, so a class can hear Kannada and read English ([`study.js`](web/study.js)).
 - **Press a word, hear it:** the script lights up word by word, and any word can be pressed to hear the film from there. If it is too fast, play it at three quarters or half of the speed.
 - **Teach it back:** explain the video in your own words by voice or typing. Sarvam 105B checks which scenes you covered and lets you jump to any part you missed.
@@ -146,6 +149,11 @@ All of this is made by your own browser, and nothing is asked of Sarvam.
 | **Content Studio** (instant voice cloning) | Narrates in your own voice. The clip is not saved as a voice | [`inputs.ts`](src/inputs.ts) |
 | **Voice Agents** (Samvaad) | The teacher you talk with while the film waits | [`teacher.ts`](src/teacher.ts), [`teacher.js`](web/teacher.js) |
 | **Cowork** (Managed Agents) | Turns a finished video into a lesson plan, quiz and homework | [`src/lesson.ts`](src/lesson.ts) |
+
+### Who made what
+
+- **Sarvam's models make the films:** the script, the translations, the fact checks, the voices, the time of every word, and the drawings and code of each scene (GLM on Sarvam's Token Factory). They also make the lesson packs, the simulations people ask for, the product films and the ads. In the heart film, four of the five pictures were redrawn by hand.
+- **Written as code for this project, with an AI coding assistant:** the five presenters and how they move, the site, the player and Self Review, the comic page, the saved files, Two voices, and the ready simulations (water, wind, ink, birds and the five with a question). The presenters speak with Sarvam's voices, but no Sarvam model drew them.
 
 ## How it works
 
