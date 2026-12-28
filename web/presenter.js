@@ -1,11 +1,13 @@
 import { AVATARS, STUDIO, drawAvatar, drawStudio, mouthTrack, poseOf } from './avatar.js'
 import { studioLook } from './frame.js'
-import { moodAt } from './feel.js'
 
 /**
  * The presenter on the page: the buttons that choose one, and the canvas over the picture with the studio and the
  * character. The download draws with the same helpers, so the file looks like the player. Nothing here asks a server.
  */
+
+/** How long a hello takes, in milliseconds. */
+const WAVE = 1300
 
 /** One track for each recording. Keyed by the version's `sound`, which is new whenever the voice is. */
 const tracks = new WeakMap()
@@ -34,9 +36,15 @@ export function backdrop(look, width, height) {
   return canvas
 }
 
-/** The presenter `who` ({ id, track, feel, still }) as it is at `t`, in the square `place`. */
-export function paintPresenter(pen, { id, track, feel, still }, t, place) {
-  drawAvatar(pen, id, poseOf(track, t, { mood: feel && moodAt(feel, t), still }), place)
+/** The feeling at `t`, the one before it and how long ago it changed, so that a face does not jump between two sentences. */
+function feelingAt({ sentences }, t) {
+  const i = sentences.findLastIndex(({ start }) => start <= t)
+  return i < 0 ? {} : { mood: sentences[i].mood, before: sentences[i - 1]?.mood, since: t - sentences[i].start }
+}
+
+/** The presenter `who` ({ id, track, feel, still, greet }) as it is at `t`, in the square `place`. `greet` is the seconds since a wave began. */
+export function paintPresenter(pen, { id, track, feel, still, greet }, t, place) {
+  drawAvatar(pen, id, poseOf(track, t, { ...(feel && feelingAt(feel, t)), greet, still }), place)
 }
 
 export const isPresenter = (id) => AVATARS.some((avatar) => avatar.id === id)
@@ -102,7 +110,8 @@ export function setupPresenter({ screen, canvas, picker, initial, calm, current,
     pen.drawImage(studio, 0, 0)
     pen.scale(width / 1280, height / 720)
     // A picture that waits to be played is not being spoken, so its mouth is closed.
-    paintPresenter(pen, { id: chosen, track: now.waiting ? undefined : track, feel: now.feel, still: calm.matches }, now.t, STUDIO.avatar)
+    const greet = waved === undefined ? undefined : (performance.now() - waved) / 1000
+    paintPresenter(pen, { id: chosen, track: now.waiting ? undefined : track, feel: now.feel, still: calm.matches, greet }, now.t, STUDIO.avatar)
   }
 
   /** Puts the choice on the page. A film that is being opened keeps it, and shows it when it is there. */
@@ -119,10 +128,26 @@ export function setupPresenter({ screen, canvas, picker, initial, calm, current,
     draw()
   }
 
+  /** When the last wave began, by the clock of the page, because the film may be waiting. */
+  let waved
+  /** Somebody who was just chosen says hello. The film may stand still, so the wave asks for its own pictures. */
+  function wave() {
+    if (!chosen || calm.matches) return
+    const mine = (waved = performance.now())
+    const next = () => {
+      if (waved !== mine) return
+      if (performance.now() - mine > WAVE) waved = undefined
+      else requestAnimationFrame(next)
+      draw()
+    }
+    requestAnimationFrame(next)
+  }
+
   function choose(id) {
     chosen = id
     sound = undefined
     update()
+    wave()
   }
 
   if (picker) {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { AVATARS, mouthTrack, poseOf } from '../web/avatar.js'
+import { AVATARS, drawAvatar, mouthTrack, poseOf } from '../web/avatar.js'
 
 const RATE = 16000
 type Track = { hop: number; open: number[]; shape: number[] }
@@ -91,4 +91,125 @@ test('less motion keeps the mouth and the blinks but not the sway', () => {
   assert.deepEqual(still.map(({ open, blink }) => [open, blink]), lively.map(({ open, blink }) => [open, blink]))
   assert.ok(still.some(({ blink }) => blink > 0.9))
   assert.equal(still[0].blink, 0)
+})
+
+// ---------- The body ----------
+
+const GESTURES = ['talk', 'beat', 'lead', 'show', 'finger', 'wide', 'wave', 'wag'] as const
+const MOODS = [undefined, 'happy', 'sad', 'angry', 'fear', 'confused', 'whisper', 'shout']
+type Pose = Record<string, any>
+
+/** A canvas that only remembers where its lines go. Arms, hands and wings are lines, and everything else is a Path2D. */
+function drawn(id: string, pose: Pose, size = 400) {
+  const points: { x: number; y: number; reach: number }[] = []
+  let line: [number, number][] = []
+  let m = [1, 0, 0, 1, 0, 0]
+  const kept: number[][] = []
+  const by = ([g, h, i, j, k, l]: number[]) => {
+    const [a, b, c, d, e, f] = m
+    m = [a * g + c * h, b * g + d * h, a * i + c * j, b * i + d * j, a * k + c * l + e, b * k + d * l + f]
+  }
+  const add = (x: number, y: number) => line.push([m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]])
+  const known: Record<string, unknown> = {
+    save: () => kept.push(m),
+    restore: () => (m = kept.pop()!),
+    transform: (...n: number[]) => by(n),
+    translate: (x: number, y: number) => by([1, 0, 0, 1, x, y]),
+    scale: (x: number, y: number) => by([x, 0, 0, y, 0, 0]),
+    beginPath: () => (line = []),
+    moveTo: add,
+    lineTo: add,
+    createLinearGradient: () => ({ addColorStop() {} }),
+    createRadialGradient: () => ({ addColorStop() {} }),
+    stroke: (shape?: unknown) => !shape && points.push(...line.map(([x, y]) => ({ x, y, reach: (pen.lineWidth * m[0]) / 2 }))),
+    globalAlpha: 1,
+  }
+  const pen: any = new Proxy(known, { get: (all, name: string) => all[name] ?? (() => {}) })
+  drawAvatar(pen, id, pose, { x: 0, y: 0, size })
+  return points
+}
+test.before(() => {
+  ;(globalThis as any).Path2D = class {
+    constructor() {
+      return new Proxy(this, { get: () => () => {} })
+    }
+  }
+})
+test.after(() => {
+  delete (globalThis as any).Path2D
+})
+
+test('no gesture leaves the square at its sides or its top, or covers the eyes and the mouth', () => {
+  const gestures: Pose[] = [{}, { talk: 1, lead: 1 }, { wave: 1, wag: 1 }, { wave: 1, wag: -1 }]
+  for (const big of ['none', 'show', 'finger', 'wide']) for (const lead of [-1, 1]) gestures.push({ talk: 1, beat: 1, lead, [big]: 1 })
+  for (const { id } of AVATARS)
+    for (const mood of MOODS)
+      for (const gesture of gestures)
+        for (const way of [-1, 1]) {
+          const points = drawn(id, { open: 1, shape: 0, mood, sway: way, shift: way, breath: way, flick: way, ...gesture })
+          const what = `${id} ${mood} ${JSON.stringify(gesture)}`
+          assert.ok(points.length > 20, what)
+          for (const { x, y, reach } of points) {
+            assert.ok(Number.isFinite(x + y + reach), what)
+            // Below the square is the desk: elbows may go there.
+            if (y - reach < 400) assert.ok(x - reach >= -1 && x + reach <= 401 && y - reach >= 0, `${what} at ${x}, ${y}`)
+            // The box around the eyes and the mouth.
+            assert.ok(!(x + reach > 135 && x - reach < 280 && y - reach < 236), `${what} covers the face at ${x}, ${y}`)
+          }
+        }
+})
+
+test('the hands follow the voice, rest in silence and never jump', () => {
+  const track = mouthTrack(syllables(0.2), RATE),
+    long = { hop: track.hop, open: Array.from({ length: 20 }, () => track.open.slice(0, 80)).flat(), shape: [] }
+  const poses: Pose[] = Array.from({ length: 60 * 45 }, (_, i) => poseOf(long, i / 60))
+  for (const name of ['talk', 'beat', 'show', 'finger', 'wide']) assert.ok(poses.some((pose) => pose[name] > 0.5), name)
+  for (const name of [...GESTURES, 'flick', 'shift', 'glance'])
+    for (let i = 1; i < poses.length; i++) assert.ok(Math.abs(poses[i][name] - poses[i - 1][name]) < 0.35, `${name} at ${i / 60}`)
+  // An open hand and a raised finger are not made at once.
+  assert.ok(poses.every(({ show, finger, wide }) => [show, finger, wide].filter(Boolean).length <= 1))
+  for (const pose of [poseOf(undefined, 2.2), poseOf(long, 60)] as Pose[]) for (const name of ['talk', 'beat', 'show', 'finger', 'wide', 'wave']) assert.equal(pose[name], 0)
+})
+
+test('a greeting waves for a little more than a second, and only when it is asked for', () => {
+  const wave = (greet?: number, still = false) => (poseOf(undefined, 5, { greet, still }) as Pose).wave
+  assert.equal(wave(), 0)
+  assert.equal(wave(0), 0)
+  assert.equal(wave(0.6), 1)
+  assert.equal(wave(1.3), 0)
+  assert.equal(wave(-1), 0)
+  assert.ok(wave(1.28) < 0.05)
+  assert.equal(wave(0.6, true), 0)
+})
+
+test('less motion has no gestures and no greeting', () => {
+  const track = mouthTrack(syllables(0.2), RATE)
+  for (let t = 0; t < 6; t += 0.05) {
+    const pose: Pose = poseOf(track, t, { still: true, greet: t, mood: 'shout' })
+    for (const name of [...GESTURES, 'flick', 'shift', 'sway']) assert.equal(pose[name], 0)
+  }
+  const arms = (t: number) => drawn('tara', { ...poseOf(track, t, { still: true }), blink: 0 })
+  assert.deepEqual(arms(0.1), arms(1.3))
+})
+
+test('a feeling turns into the next one, and ends as the new one', () => {
+  const at = (options: Pose) => drawn('kabir', poseOf(undefined, 0, options))
+  const old = at({ mood: 'fear' }),
+    next = at({ mood: 'sad' })
+  assert.notDeepEqual(old, next)
+  assert.deepEqual(at({ mood: 'sad', before: 'fear', since: 0 }), old)
+  assert.deepEqual(at({ mood: 'sad', before: 'fear', since: 0.4 }), next)
+  assert.deepEqual(at({ mood: 'sad', before: 'fear', since: 9 }), next)
+  assert.deepEqual(at({ mood: 'sad', before: undefined, since: 0 }), at({}))
+  // Halfway it is between them.
+  const half = at({ mood: 'sad', before: 'fear', since: 0.2 })
+  assert.ok(half.every(({ y }, i) => y >= Math.min(old[i].y, next[i].y) - 1e-6 && y <= Math.max(old[i].y, next[i].y) + 1e-6))
+})
+
+test('a call without the new options, and a pose made by hand, still give a whole presenter at rest', () => {
+  for (const { id } of AVATARS) {
+    const rest = drawn(id, { open: 0, shape: 0 })
+    assert.ok(rest.length > 20)
+    assert.deepEqual(rest, drawn(id, poseOf(undefined, 0, { still: true })))
+  }
 })
