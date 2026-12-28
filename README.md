@@ -4,7 +4,7 @@
 
 Code2Video writes a narrated video as code, and your browser plays it. No video model. No GPU.
 
-**[Open the site](https://code2video-inky.vercel.app)** · **[Watch the demos](https://code2video-inky.vercel.app/demo)** · **[48-second demo clip](https://code2video-inky.vercel.app/code2video-demo.mp4)**
+**[Open the site](https://code2video-inky.vercel.app)** · **[Watch the demos](https://code2video-inky.vercel.app/demo)** · **[48-second demo clip](https://code2video-inky.vercel.app/code2video-demo.mp4)** · **[Tell the film what to change, 49 seconds](https://code2video-inky.vercel.app/tell-the-film.mp4)**
 
 ![The Code2Video home page, with a video playing in Telugu](docs/screenshots/40-code2video-home.jpg)
 
@@ -91,6 +91,7 @@ Self Review looks for blank scenes, broken code, tiny or overlapping text, text 
 | [`bio.ts`](src/bio.ts) | The science drawings |
 | [`simulations.js`](web/simulations.js), [`sim-water.js`](web/sim-water.js), [`sim-wind.js`](web/sim-wind.js), [`sim-fluid.js`](web/sim-fluid.js), [`sim-flock.js`](web/sim-flock.js) | The Simulation Lab, written without a library |
 | [`guesses.ts`](src/guesses.ts), [`guess.js`](web/guess.js) | The listening game and its counts |
+| [`direct.ts`](src/direct.ts), [`remix.js`](web/remix.js), [`knobs.js`](web/knobs.js) | "Tell the film what to change": the model's choice from fixed lists, the lists and the code behind them, and the handles inside the code |
 | [`edit.ts`](src/edit.ts) | Changes one or two scenes of a finished video |
 | [`api`](api), [`public.ts`](src/public.ts) | The public site's function, with its limits and signed tickets |
 | [`web`](web) | The page, the timeline and Self Review ([`stage.js`](web/stage.js)) |
@@ -143,6 +144,8 @@ Strangers must not be able to spend the project's Sarvam credits, so the server 
 - 3 videos and 20 chat messages per visitor per day, 40 videos and 400 messages in total per day, and 300 videos and 3,000 messages overall. Each number is a setting.
 - 2 talks with the teacher per visitor per day, 20 a day and 80 overall, counted separately (`TALKS_PER_VISITOR`, `TALKS_PER_DAY`, `TALKS_TOTAL`; `GUEST_TALKS` for the private link, 10). If Sarvam gives no link, the talk is not counted.
 - 2 lesson packs per visitor per day, 40 a day and 200 overall, counted separately (`LESSONS_PER_VISITOR`, `LESSONS_PER_DAY`, `LESSONS_TOTAL`). If a pack cannot start, it is not counted.
+- 20 changes by words to a home page film per visitor per day, 250 a day and 1,500 overall (`DIRECT_PER_VISITOR`, `DIRECT_PER_DAY`, `DIRECT_TOTAL`), and 10 "Teach it back" checks, 150 a day and 1,000 overall (`TEACH_PER_VISITOR`, `TEACH_PER_DAY`, `TEACH_TOTAL`).
+- A refusal says which limit was met: one that starts again at midnight in India, or one that is for good.
 - Each script comes with a signed ticket. The server only voices and codes the scenes it wrote for that ticket.
 - Visitor addresses are never stored, only a code that changes every day.
 - If the limits cannot be checked, no video is made.
