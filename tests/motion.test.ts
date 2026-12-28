@@ -51,3 +51,29 @@ test('a reveal hides everything at first and opens from the side that was asked 
   assert.equal(wipeClip(svg, 'centre', 0), 'circle(calc(0.00% + 0.0px) at 50% 50%) fill-box')
   assert.doesNotMatch(wipeClip({}, 'left', 0.5), /fill-box/)
 })
+
+test('Self Review holds the large numbers of a picture against the narration', () => {
+  const figure = (textContent: string) => ({ textContent })
+  const check = (said: string, counters: any[], figures = counters.map(({ el }) => el)) => {
+    const found = new Set<string>()
+    const { reviewNumbers } = runInNewContext([fn('numbersIn'), fn('reviewNumbers'), ';({ reviewNumbers })'].join(';'), {
+      counters, shown: () => 1, document: { querySelectorAll: () => figures },
+    })
+    reviewNumbers(found, said)
+    return [...found]
+  }
+  const count = (el: object, to: number) => ({ el, to, prefix: '', suffix: '' })
+  const said = 'ಬೆಳಕು 3,00,000 ಕಿಲೋಮೀಟರ್. ಶಬ್ದ 340 ಮೀಟರ್.'
+  const [light, sound] = [figure('3,00,000 km'), figure('340 m')]
+  assert.deepEqual(check(said, [count(light, 300000), count(sound, 340)]), [])
+  assert.match(check(said, [count(figure('310'), 310)])[0], /"310" does not match the narration/)
+  assert.match(check(said, [count(sound, 300000), count(sound, 340)])[0], /two tl\.count calls change the same number/)
+  // Digits of another script are the same numbers, and one inside a name is not a number.
+  assert.deepEqual(check('ಹಂತ ೫. It is 3.5.', [], [figure('5'), figure('3.5'), figure('CO2')]), [])
+})
+test('a wrong number is serious enough to have a scene made again, and the frame is told what the whole video says', async () => {
+  const [app, scene] = await Promise.all(['app.js', 'scene.js'].map((name) => readFile(new URL(`../web/${name}`, import.meta.url), 'utf8')))
+  assert.match(app, /const serious = .*match the narration/)
+  assert.equal(app.match(/said: saidIn\(board\)/g)?.length, 4)
+  assert.match(scene, /said: \(said \?\? scene\.narration\)/)
+})

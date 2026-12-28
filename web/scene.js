@@ -21,7 +21,7 @@ const variables = (look) =>
 
 const HEAD = `<!doctype html><html LANG><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${POLICY}">`
 
-/** `about` is what the page adds around the code: { scene, language, symbols, fonts, length, index }. */
+/** `about` is what the page adds around the code: { scene, language, symbols, fonts, length, index, said }. `said` is the narration of the whole video. */
 export function sceneDocument(code, look, stageScript, about = {}) {
   const base = `:root{${variables(look)}}*{box-sizing:border-box;margin:0}html,body{width:1280px;height:720px;overflow:hidden;background:var(--bg)}
 #stage{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:${FONTS};line-height:1.3}`
@@ -31,14 +31,14 @@ export function sceneDocument(code, look, stageScript, about = {}) {
     return `${HEAD.replace(' LANG', '')}<style>${base}</style><style>${closeTag(code.style, 'style')}</style><script>${closeTag(stageScript, 'script')}</script></head>
 <body><div id="stage">${balanced(code.stage)}</div>${script('undefined')}`
 
-  const { scene, language, symbols = '', fonts = '', length, index = 0 } = about
+  const { scene, language, symbols = '', fonts = '', length, index = 0, said } = about
   const { art, head, size, column } = BOXES[scene.layout]
   const { css, defs, back, frame } = kit(look, symbols)
   const box = ([x, y, w, h]) => `left:${x}px;top:${y}px;width:${w}px;height:${h}px`
   const words = scene.heading.split(/\s+/).map((word) => `<span>${escape(word)}</span>`)
   return `${HEAD.replace('LANG', `lang="${LANGUAGES[language].lang}"`)}<style>${fonts}${base}${css}</style><style>${closeTag(code.style, 'style')}</style><script>${closeTag(stageScript, 'script')}</script></head>
 <body class="l-${scene.layout}">${defs}<div id="stage">${back}<div id="panel" style="${box(art)}"><div id="art" style="height:${art[3]}px">${balanced(code.stage)}</div></div>
-<div id="head" style="${box(head)}"><h1>${words.join(' ')}</h1><i></i></div>${frame}</div>${script(JSON.stringify({ length, size, column: !!column, index }))}`
+<div id="head" style="${box(head)}"><h1>${words.join(' ')}</h1><i></i></div>${frame}</div>${script(JSON.stringify({ length, size, column: !!column, index, said: (said ?? scene.narration).replaceAll('<', ' ') }))}`
 }
 
 const escape = (text) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)

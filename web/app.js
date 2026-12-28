@@ -147,7 +147,7 @@ async function makeScene(scene, index, board, art, card, signal, ref) {
   const length = voice.duration + TAIL
   say('Waiting for the drawings')
   const { symbols, drawn, parts } = await art
-  const about = { scene, language: board.language, symbols, length, index }
+  const about = { scene, said: saidIn(board), language: board.language, symbols, length, index }
   const request = {
     scene,
     look: board.look,
@@ -216,8 +216,10 @@ const ATTEMPTS = 3
 /** No new attempt starts after this, so one slow scene cannot hold up the video. */
 const BUDGET_MS = 40_000
 /** Problems a viewer would notice at once; anything else is a small flaw. */
-const serious = (problem) => /blank|failed|did not|could not|matches it|leaves the stage|overlap|hidden behind|behind the heading|points at nothing|that is hidden|sign twice/.test(problem)
+const serious = (problem) => /blank|failed|did not|could not|matches it|leaves the stage|overlap|hidden behind|behind the heading|points at nothing|that is hidden|sign twice|match the narration/.test(problem)
 const score = (problems) => problems.length + 10 * problems.filter(serious).length
+/** Everything that is said in a video. A picture may show a number that comes in another scene. */
+const saidIn = (board) => board.scenes.map(({ narration }) => narration).join(' ')
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 // ---------- Making a video ----------
@@ -283,7 +285,7 @@ async function mount({ board, symbols, scenes }, signal) {
   if (!stale.includes(true)) return
   const loaded = await Promise.all(
     scenes.map((scene, i) =>
-      stale[i] && load(worn[i].code, board.look, { scene: board.scenes[i], language: board.language, symbols, length: scene.pictureLength, index: i }, signal, scene.frame && remixed),
+      stale[i] && load(worn[i].code, board.look, { scene: board.scenes[i], said: saidIn(board), language: board.language, symbols, length: scene.pictureLength, index: i }, signal, scene.frame && remixed),
     ),
   )
   scenes.forEach((scene, i) => {
@@ -319,7 +321,7 @@ async function changeFilm(wanted) {
     version.scenes.map(async (scene, index) => {
       const worn = wear(scene)
       if (sameCode(scene.code, worn.code)) return
-      const { frame, problems } = await load(worn.code, board.look, { scene: board.scenes[index], language: board.language, symbols, length: scene.pictureLength, index }, run.signal, true)
+      const { frame, problems } = await load(worn.code, board.look, { scene: board.scenes[index], said: saidIn(board), language: board.language, symbols, length: scene.pictureLength, index }, run.signal, true)
       return { frame, bad: problems.length > 0, ...worn }
     }),
   )
@@ -1278,7 +1280,7 @@ async function turnKnob({ scene: index, changes, from }) {
   const mine = ++asked
   const { board, symbols } = version
   const code = { ...scene.code, animation }
-  const { frame, problems } = await load(code, board.look, { scene: board.scenes[index], language: board.language, symbols, length: scene.pictureLength, index }, run.signal, true)
+  const { frame, problems } = await load(code, board.look, { scene: board.scenes[index], said: saidIn(board), language: board.language, symbols, length: scene.pictureLength, index }, run.signal, true)
   if (mine !== asked || film?.shown !== version || problems.length) return frame.remove()
   scene.frame.remove()
   // A number stays changed when the film is remixed afterwards.

@@ -429,7 +429,9 @@
     count(selector, options = {}, at) {
       const start = when(at),
         duration = Math.max(0.001, options.duration ?? 1)
-      for (const el of targets(selector))
+      const found = targets(selector)
+      if (found.length > 1) problems.add(`tl.count("${selector}") makes ${found.length} numbers show the same value, so it does not match the narration; give each number its own class and tl.count`)
+      for (const el of found)
         counters.push({
           el,
           start,
@@ -872,6 +874,31 @@
   }
 
   // ---------- Self Review ----------
+  /** The numbers in a text, without commas and in the digits 0 to 9. A digit inside a name, such as CO2, is not one. */
+  function numbersIn(text) {
+    const plain = text.replace(/\p{Nd}/gu, (d) => {
+      let zero = d.codePointAt(0)
+      while (/\p{Nd}/u.test(String.fromCodePoint(zero - 1)) && d.codePointAt(0) - zero < 9) zero--
+      return d < ':' ? d : String(d.codePointAt(0) - zero)
+    })
+    return (plain.match(/(?<![\p{L}\p{M}\d.])\d[\d,]*(?:\.\d+)?/gu) ?? []).map((n) => String(Number(n.replaceAll(',', ''))))
+  }
+  /**
+   * The large numbers of the picture against the narration, at the end of the scene. A wrong one teaches something false.
+   * Other text is left alone: a clock face or a calendar has numbers that nobody says.
+   */
+  function reviewNumbers(found, said) {
+    const known = new Set(numbersIn(said))
+    const figures = [...new Set([...counters.map(({ el }) => el), ...document.querySelectorAll('#stage .figure')])].filter((el) => shown(el) > 0.35)
+    for (const el of new Set(counters.map((c) => c.el)))
+      if (new Set(counters.filter((c) => c.el === el).map(({ to, prefix, suffix }) => `${prefix}${to}${suffix}`)).size > 1)
+        found.add(`two tl.count calls change the same number, so it does not match the narration; give each number its own class`)
+    for (const el of figures) {
+      const text = el.textContent.trim()
+      for (const n of numbersIn(text))
+        if (!known.has(n)) found.add(`the number "${text.slice(0, 30)}" does not match the narration; show only numbers that it says, and let them finish counting`)
+    }
+  }
   function shown(el) {
     let alpha = 1
     for (let node = el; node && node !== document.body; node = node.parentElement) {
@@ -1033,6 +1060,10 @@
       previous = picture
     }
     if (about) reviewPicture(found)
+    if (typeof about?.said === 'string') {
+      seek(duration)
+      reviewNumbers(found, about.said)
+    }
     if (blank) found.add(blank === times.length ? 'the scene is blank the whole time' : 'the scene is blank for part of the time')
     if (still === times.length - 1)
       found.add('nothing moves after the first quarter of the scene; spread the motion over the whole duration')

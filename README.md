@@ -65,7 +65,7 @@ topic, speech or page
         +------------------> Illustrator --------------+   +-- fix it ---+         Translate
 ```
 
-Self Review looks for blank scenes, broken code, tiny or overlapping text, text that leaves the screen or is hidden behind shapes, pictures that are too small, and labels that do not point at the part they name. Each scene gets up to three attempts. If Sarvam is busy, the page waits and tries again. If no attempt is good enough, a ready-made layout with the same drawings is used. Every scene shows its review log and its code.
+Self Review looks for blank scenes, broken code, tiny or overlapping text, text that leaves the screen or is hidden behind shapes, pictures that are too small, labels that do not point at the part they name, and large numbers that the narration never says. Each scene gets up to three attempts. If Sarvam is busy, the page waits and tries again. If no attempt is good enough, a ready-made layout with the same drawings is used. Every scene shows its review log and its code.
 
 ### What testing taught us
 
