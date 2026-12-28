@@ -324,6 +324,36 @@ button:disabled {
   border-radius: 18px 18px 0 0;
   container-type: inline-size;
 }
+/* The box the camera moves in. With a presenter it is smaller, and nothing may show outside it. */
+#picture {
+  position: absolute;
+  inset: 0;
+}
+#screen.presenting #picture {
+  inset: 0 0 auto auto;
+  width: 80%;
+  height: 80%;
+  overflow: hidden;
+}
+/* The studio and the presenter, over the box and under the captions. */
+#presenter {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* The captions stand on the desk, low enough for two languages. Small screens have no larger letters here, which would leave it. */
+#screen.presenting #caption {
+  font-size: 3.1cqw;
+  bottom: 1.2%;
+}
+/* One language leaves room for the larger letters a small screen needs. */
+@media (max-width: 760px) {
+  #screen.presenting #caption:not(:has(small)) {
+    font-size: 4.4cqw;
+  }
+}
 #frames {
   position: absolute;
   left: 0;
@@ -538,6 +568,10 @@ h2 {
 #voices {
   margin-top: 18px;
 }
+#presenters {
+  margin-bottom: 16px;
+}
+#presenters h3,
 #languages h3 {
   font-size: 15px;
   font-weight: 650;
@@ -554,6 +588,18 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+#presenters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 44px;
+}
+#presenters canvas {
+  width: 40px;
+  height: 40px;
+  margin-block: -6px;
+  margin-left: -8px;
 }
 #language-list button,
 .choices button {

@@ -1,10 +1,12 @@
 import { sceneDocument } from './scene.js'
 import { LANGUAGES, fontCss } from './languages.js'
 import { pictureTime } from './versions.js'
-import { PHONE, captionAt, cut, fileName, momentAt, phoneCaptions, phoneTitle, pictures, wrap } from './frame.js'
+import { PHONE, PHONE_PRESENTER, captionAt, cut, fileName, momentAt, phoneCaptions, phoneTitle, pictures, wrap } from './frame.js'
 import { secondLine } from './words.js'
 import { filterOf, poseAt } from './feel.js'
 import { mp4, webm } from './mux.js'
+import { STUDIO } from './avatar.js'
+import { backdrop, paintPresenter } from './presenter.js'
 
 /**
  * Makes a video file in the viewer's own browser, one picture after another and not in real time. Scenes run in
@@ -209,15 +211,16 @@ function drawBox(pen, words, { em, weight, lang, colour, said }, bottom) {
   return top
 }
 
-/** The captions of the wide picture, as #caption in style.css: a second language stands under the first. */
-function drawCaption(pen, caption, { lang, other }, size = 1) {
+/** The captions of the wide picture, as #caption in style.css: a second language stands under the first. On the studio's desk they stand lower. */
+function drawCaption(pen, caption, { lang, other }, size = 1, desk = false) {
   if (!caption) return
   pen.save()
   // From the middle of its lower edge, like transform-origin in style.css.
-  pen.translate(WIDTH / 2, HEIGHT * (1 - 0.032))
+  const stand = HEIGHT * (1 - (desk ? 0.012 : 0.032))
+  pen.translate(WIDTH / 2, stand)
   pen.scale(size, size)
-  pen.translate(-WIDTH / 2, -HEIGHT * (1 - 0.032))
-  let bottom = HEIGHT * (1 - 0.032)
+  pen.translate(-WIDTH / 2, -stand)
+  let bottom = stand
   if (other?.text) {
     const em = EM * 0.74
     bottom = drawBox(pen, other.text.split(/\s+/), { em, weight: 550, lang: other.lang, colour: '#ffe2b0' }, bottom) - em * 0.3
@@ -228,18 +231,18 @@ function drawCaption(pen, caption, { lang, other }, size = 1) {
 
 // ---------- The picture for phones ----------
 
-/** Draws the rows of a text in the middle of the width. */
-function drawRows(pen, { rows, size, line, top }) {
+/** Draws the rows of a text in the middle of the width, or around `centre`. */
+function drawRows(pen, { rows, size, line, top, centre = PHONE.width / 2 }) {
   rows.forEach((row, i) => {
-    for (const { text, x } of row.words) pen.fillText(text, (PHONE.width - row.width) / 2 + x, top + i * line + (line - size) / 2 + size * 0.8)
+    for (const { text, x } of row.words) pen.fillText(text, centre - row.width / 2 + x, top + i * line + (line - size) / 2 + size * 0.8)
   })
 }
 
 /** Everything around the video on a phone. Answers a function that draws it for one moment. */
-function phonePage(pen, board, lang) {
+function phonePage(pen, board, lang, beside) {
   const look = board.look.style ? board.look : { bg: '#101418', ink: '#fff' }
   const measure = (weight, of) => (text, size) => (letters(pen, weight, size, of), pen.measureText(text).width)
-  const title = phoneTitle(board.title, measure(800, lang))
+  const title = phoneTitle(board.title, measure(800, lang), beside)
   return (caption, other) => {
     pen.fillStyle = look.bg
     pen.fillRect(0, 0, PHONE.width, PHONE.height)
@@ -354,7 +357,11 @@ async function make(film, kind, shape, { script, loadFont, turn }, signal, progr
   const { lang } = LANGUAGES[film.board.language]
   const canvas = Object.assign(document.createElement('canvas'), { width: shape.width, height: shape.height })
   const pen = canvas.getContext('2d', { alpha: false })
-  const { x, y, width, height } = shape.picture
+  const who = film.presenter
+  const phone = shape === SHAPES.phone
+  // Beside a presenter the wide picture is smaller, in the top right corner.
+  const { x, y, width, height } = who && !phone ? STUDIO.picture : shape.picture
+  const studio = who && !phone ? backdrop(film.board.look, shape.width, shape.height) : undefined
   // The picture is put together here first, so that a pose moves all of it at once.
   const whole = Object.assign(document.createElement('canvas'), { width, height })
   const brush = whole.getContext('2d', { alpha: false })
@@ -365,7 +372,7 @@ async function make(film, kind, shape, { script, loadFont, turn }, signal, progr
   const family = getComputedStyle(document.getElementById('caption')).fontFamily
   // The text of both languages, so that the letters of both are here before the first picture.
   await Promise.all([550, 650, 750, 800].map((weight) => document.fonts.load(`${weight} 40px ${family}`, said).catch(() => {})))
-  const page = shape === SHAPES.phone ? phonePage(pen, film.board, lang) : undefined
+  const page = phone ? phonePage(pen, film.board, lang, who && PHONE_PRESENTER) : undefined
 
   const room = Object.assign(document.createElement('div'), { id: 'download-room', inert: true })
   document.body.append(room)
@@ -407,7 +414,9 @@ async function make(film, kind, shape, { script, loadFont, turn }, signal, progr
       pen.scale(width / WIDTH, height / HEIGHT)
       drawPicture(pen, whole, pose)
       pen.restore()
-      if (!page) drawCaption(pen, caption, { lang, other }, pose?.caption)
+      if (studio) pen.drawImage(studio, 0, 0)
+      if (who) paintPresenter(pen, who, scene.start + moment.local, page ? PHONE_PRESENTER : STUDIO.avatar)
+      if (!page) drawCaption(pen, caption, { lang, other }, pose?.caption, !!who)
       const picture = new VideoFrame(canvas, { timestamp: Math.round((n / FPS) * 1e6), duration: Math.round(1e6 / FPS) })
       await video.add(picture, { keyFrame: n % (FPS * 2) === 0 })
       progress((n + 1) / total)
@@ -478,6 +487,9 @@ export function setupDownload({ title, current, stageScript, loadFont, turn }) {
     show()
     cancel.focus()
     try {
+      // The mouth may still be being measured.
+      if (film.presenter) film.presenter = { ...film.presenter, track: await film.presenter.track }
+      signal.throwIfAborted()
       const kind = await pickKind(film.length, shape)
       if (!kind) throw new Error(UNSUPPORTED)
       const playerScript = typeof stageScript === 'function' ? await stageScript() : await stageScript

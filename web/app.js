@@ -232,6 +232,7 @@ function begin(message) {
   pause()
   for (const { url } of film?.versions.values() ?? []) if (url) URL.revokeObjectURL(url)
   video = film = turning = poster = undefined
+  presenter?.update() // presenter hook
   editor?.update() // edit hook
   teach?.update() // teach it back hook
   lesson?.update() // lesson hook
@@ -439,6 +440,7 @@ async function present(version) {
   $('play').disabled = false
   $('big-play').hidden = false
   showDownload?.()
+  presenter?.update() // presenter hook
   draw()
   if (turning) go()
   if (url) await listen(url, at)
@@ -769,6 +771,28 @@ async function saveLink() {
   $('download').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' })
 }
 
+// presenter hook: a drawn character beside the picture, whose mouth follows the voice. Not in the picture on the home page, a film with stops or the harness.
+let presenter, presenterParts
+if (!hero && !filmed && !host && $('presenters'))
+  import('./presenter.js').then((parts) => {
+    presenterParts = parts
+    presenter = parts.setupPresenter({
+      screen: $('screen'),
+      canvas: $('presenter'),
+      picker: demoMode ? undefined : $('presenters'),
+      initial: params.get('presenter'),
+      calm,
+      current: () =>
+        video && film?.shown && { version: film.shown, look: film.shown.board.look, feel: video.feel, t: sceneAt(poster ?? now()).t, waiting: poster !== undefined },
+      changed: fit,
+    })
+  })
+/** What a downloaded video needs of the presenter. The track may still be on its way. */
+const presenterInFile = () =>
+  presenter?.id()
+    ? { id: presenter.id(), track: presenterParts.trackOf(film.shown.sound).catch(() => undefined), feel: video.feel, still: calm.matches }
+    : undefined
+
 // download hook: a video file, made in this browser. Not in the picture on the home page or inside the harness app.
 let showDownload
 if (!hero && !filmed && !host)
@@ -776,7 +800,7 @@ if (!hero && !filmed && !host)
     showDownload = setupDownload({
       title: $('title'),
       current: () =>
-        video && film?.shown && { board: film.shown.board, symbols: film.shown.symbols, sound: film.shown.sound, feel: calm.matches ? undefined : video.feel, scenes: video.scenes, length: video.length, turn: video.turn, second: study?.second(), signal: run.signal },
+        video && film?.shown && { board: film.shown.board, symbols: film.shown.symbols, sound: film.shown.sound, feel: calm.matches ? undefined : video.feel, scenes: video.scenes, length: video.length, turn: video.turn, second: study?.second(), signal: run.signal, presenter: presenterInFile() },
       stageScript,
       loadFont,
       turn: TURN,
@@ -787,7 +811,8 @@ if (!hero && !filmed && !host)
       const showOneFile = setupOneFile({
         box: $('download'),
         current: () =>
-          video && film?.shown && { board: film.shown.board, symbols: film.shown.symbols, sound: film.shown.sound, scenes: video.scenes, length: video.length, second: study?.second(), signal: run.signal },
+          video && film?.shown && { board: film.shown.board, symbols: film.shown.symbols, sound: film.shown.sound, scenes: video.scenes, length: video.length, second: study?.second(), signal: run.signal, presenter: presenter?.id() },
+        trackOf: (sound) => presenterParts.trackOf(sound),
         languages: () => (film ? film.offered.filter((code) => !needsMaking(code)) : []),
         // Read without mounting, so no frames are added and nothing on the screen changes.
         versionIn: async (code) => {
@@ -1192,6 +1217,7 @@ function draw() {
     )
   }
   $('time').value = `${clock(t)} / ${clock(video.length)}`
+  presenter?.draw() // presenter hook
 }
 
 function pause() {
@@ -1451,7 +1477,8 @@ $('speed')?.addEventListener('click', () => {
 
 let size = 1
 function fit() {
-  size = $('screen').clientWidth / 1280
+  // With a presenter the picture has a smaller box than the screen.
+  size = ($('picture') ?? $('screen')).clientWidth / 1280
   if (video) pose(sceneAt(poster ?? now()).t)
   else $('frames').style.transform = `scale(${size})`
 }
@@ -1463,4 +1490,10 @@ function pose(t) {
   style.filter = at ? filterOf(at) : ''
   $('caption').style.transform = at ? `scale(${at.caption})` : ''
 }
-new ResizeObserver(fit).observe($('screen'))
+function resized() {
+  fit()
+  presenter?.draw()
+}
+new ResizeObserver(resized).observe($('screen'))
+// A window moved to a screen with other pixels keeps its size in CSS.
+addEventListener('resize', resized)

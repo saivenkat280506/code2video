@@ -5,6 +5,7 @@ import { FONTS_SLOT, POLICY, STAGE_SLOT, assemble, packFilm } from '../web/onefi
 
 const web = (name: string) => readFile(new URL(`../web/${name}`, import.meta.url), 'utf8')
 const helpers = async () => ({ frame: await web('frame.js'), words: await web('words.js'), versions: await web('versions.js') })
+const withPresenter = async () => ({ ...(await helpers()), avatar: await web('avatar.js') })
 
 const version = (language: string, title = 'Bees') => ({
   language,
@@ -54,9 +55,28 @@ test('the page can ask the network for nothing, and scenes stay in their sandbox
 })
 
 test('the helper modules import nothing, and the player with them is a script that can be read', async () => {
-  const sources = await helpers()
+  const sources = await withPresenter()
   for (const [name, source] of Object.entries(sources)) assert.doesNotMatch(source, /^\s*(import\b|export\s*[{*])/m, name)
   const script = assemble(await web('onefile-player.js'), sources)
   assert.doesNotThrow(() => new Function(script))
   assert.doesNotMatch(script, /<!--|<script/)
+})
+
+test('a presenter goes into the file only when one is chosen, with a mouth track for each language', async () => {
+  const [player, css] = [await web('onefile-player.js'), await web('onefile-player.css')]
+  const without = await pack()
+  assert.ok(!without.includes('function drawStudio') && !without.includes('function mouthTrack'))
+  assert.ok(!('presenter' in dataOf(without)) && !('mouth' in dataOf(without).versions[0]))
+  const mouth = { hop: 0.03, open: [0, 0.52], shape: [0, -1] }
+  const versions = [version('kn-IN'), version('ta-IN')].map((v) => ({ ...v, mouth }))
+  const html = packFilm(versions, { stageScript: STAGE, fonts: {}, player: assemble(player, await withPresenter()), css, presenter: 'mithu' })
+  assert.ok(html.includes('function drawStudio'))
+  assert.equal(dataOf(html).presenter, 'mithu')
+  assert.deepEqual(dataOf(html).versions.map((v: { mouth: unknown }) => v.mouth), [mouth, mouth])
+})
+
+test('the assembled script of a film with a presenter can be read', async () => {
+  const script = assemble(await web('onefile-player.js'), await withPresenter())
+  assert.doesNotThrow(() => new Function(script))
+  assert.doesNotMatch(script, /<!--|<script|\bfetch\(/)
 })

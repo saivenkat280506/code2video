@@ -103,7 +103,8 @@ if (query.get('demo') === '1' && query.get('film') === '1') document.documentEle
       <button id="new-update-go" class="new-update-go" type="button">Click here</button>
     </section>
     <div id="screen">
-      <div id="frames"></div>
+      <div id="picture"><div id="frames"></div></div>
+      <canvas id="presenter" aria-hidden="true" hidden></canvas>
       <p id="caption" aria-hidden="true"></p>
       <button id="big-play" hidden aria-label="Play video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
       <p id="making"></p>
@@ -115,6 +116,12 @@ if (query.get('demo') === '1' && query.get('film') === '1') document.documentEle
       <output id="time">0:00</output>
     </div>
     <div id="title-row"><h2 id="title"></h2></div>
+    <section id="presenters" hidden lang="en" aria-labelledby="presenters-title">
+      <h3 id="presenters-title">Presenter</h3>
+      <div class="choices" role="group" aria-labelledby="presenters-title">
+        <button type="button" data-id="" aria-pressed="true">None</button>
+      </div>
+    </section>
     <section id="voices" hidden lang="en" aria-label="Voice of the video">
       <div id="voice-switch" class="choices" role="group" aria-label="Voice of the video">
         <button type="button" data-voice="natural">Natural voice</button>

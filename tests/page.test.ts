@@ -208,3 +208,13 @@ test('every link, picture, script and style on every page leads to a file or a p
   }
   assert.deepEqual(broken, [])
 })
+
+test('the presenter picker starts at None under the title, and only the pages with a player load it', async () => {
+  const html = await readFile(new URL('video.html', web), 'utf8')
+  const app = await readFile(new URL('app.js', web), 'utf8')
+  assert.ok(html.indexOf('id="title-row"') < html.indexOf('id="presenters" hidden'))
+  assert.match(html, /<button type="button" data-id="" aria-pressed="true">None<\/button>/)
+  // The camera moves inside its own box, under the studio and the captions.
+  assert.match(html, /<div id="picture"><div id="frames"><\/div><\/div>\s*<canvas id="presenter"[^>]*hidden><\/canvas>\s*<p id="caption"/)
+  assert.match(app, /if \(!hero && !filmed && !host && \$\('presenters'\)\)\s+import\('\.\/presenter\.js'\)/)
+})

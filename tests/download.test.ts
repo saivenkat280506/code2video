@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { PHONE, TURNS as turns, captionAt, cut, fileName, fit, momentAt, phoneCaptions, phoneTitle, pictures, wrap } from '../web/frame.js'
+import { PHONE, PHONE_PRESENTER, studioLook, TURNS as turns, captionAt, cut, fileName, fit, momentAt, phoneCaptions, phoneTitle, pictures, wrap } from '../web/frame.js'
 import { mp4, webm } from '../web/mux.js'
 
 const FPS = 30
@@ -186,4 +186,27 @@ test('making a file gives a scene no new permission', async () => {
   const read = (name: string) => readFile(new URL(`../web/${name}`, import.meta.url), 'utf8')
   assert.match(await read('scene.js'), /default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:`/)
   assert.match(await read('download.js'), /setAttribute\('sandbox', 'allow-scripts'\)/)
+})
+
+test('on a phone the presenter stands on the picture at the right, and the title keeps to the left of it', () => {
+  assert.equal(PHONE_PRESENTER.y + PHONE_PRESENTER.size, PHONE.picture.y)
+  assert.ok(PHONE_PRESENTER.x + PHONE_PRESENTER.size <= PHONE.width && PHONE_PRESENTER.y >= 0)
+  const measure = (text: string, size: number) => text.length * size * 0.55
+  for (const title of ['Bees', 'How compound interest makes a small sum grow over many years', 'Antidisestablishmentarianism explained']) {
+    const set = phoneTitle(title, measure, PHONE_PRESENTER)
+    assert.ok(set.rows.length <= 3, title)
+    for (const row of set.rows) {
+      assert.ok(set.centre - row.width / 2 >= PHONE.margin - 0.01, title)
+      assert.ok(set.centre + row.width / 2 < PHONE_PRESENTER.x, title)
+    }
+    assert.ok(set.top >= PHONE.title.top && set.top + set.rows.length * set.line <= PHONE.title.bottom, title)
+  }
+  // Without a presenter the title stays where it was.
+  assert.equal(phoneTitle('Bees', measure).centre, PHONE.width / 2)
+})
+
+test('a film without an art direction still gets every colour of the studio', () => {
+  for (const key of ['bg', 'ink', 'accent', 'soft', 'pop']) assert.ok((studioLook({}) as Record<string, string>)[key], key)
+  const look = { style: 'paper', bg: '#fff' }
+  assert.equal(studioLook(look), look)
 })

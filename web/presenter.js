@@ -1,0 +1,131 @@
+import { AVATARS, STUDIO, drawAvatar, drawStudio, mouthTrack, poseOf } from './avatar.js'
+import { studioLook } from './frame.js'
+import { moodAt } from './feel.js'
+
+/**
+ * The presenter on the page: the buttons that choose one, and the canvas over the picture with the studio and the
+ * character. The download draws with the same helpers, so the file looks like the player. Nothing here asks a server.
+ */
+
+/** One track for each recording. Keyed by the version's `sound`, which is new whenever the voice is. */
+const tracks = new WeakMap()
+
+/** What the mouth does through a whole recording. */
+export function trackOf(sound) {
+  if (!tracks.has(sound)) {
+    const made = (async () => {
+      const context = new OfflineAudioContext(1, 1, 16000)
+      const heard = await context.decodeAudioData(await (await sound()).arrayBuffer())
+      return mouthTrack(heard.getChannelData(0), heard.sampleRate)
+    })()
+    tracks.set(sound, made)
+    // A recording that did not arrive is tried again when it is next asked for.
+    made.catch(() => tracks.delete(sound))
+  }
+  return tracks.get(sound)
+}
+
+/** The studio on a canvas of its own, so that it is painted once and not for every picture. */
+export function backdrop(look, width, height) {
+  const canvas = Object.assign(document.createElement('canvas'), { width, height })
+  const pen = canvas.getContext('2d')
+  pen.scale(width / 1280, height / 720)
+  drawStudio(pen, studioLook(look))
+  return canvas
+}
+
+/** The presenter `who` ({ id, track, feel, still }) as it is at `t`, in the square `place`. */
+export function paintPresenter(pen, { id, track, feel, still }, t, place) {
+  drawAvatar(pen, id, poseOf(track, t, { mood: feel && moodAt(feel, t), still }), place)
+}
+
+export const isPresenter = (id) => AVATARS.some((avatar) => avatar.id === id)
+
+/**
+ * `current` answers { version, look, feel, t, waiting } of the film on the screen, or undefined. `changed` lets the
+ * player fit the picture again. `picker` is the section with the buttons, or undefined where only a link chooses.
+ */
+export function setupPresenter({ screen, canvas, picker, initial, calm, current, changed }) {
+  let chosen = isPresenter(initial) ? initial : ''
+  const pen = canvas.getContext('2d')
+  let studio, studioKey
+  /** The mouth of the recording that was asked for last. */
+  let sound, track
+
+  function listen(next) {
+    if (sound === next) return
+    sound = next
+    track = undefined
+    trackOf(next).then(
+      (made) => {
+        // Another language may have taken over while this one was being measured.
+        if (sound !== next) return
+        track = made
+        draw()
+      },
+      // Asked for again a little later, and not with every picture.
+      () => setTimeout(() => sound === next && (sound = undefined), 3000),
+    )
+  }
+
+  function draw() {
+    const now = chosen && current()
+    if (!now) return
+    const width = Math.round(screen.clientWidth * devicePixelRatio),
+      height = Math.round((width * 9) / 16)
+    if (!width) return
+    if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height })
+    const key = `${JSON.stringify(now.look)}|${width}`
+    if (studioKey !== key) {
+      studio = backdrop(now.look, width, height)
+      studioKey = key
+    }
+    listen(now.version.sound)
+    pen.setTransform(1, 0, 0, 1, 0, 0)
+    pen.clearRect(0, 0, width, height)
+    pen.drawImage(studio, 0, 0)
+    pen.scale(width / 1280, height / 720)
+    // A picture that waits to be played is not being spoken, so its mouth is closed.
+    paintPresenter(pen, { id: chosen, track: now.waiting ? undefined : track, feel: now.feel, still: calm.matches }, now.t, STUDIO.avatar)
+  }
+
+  /** Puts the choice on the page. A film that is being opened keeps it, and shows it when it is there. */
+  function update() {
+    const there = !!current(),
+      on = there && !!chosen
+    if (picker) {
+      picker.hidden = !there
+      for (const button of picker.querySelectorAll('button')) button.ariaPressed = String(button.dataset.id === chosen)
+    }
+    canvas.hidden = !on
+    screen.classList.toggle('presenting', on)
+    changed()
+    draw()
+  }
+
+  function choose(id) {
+    chosen = id
+    sound = undefined
+    update()
+  }
+
+  if (picker) {
+    const list = picker.querySelector('.choices')
+    list.querySelector('button').onclick = () => choose('')
+    for (const { id, name, about } of AVATARS) {
+      const button = Object.assign(document.createElement('button'), { type: 'button', title: about, ariaLabel: `${name}: ${about}` })
+      button.dataset.id = id
+      button.onclick = () => choose(id)
+      // At least two dots for each CSS pixel, so that it stays sharp.
+      const size = Math.round(40 * Math.max(2, devicePixelRatio))
+      const portrait = Object.assign(document.createElement('canvas'), { width: size, height: size })
+      portrait.setAttribute('aria-hidden', 'true')
+      drawAvatar(portrait.getContext('2d'), id, poseOf(undefined, 0, { still: true }), { x: 0, y: 0, size })
+      button.append(portrait, name)
+      list.append(button)
+    }
+  }
+  calm.addEventListener('change', draw)
+  update()
+  return { draw, update, id: () => chosen }
+}

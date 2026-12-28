@@ -1,6 +1,6 @@
 /*
  * The player inside a saved film. onefile.js puts this text into the file, after momentAt, captionAt, TURN, TURNS,
- * secondLine and pictureTime. It runs from file://, so it imports and fetches nothing. Scenes run in sandboxed frames,
+ * secondLine and pictureTime, and for a film with a presenter after STUDIO, poseOf, drawAvatar and drawStudio. It runs from file://, so it imports and fetches nothing. Scenes run in sandboxed frames,
  * as on the site, because an AI wrote their code. The camera that moves with an expressive voice (feel.js) is left out.
  */
 const $ = (id) => document.getElementById(id)
@@ -22,6 +22,40 @@ const element = (tag, props, ...children) => {
 }
 const bytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0))
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+
+// ---------- A presenter ----------
+
+// The studio is a 16:9 stage of its own, so that it keeps its shape in full screen too.
+if (data.presenter) {
+  const stage = element('div', { id: 'stage' }),
+    box = element('div', { id: 'picture' }, $('frames')),
+    canvas = element('canvas', { id: 'presenter' })
+  canvas.setAttribute('aria-hidden', 'true')
+  stage.append(box, canvas, $('caption'))
+  $('screen').prepend(stage)
+}
+let studio
+
+/** The studio and the presenter at `t`. A picture that waits to be played is not being spoken, so its mouth is closed. */
+function present(t) {
+  const canvas = $('presenter')
+  const width = Math.round(canvas.clientWidth * devicePixelRatio),
+    height = Math.round((width * 9) / 16)
+  if (!width) return
+  if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height })
+  if (studio?.width !== width || studio.look !== video.look) {
+    studio = Object.assign(element('canvas', { width, height }), { look: video.look })
+    const paint = studio.getContext('2d')
+    paint.scale(width / 1280, height / 720)
+    drawStudio(paint, video.look)
+  }
+  const pen = canvas.getContext('2d')
+  pen.setTransform(1, 0, 0, 1, 0, 0)
+  pen.clearRect(0, 0, width, height)
+  pen.drawImage(studio, 0, 0)
+  pen.scale(width / 1280, height / 720)
+  drawAvatar(pen, data.presenter, poseOf(poster === undefined ? video.mouth : undefined, t, { still: calm.matches }), STUDIO.avatar)
+}
 
 // ---------- Fonts ----------
 
@@ -83,6 +117,7 @@ function draw() {
   ask(scene.frame, pictureTime(scene, local))
   caption(index, scene, local)
   $('time').value = `${clock(t)} / ${clock(video.length)}`
+  if (data.presenter) present(t)
 }
 
 function caption(index, scene, local) {
@@ -267,10 +302,14 @@ if (enter) {
 
 /** The frames are 1280 wide and scaled to the picture. In full screen the picture is in the middle. */
 function fit() {
-  const { clientWidth: width, clientHeight: height } = screen
+  const { clientWidth: width, clientHeight: height } = $('picture') ?? screen
   const size = Math.min(width / 1280, height / 720)
   $('frames').style.transform = `translate(${(width - 1280 * size) / 2}px, ${(height - 720 * size) / 2}px) scale(${size})`
 }
-new ResizeObserver(fit).observe(screen)
+new ResizeObserver(() => {
+  fit()
+  // A canvas that changes size is painted again, also while the film waits.
+  if (data.presenter) draw()
+}).observe($('picture') ?? screen)
 fit()
 show(data.versions[0])

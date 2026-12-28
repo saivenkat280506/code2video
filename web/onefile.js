@@ -1,6 +1,6 @@
 import { sceneDocument } from './scene.js'
 import { LANGUAGES } from './languages.js'
-import { fileName } from './frame.js'
+import { fileName, studioLook } from './frame.js'
 
 /**
  * Saves the finished film as one .html file that plays without a network, because the film is code and not pictures.
@@ -17,11 +17,12 @@ const SITE = 'code2video-inky.vercel.app'
 /**
  * The player's script, with the helpers it shares with the site. It relies on frame.js (momentAt, captionAt, TURN, TURNS),
  * words.js (secondLine) and versions.js (pictureTime) importing nothing, so their text can stand in the page without
- * `export`. Each has a function of its own, because two of them name a constant `escape`.
+ * `export`. Each has a function of its own, because two of them name a constant `escape`. avatar.js, which imports
+ * nothing either, goes in only when the film has a presenter.
  */
-export function assemble(player, { frame, words, versions }) {
+export function assemble(player, { frame, words, versions, avatar }) {
   const module = (source, names) => `const { ${names} } = (() => {\n${source.replace(/^export /gm, '')}\nreturn { ${names} }\n})()\n`
-  return `;(() => {\n'use strict'\n${module(frame, 'momentAt, captionAt, TURN, TURNS')}${module(words, 'secondLine')}${module(versions, 'pictureTime')}${player}\n})()`
+  return `;(() => {\n'use strict'\n${module(frame, 'momentAt, captionAt, TURN, TURNS')}${module(words, 'secondLine')}${module(versions, 'pictureTime')}${avatar ? module(avatar, 'STUDIO, poseOf, drawAvatar, drawStudio') : ''}${player}\n})()`
 }
 
 const escape = (text) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
@@ -50,10 +51,13 @@ const BODY = `<main>
 /**
  * The text of the file. `versions` are the languages, the first one opens:
  * [{ language, title, style, type (of the sound), audio (base64), docs (scene documents), scenes: [{ length, pictureLength, narration, lines }] }].
- * `fonts` is { file name: base64 }, `player` the assembled script and `css` the page's style.
+ * `fonts` is { file name: base64 }, `player` the assembled script and `css` the page's style. With a `presenter` id,
+ * each version also has `look` (the studio's colours) and `mouth` (see avatar.js). The moods of the sentences are left
+ * out: a saved film has no camera that follows the voice, and its presenter does without them too.
  */
-export function packFilm(versions, { stageScript, fonts, player, css }) {
+export function packFilm(versions, { stageScript, fonts, player, css, presenter }) {
   const data = {
+    presenter,
     // The same change sceneDocument makes, so that the script cannot end its own tag in a scene.
     stage: stageScript.replace(/<\/(?=script)/gi, '<\\/'),
     slots: { stage: STAGE_SLOT, fonts: FONTS_SLOT },
@@ -100,12 +104,13 @@ async function text(name) {
 }
 
 /** What the file keeps of one version. The frames' documents are made here, as app.js makes them. */
-function prepare({ board, symbols, scenes }, lines) {
+function prepare({ board, symbols, scenes }, lines, presenter) {
   const said = board.scenes.map(({ narration }) => narration).join(' ')
   return {
     language: board.language,
     title: board.title,
     style: board.look.style,
+    ...(presenter ? { look: studioLook(board.look) } : {}),
     docs: scenes.map(({ code, length, pictureLength = length }, index) =>
       sceneDocument(code, board.look, STAGE_SLOT, { scene: board.scenes[index], language: board.language, symbols, fonts: FONTS_SLOT, length: pictureLength, index, said }),
     ),
@@ -122,9 +127,9 @@ function prepare({ board, symbols, scenes }, lines) {
  * Adds the button to `box`, the box of the download button.
  * `current` answers { board, symbols, scenes, length, sound, second, signal } of the version on the screen, or undefined.
  * `languages` answers the codes of the languages that are here without asking Sarvam, and `versionIn` one of their versions,
- * without changing what is on the screen. Answers what the player calls when another video or language is on the screen.
+ * without changing what is on the screen. `trackOf` measures the mouth of a recording for a presenter. Answers what the player calls when another video or language is on the screen.
  */
-export function setupOneFile({ box, current, languages, versionIn, stageScript, loadFont, lines }) {
+export function setupOneFile({ box, current, languages, versionIn, stageScript, loadFont, lines, trackOf }) {
   const element = (tag, props) => Object.assign(document.createElement(tag), props)
   const start = element('button', { type: 'button', id: 'onefile-start', textContent: 'Save as one file' }),
     all = element('input', { type: 'checkbox', id: 'onefile-all' }),
@@ -151,6 +156,7 @@ export function setupOneFile({ box, current, languages, versionIn, stageScript, 
     const { signal, board } = now,
       own = board.language
     const second = now.second?.language
+    const { presenter } = now
     const others = all.checked && !label.hidden ? languages() : second ? [second] : []
     // Captions in a second language need that language in the file, so it goes in with its voice too.
     const codes = [own, ...others.filter((code) => code !== own)]
@@ -166,10 +172,10 @@ export function setupOneFile({ box, current, languages, versionIn, stageScript, 
       note.textContent = `Packing ${LANGUAGES[own].name}, 1 of ${codes.length}`
       // All read now, so that another voice or an edit cannot slip in halfway.
       const more = await step(Promise.all(codes.slice(1).map(versionIn)))
-      const [stage, player, css, frame, words, versions] = await step(
+      const [stage, player, css, frame, words, versions, avatar] = await step(
         Promise.all([
           typeof stageScript === 'function' ? stageScript() : stageScript,
-          ...['onefile-player.js', 'onefile-player.css', 'frame.js', 'words.js', 'versions.js'].map(text),
+          ...['onefile-player.js', 'onefile-player.css', 'frame.js', 'words.js', 'versions.js', ...(presenter ? ['avatar.js'] : [])].map(text),
         ]),
       )
       const packed = []
@@ -179,7 +185,9 @@ export function setupOneFile({ box, current, languages, versionIn, stageScript, 
         // MP3 for a sample, WAV for a film made or translated here (see sound.js).
         const sound = await step(version.sound())
         const audio = base64(await step(sound.arrayBuffer()))
-        packed.push({ ...prepare(version, lines), audio, type: sound.type || 'audio/mpeg', second: LANGUAGES[second]?.lang })
+        // A recording that cannot be measured leaves the mouth closed.
+        const mouth = presenter ? await step(trackOf(version.sound).catch(() => undefined)) : undefined
+        packed.push({ ...prepare(version, lines, presenter), mouth, audio, type: sound.type || 'audio/mpeg', second: LANGUAGES[second]?.lang })
       }
       const fonts = {}
       await step(
@@ -192,7 +200,7 @@ export function setupOneFile({ box, current, languages, versionIn, stageScript, 
           }),
         ),
       )
-      const html = packFilm(packed, { stageScript: stage, fonts, player: assemble(player, { frame, words, versions }), css })
+      const html = packFilm(packed, { stageScript: stage, fonts, player: assemble(player, { frame, words, versions, avatar }), css, presenter })
       const blob = new Blob([html], { type: 'text/html' })
       const name = fileName(board.title, codes.length > 2 ? `${codes.length} languages` : codes.map((code) => LANGUAGES[code].name).join(' and '), 'html')
       const link = element('a', { href: URL.createObjectURL(blob), download: name })

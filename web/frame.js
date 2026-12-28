@@ -42,6 +42,12 @@ export const PHONE = {
   address: 1800,
 }
 
+/** On a phone the presenter stands on the top edge of the picture, at the right, beside the title. */
+export const PHONE_PRESENTER = { x: PHONE.width - 30 - 300, y: PHONE.picture.y - 300, size: 300 }
+
+/** The colours of the studio around a presenter. Old films have no art direction, so they get plain dark ones. */
+export const studioLook = (look) => (look.style ? look : { bg: '#101418', ink: '#ffffff', accent: '#ffb000', soft: '#2b3440', pop: '#e4572e' })
+
 /**
  * The largest size from `from` down to `least` at which the words stay within `count` rows and `height`, and no word
  * sticks out at the sides. `measure(text, size)` gives a width. Answers { size, line, rows }, and `least` if none fits.
@@ -54,12 +60,16 @@ export function fit(words, { room, from, least, leading, count = Infinity, heigh
   }
 }
 
-/** Where the title goes on a phone: in the middle of its zone, on three rows at the most. */
-export function phoneTitle(title, measure) {
+/**
+ * Where the title goes on a phone: in the middle of its zone, on three rows at the most. `beside` is the presenter's
+ * square: then the title has only the room left of it, may get smaller, and is centred there.
+ */
+export function phoneTitle(title, measure, beside) {
   const { width, margin, title: zone } = PHONE
   const height = zone.bottom - zone.top
-  const set = fit(title.split(/\s+/).filter(Boolean), { room: width - 2 * margin, from: 104, least: 40, leading: 1.2, count: 3, height }, measure)
-  return { ...set, top: zone.top + (height - set.rows.length * set.line) / 2 }
+  const room = beside ? beside.x - 20 - margin : width - 2 * margin
+  const set = fit(title.split(/\s+/).filter(Boolean), { room, from: 104, least: beside ? 28 : 40, leading: 1.2, count: 3, height }, measure)
+  return { ...set, top: zone.top + (height - set.rows.length * set.line) / 2, centre: margin + room / 2 }
 }
 
 /**
