@@ -58,6 +58,22 @@ html { scroll-behavior: smooth; }
 .knob:hover, .knob:focus-visible { background: #3a3850; }
 .xray-code li.on .knob { border-color: #14131c; color: #14131c; }
 .xray-code li.on .knob:is(:hover, :focus-visible) { background: #fff; }
+.tell { display: flex; gap: 6px; padding: 6px; border-radius: 999px; background: #fff; }
+.tell:focus-within { box-shadow: 0 0 0 3px #ffb27a; }
+.tell input { flex: 1; min-width: 0; padding: 0 6px 0 12px; border: 0; outline: 0; background: none; font-size: 16px; color: var(--ink); }
+.tell button { flex: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ink); font-weight: 600; font-size: 14.5px; color: #fff; }
+.tell button:disabled { opacity: .5; }
+.tell .tell-mic { display: flex; align-items: center; gap: 8px; min-width: 44px; padding: 0 11px; background: #e6651b; }
+.tell-mic svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+.tell-mic span:empty { display: none; }
+.tell-mic.on { background: #b3261e; }
+.tell-ideas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -4px; }
+.tell-ideas button, .tell-result button { min-height: 36px; padding: 0 13px; border: 1px solid rgb(255 255 255 / .25); border-radius: 999px; background: none; font-size: 13.5px; color: #fff; }
+.tell-ideas button:hover, .tell-result button:hover { border-color: #fff; }
+.tell-result { min-height: 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tell-result p { flex: 1 1 160px; margin: 0; font-size: 15px; font-weight: 560; color: #ffdc9e; }
+.tell-result #tell-share { border-color: #ffc233; background: #ffc233; color: var(--ink); font-weight: 600; }
+.xray-code li.added { background: #e0508f; color: #fff; transition: none; }
 .hero-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .hero-top .more { border-color: #ffc233; background: #ffc233; }
 .films { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

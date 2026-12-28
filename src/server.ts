@@ -11,6 +11,7 @@ import { TEACHES, createTeacher, startTalk } from './teacher.ts'
 import { checkLocalLesson, createLessonAgent, startLocalLesson } from './lesson.ts'
 import { bodyLimit, handleInputs, isInputPath } from './inputs.ts' // inputs hook
 import { checkTeach, TEACH_PAUSED } from './teach.ts'
+import { direct as directFilm, DIRECT_PAUSED } from './direct.ts'
 
 const mime: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -116,6 +117,11 @@ export function createAppServer(options: { apiKey?: string; expressive?: string;
         if (url.pathname === '/api/teach') {
           if (!sarvam) return send(res, 503, { error: TEACH_PAUSED })
           const answer = await checkTeach(body, sarvam)
+          return send(res, answer.status, answer.body, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
+        }
+        if (url.pathname === '/api/direct') {
+          if (!sarvam) return send(res, 503, { error: DIRECT_PAUSED })
+          const answer = await directFilm(body, sarvam)
           return send(res, answer.status, answer.body, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
         }
         if (!sarvam) return send(res, 503, { error: 'SARVAM_API_KEY is not configured.' })

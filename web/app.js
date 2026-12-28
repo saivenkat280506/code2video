@@ -3,6 +3,7 @@ import { plainScene, sceneDocument } from './scene.js'
 import { LANGUAGES, codeOf, fontCss } from './languages.js'
 import { join } from './sound.js'
 import { turn } from './knobs.js'
+import { applyRemix, cleanRemix, fromCode, touches } from './remix.js'
 import { feelOf, filterOf, moodAt, poseAt, transformOf } from './feel.js'
 import { checkLine, moodLine, pictureTime, relabel, reword, variantFile, variantOf, voiceDetail, voiceOf } from './versions.js'
 
@@ -276,13 +277,73 @@ function layOut(board) {
 
 /** Loads the scenes of a version. Until it is shown, they wait behind the ones on the screen. */
 async function mount({ board, symbols, scenes }, signal) {
-  if (scenes[0].frame) return
+  const worn = scenes.map((scene) => wear(scene))
+  const stale = scenes.map((scene, i) => !scene.frame || !sameCode(scene.code, worn[i].code))
+  if (!stale.includes(true)) return
   const loaded = await Promise.all(
     scenes.map((scene, i) =>
-      load(scene.code, board.look, { scene: board.scenes[i], language: board.language, symbols, length: scene.pictureLength, index: i }, signal),
+      stale[i] && load(worn[i].code, board.look, { scene: board.scenes[i], language: board.language, symbols, length: scene.pictureLength, index: i }, signal, scene.frame && remixed),
     ),
   )
-  scenes.forEach((scene, i) => Object.assign(scene, loaded[i]))
+  scenes.forEach((scene, i) => {
+    if (!stale[i]) return
+    scene.frame?.remove()
+    Object.assign(scene, loaded[i], worn[i])
+  })
+}
+
+// ---------- A film that a visitor has changed (see remix.js) ----------
+
+/** What the visitor of the home page asked for. */
+let remix = { parts: {} }
+let remixed = false
+const sameCode = (a, b) => a.stage === b.stage && a.style === b.style && a.animation === b.animation
+/** The scene's own code stays in `plain`, so that every change starts from it and can be taken back. */
+function wear(scene) {
+  if (!remixed) return { code: scene.code }
+  scene.plain ??= scene.code
+  return applyRemix(scene.plain, remix)
+}
+let asked = 0
+async function changeFilm(wanted) {
+  const version = film?.shown
+  if (!version) return
+  const mine = ++asked
+  remix = cleanRemix(film.sample, wanted)
+  remixed = true
+  const { board, symbols } = version
+  const place = sceneAt(poster ?? now())
+  // The scenes that change are loaded behind the picture, which goes on meanwhile.
+  const fresh = await Promise.all(
+    version.scenes.map(async (scene, index) => {
+      const worn = wear(scene)
+      if (sameCode(scene.code, worn.code)) return
+      const { frame, problems } = await load(worn.code, board.look, { scene: board.scenes[index], language: board.language, symbols, length: scene.pictureLength, index }, run.signal, true)
+      return { frame, bad: problems.length > 0, ...worn }
+    }),
+  )
+  if (mine !== asked || film?.shown !== version || fresh.some((scene) => scene?.bad)) {
+    for (const scene of fresh) scene?.frame.remove()
+    return
+  }
+  fresh.forEach((made, i) => {
+    if (!made) return
+    const { bad: _, ...parts } = made
+    version.scenes[i].frame.remove()
+    Object.assign(version.scenes[i], parts)
+    Object.assign(video.scenes[i], parts)
+  })
+  if (poster !== undefined) seek(poster)
+  poster = undefined
+  turning = undefined
+  // The change is seen at once: here, or in the first scene that has the drawing.
+  const here = video.scenes.indexOf(sceneAt(now()).scene)
+  if (!touches(video.scenes[here].plain ?? video.scenes[here].code, remix)) {
+    const next = video.scenes.find((scene) => touches(scene.plain ?? scene.code, remix))
+    if (next) seek(next.start + Math.min(1.5, next.length / 3))
+  } else if (fresh[here] && place.local > video.scenes[here].length * 0.6) seek(video.scenes[here].start + Math.min(1.5, video.scenes[here].length / 3))
+  draw()
+  tell()
 }
 
 /** Listens to an expressive narration, so that the picture can follow it. */
@@ -493,6 +554,8 @@ async function watchIn(language, voice = voiceIn(film, language)) {
     // What present() says about the voice stays.
     if (await present(made)) sayLanguage('')
     else if (film === mine && making) say(`${performs ? `The expressive voice in ${LANGUAGES[language].name}` : LANGUAGES[language].name} is ready to watch.`)
+    // The film was changed while this language was loading.
+    if (remixed && film === mine && mine.shown === made && made.scenes.some((scene) => !sameCode(scene.code, wear(scene).code))) await changeFilm(remix)
   } catch (error) {
     if (film !== mine || signal.aborted) return
     if (mine.wanted === keyOf(language, voice)) {
@@ -646,7 +709,9 @@ async function recorded(board, pictures, codes, { ticket, ref }, say, signal) {
 
 async function bundled({ original, sample, voice: usual }, language, voice, signal) {
   const name = `${sample}.${voice === usual ? '' : 'x-'}${LANGUAGES[language].lang}`
-  return { ...variantOf(original, await sampleJson(name, signal)), sound: sampleSound(name) }
+  // A changed film gives its own code to the other languages, and they are changed by themselves.
+  const own = { ...original, scenes: original.scenes.map((scene) => ({ ...scene, code: scene.plain ?? scene.code })) }
+  return { ...variantOf(own, await sampleJson(name, signal)), sound: sampleSound(name) }
 }
 
 function failed(error, signal) {
@@ -1124,7 +1189,7 @@ function tell() {
   told = performance.now()
   const { scene, local } = sceneAt(poster ?? now())
   parent.postMessage(
-    { code2video: 'state', code: scene.code.animation, scene: video.scenes.indexOf(scene), at: pictureTime(scene, local), lang: LANGUAGES[film.shown.board.language].lang, time: poster ?? now(), length: video.length, sound: !silent.on, mood: video.feel && moodAt(video.feel, poster ?? now()) },
+    { code2video: 'state', added: scene.added ?? [], code: scene.code.animation, scene: video.scenes.indexOf(scene), at: pictureTime(scene, local), lang: LANGUAGES[film.shown.board.language].lang, time: poster ?? now(), length: video.length, sound: !silent.on, mood: video.feel && moodAt(video.feel, poster ?? now()) },
     location.origin,
   )
 }
@@ -1153,7 +1218,6 @@ async function setSound(on) {
   } else if (film?.shown && !on && !silent.on) hush()
   tell()
 }
-let turnedLast = 0
 /** Changes one number in the code of a scene, for as long as this version stays loaded, and shows that moment again. */
 async function turnKnob({ scene: index, changes, from }) {
   const version = film?.shown
@@ -1162,14 +1226,18 @@ async function turnKnob({ scene: index, changes, from }) {
   // The places are counted, and a number stays a number, so the order of the changes does not matter.
   const animation = changes.reduce((code, change) => code && turn(code, change?.[0], change?.[1]), scene.code.animation)
   if (!animation) return
-  const mine = ++turnedLast
+  // Shared with changeFilm: two scenes that load at once would undo each other.
+  const mine = ++asked
   const { board, symbols } = version
   const code = { ...scene.code, animation }
   const { frame, problems } = await load(code, board.look, { scene: board.scenes[index], language: board.language, symbols, length: scene.pictureLength, index }, run.signal, true)
-  if (mine !== turnedLast || film?.shown !== version || problems.length) return frame.remove()
+  if (mine !== asked || film?.shown !== version || problems.length) return frame.remove()
   scene.frame.remove()
-  Object.assign(scene, { frame, code })
-  Object.assign(version.scenes[index], { frame, code })
+  // A number stays changed when the film is remixed afterwards.
+  const own = changes.reduce((text, change) => turn(text, change?.[0], change?.[1]) ?? text, (scene.plain ?? scene.code).animation)
+  const plain = { ...(scene.plain ?? scene.code), animation: own }
+  Object.assign(scene, { frame, code, plain })
+  Object.assign(version.scenes[index], { frame, code, plain })
   const local = Math.max(0, Number(from) - 0.3 || 0) * (scene.length / scene.pictureLength)
   poster = undefined
   turning = undefined
@@ -1182,6 +1250,12 @@ async function playHero(sample) {
   let moves = !calm.matches
   /** The page around it says when the picture is out of sight. */
   let resting = false
+  // A shared link opens the film as somebody changed it.
+  const shared = fromCode(params.get('remix'))
+  if (shared?.film === sample) {
+    remix = shared.remix
+    remixed = true
+  }
   const opened = playSample(sample, params.get('lang')).then(() => {
     if (moves && !document.hidden && !resting) return play()
   })
@@ -1219,6 +1293,7 @@ async function playHero(sample) {
       document.documentElement.style.setProperty('--squeeze', String(at / 55))
     }
     if (data?.code2video === 'knob') turnKnob(data)
+    if (data?.code2video === 'remix') changeFilm(data.remix)
     if (data?.code2video === 'sound') sounds = sounds.then(() => setSound(data.on === true))
   })
 }

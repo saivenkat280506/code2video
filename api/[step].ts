@@ -7,6 +7,7 @@ import { TEACHES, createTeacher } from '../src/teacher.ts'
 import { LESSON_AWAY, createLessonAgent } from '../src/lesson.ts'
 import { bodyLimit } from '../src/inputs.ts' // inputs hook
 import { TEACH_PAUSED } from '../src/teach.ts'
+import { DIRECT_PAUSED } from '../src/direct.ts'
 
 export const maxDuration = 60
 const headers = {
@@ -77,6 +78,7 @@ export async function POST(request: Request) {
   const isLesson = path === '/api/lesson' || path === '/api/lesson-status'
   const isTeach = path === '/api/teach'
   if (isTeach && (!apiKey || !counters)) return reply(503, { error: TEACH_PAUSED })
+  if (path === '/api/direct' && (!apiKey || !counters)) return reply(503, { error: DIRECT_PAUSED })
   const lesson = isLesson ? lessonHere() : undefined
   if (isLesson && (!lesson || !counters)) return reply(503, { error: LESSON_AWAY })
   // The teacher and the lesson pack have keys of their own, and work without the other one.
@@ -146,6 +148,11 @@ export async function POST(request: Request) {
     daily: positive('TEACH_PER_DAY', 150),
     total: positive('TEACH_TOTAL', 1000),
   }
+  const directLimits = {
+    visitor: positive('DIRECT_PER_VISITOR', 20),
+    daily: positive('DIRECT_PER_DAY', 250),
+    total: positive('DIRECT_TOTAL', 1500),
+  }
   try {
     const result = await handlePublic(
       path,
@@ -167,11 +174,13 @@ export async function POST(request: Request) {
         ...(isLesson && apiKey && apiKey !== secretKey ? { videoSecret: createHmac('sha256', apiKey).update('code2video-public-ticket-v1').digest() } : {}),
         limits: teacher ? talkLimits : path === '/api/chat' ? chatLimits : isLesson ? lessonLimits : limits,
         ...(isTeach ? { teachLimits } : {}),
+        directLimits,
       },
     )
     return reply(result.status, result.body)
   } catch {
     if (isLesson) return reply(503, { error: LESSON_AWAY })
+    if (path === '/api/direct') return reply(503, { error: DIRECT_PAUSED })
     if (teacher) return reply(503, { error: 'The teacher is not available now. The film still works.' })
     return reply(503, { error: 'Video making is paused right now. The samples below still play.' })
   }

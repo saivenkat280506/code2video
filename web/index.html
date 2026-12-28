@@ -60,14 +60,22 @@ else if (location.hash === '#video') location.replace('/video.html')
         <span id="xray-grip" class="xray-grip" aria-hidden="true" hidden></span>
       </div>
       <div class="hero-controls">
+        <div class="hero-top">
+          <p class="hero-line">Tell the film <strong>what to change.</strong></p>
+          <div class="hero-buttons"><button id="hero-more" class="sound more" type="button" disabled>Exaggerate it</button><button id="hero-sound" class="sound" type="button" disabled>Turn sound on</button></div>
+        </div>
+        <form id="tell" class="tell">
+          <label for="tell-text" class="unseen">What should change in the film? Any of 11 languages.</label>
+          <button id="tell-mic" class="tell-mic" type="button" aria-label="Say the change" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span></span></button>
+          <input id="tell-text" maxlength="200" autocomplete="off" dir="auto" placeholder="Make the heart blue">
+          <button id="tell-go" type="submit">Change it</button>
+        </form>
+        <div id="tell-ideas" class="tell-ideas" role="group" aria-label="Ready changes"></div>
+        <div class="tell-result"><p id="tell-says" role="status"></p><button id="tell-undo" type="button" hidden>Undo all</button><button id="tell-share" type="button" hidden>Share your version</button></div>
         <div class="films" role="group" aria-label="Choose a film. The page takes its colours.">
           <button type="button" data-film="heart-play" aria-pressed="true"><img src="/samples/thumbs/heart-play.jpg" width="640" height="360" alt="">Your heart</button>
           <button type="button" data-film="seed-story" aria-pressed="false"><img src="/samples/thumbs/seed-story.jpg" width="640" height="360" alt="">A seed's story</button>
           <button type="button" data-film="bees" aria-pressed="false"><img src="/samples/thumbs/bees.jpg" width="640" height="360" alt="">Bees</button>
-        </div>
-        <div class="hero-top">
-          <p class="hero-line">This video is code. <strong>Change it yourself.</strong></p>
-          <div class="hero-buttons"><button id="hero-more" class="sound more" type="button" disabled>Exaggerate it</button><button id="hero-sound" class="sound" type="button" disabled>Turn sound on</button></div>
         </div>
         <div id="hero-language-box" class="hero-language-box" hidden>
           <p id="hero-languages-label" class="hero-languages-label">Change the language while it plays</p>
@@ -81,13 +89,14 @@ else if (location.hash === '#video') location.replace('/video.html')
     <section class="news" aria-labelledby="news-title">
       <h2 id="news-title">New on Code2Video</h2>
       <ol class="news-list">
+        <li><a href="#tell"><img src="/images/new/tell.jpg" width="960" height="540" alt="The bees film with four huge purple bees, and the new lines of code lit up in pink"><span><time datetime="2026-12-28">28 December</time><strong>Tell the film what to change</strong><span class="about">Say “make the bee purple” in any of 11 languages. The film changes while it plays, and you can share your version by link.</span></span></a></li>
         <li><a href="#xray"><img src="/images/new/xray.jpg" width="960" height="540" alt="The heart film pulled back on the left, showing its code with the running lines lit up"><span><time datetime="2026-12-27">27 December</time><strong>Change a video while it plays</strong><span class="about">Pull the picture back, drag a number in its code, and the video changes in front of you.</span></span></a></li>
         <li><a href="/video.html?sample=bees"><img src="/images/new/teach.jpg" width="960" height="540" alt="Teach it back showing Got it, Almost and Missed rows with Watch this part buttons"><span><time datetime="2026-12-27">27 December</time><strong>Teach it back: check what you understood</strong><span class="about">Explain a video in your own words by voice or typing. Sarvam 105B shows what you covered and jumps to any part you missed.</span></span></a></li>
         <li><a href="/video.html?sample=bees&amp;lesson=1"><img src="/images/new/lesson.jpg" width="960" height="540" alt="A quiz question about the video, with the right answer marked and the reason below it"><span><time datetime="2026-12-26">26 December</time><strong>Lesson pack: ready to teach</strong><span class="about">A Sarvam Cowork agent reads the video's script and writes a lesson plan, a quiz you can play and homework.</span></span></a></li>
-        <li><a href="/play"><img src="/images/new/teacher.jpg" width="960" height="540" alt="A talk with the teacher in Telugu, with both sides written out"><span><time datetime="2026-12-26">26 December</time><strong>Interrupt the video and ask</strong><span class="about">Pause the heart film and ask the teacher aloud, in any of 11 languages. A Sarvam voice agent answers, and you can cut in.</span></span></a></li>
       </ol>
       <details class="news-more"><summary>Earlier updates</summary>
         <ul>
+          <li><time datetime="2026-12-26">26 December</time><a href="/play">Interrupt the heart film and ask the teacher aloud, in 11 languages</a></li>
           <li><time datetime="2026-12-26">26 December</time><a href="/showcase?open=watch&amp;ad=hi">Products that sell themselves: talking ads in 11 languages</a></li>
           <li><time datetime="2026-12-26">26 December</time><a href="/play">A video you can play with: it stops and asks what happens next</a></li>
           <li><time datetime="2026-12-26">26 December</time><a href="/showcase">3D product films: describe a product and it turns in studio light</a></li>

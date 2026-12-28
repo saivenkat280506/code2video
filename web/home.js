@@ -1,5 +1,7 @@
 import { languageButtons, languagesOf, short } from '/langs.js'
 import { exaggerate, fit, knobsOf, stepOf } from '/knobs.js'
+import { addChanges, cleanRemix, describe, FILMS, fromCode, isEmpty, toCode, understand } from '/remix.js'
+import { guestHeaders } from '/guest.js'
 
 const $ = (id) => document.getElementById(id)
 const player = $('hero-player')
@@ -7,6 +9,10 @@ const row = $('hero-languages')
 let lang = 'en'
 let sound = false
 let film = 'heart-play'
+/** What the visitor changed in the film. A shared link brings what somebody else changed. */
+let remix = { parts: {} }
+const shared = fromCode(new URLSearchParams(location.search).get('remix'))
+const address = () => `/video.html?demo=1&sample=${film}&hero=1&lang=${lang}${isEmpty(remix) ? '' : `&remix=${encodeURIComponent(toCode(film, remix))}`}`
 /** The player has told us about itself, so it can be steered without reloading. */
 let heard = false
 
@@ -22,7 +28,7 @@ function choose(code) {
   if (film === 'heart-play' && code !== 'en') return open('bees', code)
   lang = code
   if (heard) tell({ code2video: 'lang', lang })
-  else player.src = `/video.html?demo=1&sample=${film}&hero=1&lang=${lang}`
+  else player.src = address()
   show()
 }
 
@@ -49,6 +55,7 @@ nameLanguages()
 function open(name, code) {
   const button = films.find((b) => b.dataset.film === name)
   film = name
+  remix = { parts: {} }
   lang = film === 'heart-play' ? 'en' : code
   nameLanguages()
   for (const other of films) other.setAttribute('aria-pressed', String(other === button))
@@ -65,7 +72,9 @@ function open(name, code) {
   shownCode = undefined
   $('hero-sound').disabled = $('hero-more').disabled = true
   xray.style.backgroundImage = `url(/samples/thumbs/${film}.jpg)`
-  player.src = `/video.html?demo=1&sample=${film}&hero=1&lang=${lang}`
+  player.src = address()
+  say(HINT)
+  offer()
   show()
 }
 
@@ -74,6 +83,7 @@ const xray = $('xray')
 const cut = $('xray-cut')
 const grip = $('xray-grip')
 let shownCode
+let shownAdded = ''
 let shownScene
 let steps = []
 let holding = false
@@ -130,11 +140,12 @@ function knob(index, { name, value }, start) {
   })
   return el
 }
-function showCode({ code, scene, at }) {
+function showCode({ code, scene, at, added = [] }) {
   // A number that is being changed stays under the finger, or keeps the keyboard.
   const busy = scene === shownScene && (holding || $('xray-code').contains(document.activeElement))
-  if (code !== shownCode && !holding && !busy) {
+  if ((code !== shownCode || String(added) !== shownAdded) && !holding && !busy) {
     shownCode = code
+    shownAdded = String(added)
     shownScene = scene
     const knobs = knobsOf(code)
     let place = 0
@@ -155,7 +166,14 @@ function showCode({ code, scene, at }) {
       // The report comes a few times a second, so a very short step still shows.
       return { line, start, end: start + Math.max(0.35, length + apart * 3) }
     })
-    $('xray-code').querySelector('ol').replaceChildren(...steps.map(({ line }) => line))
+    // What the visitor asked for comes first, so that it is in sight.
+    const mine = added.map((text) => {
+      const line = document.createElement('li')
+      line.className = 'added'
+      line.textContent = text
+      return line
+    })
+    $('xray-code').querySelector('ol').replaceChildren(...mine, ...steps.filter(({ line }) => !added.includes(line.textContent)).map(({ line }) => line))
   }
   showMore()
   if (scene === shownScene) for (const { line, start, end } of steps) line.classList.toggle('on', at >= start && at < end)
@@ -295,3 +313,114 @@ for (const button of feelings)
 
 // The world ends where the first screen does.
 new ResizeObserver(() => document.querySelector('main').style.setProperty('--world', `${document.querySelector('.first').offsetHeight}px`)).observe(document.querySelector('.first'))
+
+// ---------- "Tell the film what to change" ----------
+
+const IDEAS = {
+  'heart-play': ['Blue dancing heart', 'Golden heart', 'Huge heart', 'Night'],
+  'seed-story': ['Giant dancing worm', 'Pink seed', 'More worms', 'Underwater'],
+  bees: ['Huge purple bee', 'More bees', 'Spinning flower', 'Sunset'],
+}
+const EXAMPLES = { 'heart-play': 'Make the heart blue', 'seed-story': 'Make the worm dance', bees: 'Make the bee bigger' }
+const HINT = 'Ask in any of 11 languages. The new code lights up in pink.'
+const say = (text) => ($('tell-says').textContent = text)
+function offer() {
+  $('tell-text').placeholder = EXAMPLES[film]
+  $('tell-ideas').replaceChildren(
+    ...IDEAS[film].map((text) => {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.textContent = text
+      button.addEventListener('click', () => change(understand(film, text)))
+      return button
+    }),
+  )
+  $('tell-undo').hidden = $('tell-share').hidden = isEmpty(remix)
+}
+function change(direction) {
+  remix = addChanges(film, remix, direction)
+  // A player that is still opening is opened again with the change in its address.
+  if (heard) tell({ code2video: 'remix', remix })
+  else player.src = address()
+  say(isEmpty(remix) ? 'The film is as it was.' : describe(film, remix))
+  offer()
+}
+const ask = async (path, body) => {
+  const response = await fetch(`/api/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...guestHeaders() }, body: JSON.stringify(body) })
+  const answer = await response.json().catch(() => ({}))
+  if (!response.ok) throw new Error(answer.error ?? 'That did not work. Try again.')
+  return answer
+}
+let thinking = false
+async function direct(said) {
+  if (thinking || said.length < 2) return
+  const quick = understand(film, said)
+  if (quick) return change(quick)
+  thinking = $('tell-go').disabled = true
+  const about = film
+  say('Sarvam is reading that…')
+  try {
+    const answer = await ask('direct', { film, said })
+    if (film !== about) return
+    if (!answer.changes.length && !answer.undo.length && !answer.light) say(`Films cannot do that yet. Try a colour, a size or a dance for the ${Object.values(FILMS[film]).join(', the ')}, or say “night”.`)
+    else change(answer)
+  } catch (error) {
+    if (film === about) say(error.message)
+  } finally {
+    thinking = $('tell-go').disabled = false
+  }
+}
+$('tell').addEventListener('submit', (event) => {
+  event.preventDefault()
+  direct($('tell-text').value.trim())
+})
+$('tell-undo').addEventListener('click', () => change({ undo: ['all'] }))
+$('tell-share').addEventListener('click', async () => {
+  const url = `${location.origin}/?remix=${encodeURIComponent(toCode(film, remix))}`
+  try {
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) return await navigator.share({ title: 'I changed this film by asking', url })
+    await navigator.clipboard.writeText(url)
+    say('Link copied. Whoever opens it sees your version.')
+  } catch (error) {
+    if (error.name !== 'AbortError') say(url)
+  }
+})
+const mic = $('tell-mic')
+let listening = false
+mic.addEventListener('click', async () => {
+  const { dictate, stopRecording } = await import('/inputs.js')
+  // A second press ends the recording, and does nothing while the browser still asks for the microphone.
+  if (stopRecording() || listening) return
+  listening = true
+  const label = mic.querySelector('span')
+  // The film is quiet while it listens.
+  if (sound) tell({ code2video: 'sound', on: false })
+  mic.classList.add('on')
+  mic.setAttribute('aria-label', 'Stop recording')
+  try {
+    const { text } = await dictate(label, '', ask, () => {
+      mic.classList.remove('on')
+      mic.setAttribute('aria-label', 'Say the change')
+      say('Sarvam is listening to that…')
+    })
+    $('tell-text').value = text.slice(0, 200)
+    await direct($('tell-text').value.trim())
+  } catch (error) {
+    say(error.message)
+  } finally {
+    listening = false
+    mic.classList.remove('on')
+    mic.setAttribute('aria-label', 'Say the change')
+    label.textContent = ''
+  }
+})
+// Speaking needs the site's own key, as making videos does.
+fetch('/api/status').then((r) => r.json()).then(({ making }) => (mic.hidden = !making || !navigator.mediaDevices || !globalThis.MediaRecorder)).catch(() => {})
+
+if (shared && !isEmpty(shared.remix)) {
+  open(shared.film, 'en')
+  remix = cleanRemix(shared.film, shared.remix)
+  player.src = address()
+  say(`Somebody changed this film. ${describe(film, remix)} Now change it your way.`)
+} else say(HINT)
+offer()

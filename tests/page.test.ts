@@ -105,7 +105,7 @@ test('the home picture can be pulled back to show the code that is running, by h
   const app = await readFile(new URL('app.js', web), 'utf8')
   assert.match(html, /<input id="xray-cut"[^>]*type="range"[^>]*aria-label="[^"]+"/)
   // The code comes from the player, at the picture's own time, so it is right in every language.
-  assert.match(app, /code2video: 'state', code: scene\.code\.animation, scene: video\.scenes\.indexOf\(scene\), at: pictureTime\(scene, local\)/)
+  assert.match(app, /code2video: 'state', added: scene\.added \?\? \[\], code: scene\.code\.animation, scene: video\.scenes\.indexOf\(scene\), at: pictureTime\(scene, local\)/)
   assert.equal([...html.matchAll(/<li><a [^>]*><img src="\/images\/new\//g)].length, 4)
 })
 test('how it works shows what the steps really made, with a mistake that was caught', async () => {

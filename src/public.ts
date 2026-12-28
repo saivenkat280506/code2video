@@ -25,6 +25,7 @@ import {
 import { adFrom, type AdLine, type AdRequest } from './ad.ts'
 import { translationFrom } from './translate.ts'
 import sampleDigests from './teach-sample-digests.json' with { type: 'json' }
+import { direct, directFrom, DIRECT_PAUSED } from './direct.ts'
 import { checkTeach, teachDigest, TEACH_PAUSED, TEACH_WRONG_SCRIPT } from './teach.ts'
 import type { Delivery, Language, Storyboard, TranslatedBoard } from './types.ts'
 
@@ -45,6 +46,7 @@ type Options = {
   now?: () => number
   limits?: { visitor?: number; daily?: number; total?: number; guests?: number }
   teachLimits?: { visitor: number; daily: number; total: number }
+  directLimits?: { visitor: number; daily: number; total: number }
 }
 const json = (status: number, body: unknown) => ({ status, body })
 const expired = 'This video has expired. Create it again.'
@@ -305,6 +307,28 @@ async function publicTeach(body: any, options: Options, now: number, context: Co
   return result
 }
 
+/** A sentence that changes a film of the home page. Counted apart from videos. */
+async function publicDirect(body: any, options: Options, now: number, context: Context) {
+  try {
+    directFrom(body)
+  } catch (error) {
+    return json(400, { error: (error as Error).message })
+  }
+  const limits = options.directLimits ?? { visitor: 20, daily: 250, total: 1500 }
+  const quota = await reserveQuota(options, now, context, {
+    prefix: 'public:direct',
+    visitorLimit: limits.visitor,
+    dailyLimit: limits.daily,
+    totalLimit: limits.total,
+    refused: [`You have changed the film ${limits.visitor} times today. The ready changes still work.`, "Today's free changes by words are used up. The ready changes still work."],
+    paused: DIRECT_PAUSED,
+  })
+  if ('response' in quota) return quota.response
+  const result = await direct(body, options.sarvam as any)
+  if (result.status >= 500) await quota.refund()
+  return result
+}
+
 /** How a lesson pack that was started is doing. The sealed ticket is the only proof needed. */
 async function publicLessonStatus(body: any, options: Options, now: number) {
   const lesson = options.lesson
@@ -416,6 +440,7 @@ export async function handlePublic(path: string, body: any, context: Context, op
   const now = options.now?.() ?? Date.now()
   const limits = { visitor: 3, daily: 40, total: 300, guests: 25, ...options.limits }
   if (path === '/api/teach') return publicTeach(body, options, now, context)
+  if (path === '/api/direct') return publicDirect(body, options, now, context)
   if (path === '/api/lesson') return publicLesson(body, options, now, context, { visitor: 2, daily: 40, total: 200, ...options.limits })
   if (path === '/api/lesson-status') return publicLessonStatus(body, options, now)
   if (isInputPath(path)) // inputs hook
