@@ -361,6 +361,16 @@ button:disabled {
   padding: 0.25em 0.7em;
   border-radius: 0.4em;
 }
+/* The same sentence in a second language, under the first. */
+#caption small {
+  display: block;
+  margin-top: 0.3em;
+  font-size: 0.74em;
+  font-weight: 550;
+}
+#caption small span {
+  color: #ffe2b0;
+}
 #caption b {
   color: var(--amber);
   font-weight: inherit;
@@ -1102,6 +1112,124 @@ form.closed :is(.tray, .starters) {
 .lesson-score {
   margin-top: 14px;
   font-weight: 700;
+}
+
+/* ---------- Learning from a video: second captions, the script and the comic page ---------- */
+#second {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 12px;
+}
+#second[hidden],
+#comic[hidden],
+#comic-done[hidden],
+#script-hint[hidden] {
+  display: none;
+}
+#second select {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+#comic {
+  margin-top: 18px;
+  scroll-margin-top: 16px;
+}
+#comic h3 {
+  font-size: 15px;
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+#comic-about {
+  max-width: 64ch;
+  margin-bottom: 10px;
+  color: var(--quiet);
+}
+#comic button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--solid);
+  color: var(--on-solid);
+  font-weight: 650;
+}
+#comic button:disabled {
+  opacity: 0.55;
+}
+#comic-status {
+  margin-top: 8px;
+  color: var(--quiet);
+}
+#comic-status:empty {
+  display: none;
+}
+#comic-picture {
+  display: block;
+  width: min(100%, 560px);
+  height: auto;
+  margin: 12px 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+}
+.comic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#script-hint {
+  margin: 0 0 10px;
+}
+#scenes p[data-words] {
+  border-radius: 6px;
+  line-height: 1.75;
+}
+#scenes p[data-words] span {
+  padding: 0.12em 0.14em;
+  border-radius: 5px;
+  cursor: pointer;
+}
+#scenes p[data-words] span:hover {
+  background: var(--accent-soft);
+}
+#scenes p[data-words] span.said {
+  background: var(--amber);
+  color: #161616;
+}
+#scenes p[data-words] span.at {
+  outline: 2px solid var(--accent);
+}
+#comic-print {
+  display: none;
+}
+@media print {
+  @page comic {
+    size: A4 portrait;
+    margin: 0;
+  }
+  html[data-print='comic'],
+  html[data-print='comic'] body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+  html[data-print='comic'] body > :not(#comic-print) {
+    display: none !important;
+  }
+  html[data-print='comic'] #comic-print {
+    page: comic;
+    display: block;
+    width: 100vw;
+    height: auto;
+    max-height: 100vh;
+    object-fit: contain;
+  }
 }
 
 /* Printing the lesson pack leaves only its plain text on the page. */

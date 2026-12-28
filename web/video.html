@@ -125,6 +125,17 @@ if (query.get('demo') === '1' && query.get('film') === '1') document.documentEle
       <h3 id="languages-title">Watch in another language</h3>
       <div id="language-list"></div>
       <p id="language-status" role="status"></p>
+      <p id="second" hidden><label for="second-language">Captions in a second language</label> <select id="second-language"></select></p>
+    </section>
+    <section id="comic" hidden lang="en" aria-labelledby="comic-title">
+      <h3 id="comic-title">Comic page</h3>
+      <p id="comic-about">The whole video on one sheet of paper, with its pictures and words. Print it, or send it to a class. It adds your second language, if you chose one.</p>
+      <button id="comic-make" type="button">Make the comic page</button>
+      <p id="comic-status" role="status"></p>
+      <div id="comic-done" hidden>
+        <img id="comic-picture" alt="">
+        <div class="comic-actions"><button id="comic-save" type="button">Save picture</button><button id="comic-page" type="button">Print</button></div>
+      </div>
     </section>
     <section id="teach" hidden lang="en" aria-labelledby="teach-title">
       <h3 id="teach-title">Teach it back</h3>
@@ -163,11 +174,13 @@ if (query.get('demo') === '1' && query.get('film') === '1') document.documentEle
       <ul></ul>
       <p>This finds some mistakes, not all of them.</p>
     </details>
+    <p id="script-hint" class="note" lang="en" hidden>Press any word to hear the film from there. With a keyboard, use the arrow keys and Enter.</p>
     <ol id="scenes"></ol>
     <p class="note">Written by AI and spoken by an AI-generated voice, so check facts before you rely on them.</p>
   </section>
 </main>
 <pre id="lesson-print-text" hidden></pre>
+<img id="comic-print" alt="">
 <script type="module" src="app.js"></script>
 <script type="module" src="composer.js"></script>
 <script type="module" src="/ready.js"></script>

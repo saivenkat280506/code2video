@@ -83,7 +83,7 @@ function answer(frame, type, signal, id) {
 const TOO_BIG = 'A scene is too large to download.'
 
 /** Opens a scene out of sight. Answers a function that draws any moment of it. */
-async function openScene(film, index, room, script, fonts, signal) {
+export async function openScene(film, index, room, script, fonts, signal) {
   const { board, symbols } = film,
     { code, pictureLength } = film.scenes[index]
   const frame = document.createElement('iframe')
@@ -353,7 +353,7 @@ export function setupDownload({ title, current, stageScript, loadFont, turn }) {
       const kind = await pickKind(film.length)
       if (!kind) throw new Error(UNSUPPORTED)
       const playerScript = typeof stageScript === 'function' ? await stageScript() : await stageScript
-      const script = `${playerScript}\n${await picture()}`
+      const script = `${playerScript}\n${await pictureScript()}`
       const blob = await make(film, kind, { script, loadFont, turn }, signal, say)
       const link = element('a', { href: URL.createObjectURL(blob), download: fileName(film.board.title, name, kind.type) })
       link.click()
@@ -377,7 +377,7 @@ export function setupDownload({ title, current, stageScript, loadFont, turn }) {
   }
 }
 
-async function picture() {
+export async function pictureScript() {
   const response = await fetch(new URL('picture.js', import.meta.url))
   if (!response.ok) throw new Error('The download could not start. Check your connection and try again.')
   return response.text()

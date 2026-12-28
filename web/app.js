@@ -232,6 +232,7 @@ function begin(message) {
   editor?.update() // edit hook
   teach?.update() // teach it back hook
   lesson?.update() // lesson hook
+  tellStudy() // study hook
   $('languages').hidden = $('checks').hidden = $('voices').hidden = true
   showDownload?.()
   sayLanguage('')
@@ -404,10 +405,16 @@ async function present(version) {
   if (checks?.length) {
     $('checks').querySelector('summary').textContent = `Script check: ${checkLine(checks)}`
     $('checks').querySelector('ul').replaceChildren(
-      ...checks.map(({ name, ok, confidence }) =>
-        element('li', { textContent: `${name}: ${ok ? 'fine' : ok === null ? 'not sure' : 'possible problem'}${confidence === undefined ? '' : ` (${Math.round(confidence * 100)}% confident)`}` }),
+      ...checks.map(({ name, ok, confidence, about }) =>
+        element(
+          'li',
+          { textContent: `${name}: ${ok ? 'fine' : ok === null ? 'not sure' : 'possible problem'}${confidence === undefined ? '' : ` (${Math.round(confidence * 100)}% confident)`}` },
+          ...(about?.length ? [element('ul', {}, ...about.map((text) => element('li', { textContent: text })))] : []),
+        ),
       ),
     )
+    // A mistake that a check can name is not hidden behind a click.
+    $('checks').open = checks.some(({ ok, about }) => ok === false && about?.length)
   }
   const last = mine.shown
   mine.shown = version
@@ -521,6 +528,7 @@ function showLanguages() {
   editor?.update(film) // edit hook
   teach?.update() // teach it back hook
   lesson?.update() // lesson hook
+  tellStudy() // study hook
 }
 function sayVoice(text, bad = false) {
   $('voice-status').textContent = text
@@ -763,6 +771,43 @@ if (!hero && !filmed && !host)
       loadFont,
       turn: TURN,
     })
+  })
+
+// study hook: captions in a second language, words that can be pressed, and a comic page. Not in the demo, hero, film or harness.
+let study, comic
+function tellStudy() {
+  study?.update()
+  comic?.update()
+}
+if (!demoMode && !hero && !filmed && !host)
+  Promise.all([import('./study.js'), import('./comic.js')]).then(async ([{ setupStudy }, { setupComic }]) => {
+    study = setupStudy({
+      current: () => (video && film?.shown ? { film, shown: film.shown, scenes: video.scenes } : undefined),
+      sampleJson: (name) => sampleJson(name, run.signal),
+      go(index, t) {
+        poster = undefined
+        turning = undefined
+        seek(video.scenes[index].start + t + 0.01)
+        draw()
+        play()
+      },
+      redraw: draw,
+      changed: () => comic?.update(),
+    })
+    comic = setupComic({
+      current: () => video && film?.shown && { board: film.shown.board, symbols: film.shown.symbols, scenes: video.scenes, second: study.second(), signal: run.signal },
+      stageScript,
+      loadFont,
+    })
+    tellStudy()
+    // A link such as ?sample=bees&lang=te&second=en&comic=1 opens the video with these.
+    if (!params.get('sample') || !(params.get('second') || params.get('comic'))) return
+    for (let n = 0; n < 100 && !(video && film?.shown); n++) await new Promise((resolve) => setTimeout(resolve, 100))
+    if (params.get('second')) await study.choose(params.get('second'))
+    if (params.get('comic') === '1') {
+      $('comic').scrollIntoView({ block: 'center' })
+      comic.open()
+    }
   })
 
 // Teach it back: compare a learner's explanation with the finished script. Not in the demo, hero, film or harness.
@@ -1102,7 +1147,9 @@ function draw() {
   // The code may have been written for a voice of another length. Captions follow the voice.
   ask(scene.frame, { type: 'seek', t: pictureTime(scene, local) })
   const line = scene.lines.findLast((l) => l[0].start <= local + 0.05) ?? scene.lines[0]
-  const key = line ? `${scene.start}|${line[0].start}|${line.filter((w) => w.start <= local).length}` : ''
+  const under = study?.caption(video.scenes.indexOf(scene), scene, local)
+  study?.follow(scene, local)
+  const key = line ? `${scene.start}|${line[0].start}|${line.filter((w) => w.start <= local).length}|${under?.text ?? ''}` : ''
   if ($('caption').dataset.key !== key) {
     $('caption').dataset.key = key
     $('caption').replaceChildren(
@@ -1116,6 +1163,7 @@ function draw() {
                 w.start <= local && local < (line[i + 1]?.start ?? Infinity) ? element('b', { textContent: w.text }) : w.text,
               ]),
             ),
+            ...(under ? [element('small', { lang: under.lang }, element('span', { textContent: under.text }))] : []),
           ]
         : []),
     )
