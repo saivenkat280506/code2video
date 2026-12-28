@@ -167,3 +167,12 @@ test('a slider that shares its label with an <output> has a name and a spoken va
     assert.match(js, /input\.setAttribute\('aria-valuetext', (output|value)\.textContent\)/, name)
   }
 })
+/** The pages a search engine may list: their files, and their addresses on the site. */
+const PAGES = { 'index.html': '/', 'video.html': '/video.html', 'demo/index.html': '/demo', 'play/index.html': '/play', 'voices/index.html': '/voices', 'simulations/index.html': '/simulations', 'showcase/index.html': '/showcase', 'harness.html': '/harness.html' }
+const SITE = 'https://code2video-inky.vercel.app'
+test('the sitemap lists every page once, and robots.txt points at it', async () => {
+  const map = await readFile(new URL('sitemap.xml', web), 'utf8')
+  const listed = [...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map((x) => x[1])
+  assert.deepEqual(listed.sort(), Object.values(PAGES).map((path) => SITE + path).sort())
+  assert.match(await readFile(new URL('robots.txt', web), 'utf8'), new RegExp(`^Sitemap: ${SITE}/sitemap\\.xml$`, 'm'))
+})
