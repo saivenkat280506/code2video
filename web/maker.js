@@ -141,8 +141,11 @@ function show({ design, ticket }, { opened, heard, code, experiments }, log) {
   $('made-controls').replaceChildren(...design.controls.map((control) => {
     const value = element('output')
     const input = element('input', { type: 'range', min: control.min, max: control.max, step: stepOf(control) })
+    // As in simulations.js: the label names the <output>, not the slider.
+    input.setAttribute('aria-label', control.label)
     const tell = () => {
       value.textContent = `${shown(Number(input.value))} ${control.unit}`
+      input.setAttribute('aria-valuetext', value.textContent)
       input.style.setProperty('--fill', `${((input.value - control.min) / (control.max - control.min)) * 100}%`)
     }
     input.oninput = () => {

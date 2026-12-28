@@ -159,3 +159,11 @@ test('the topic box of the home page opens the maker with the same languages and
   assert.match(await readFile(new URL('composer.js', web), 'utf8'), /if \(topic\.form\.getAttribute\('action'\) === '\/video\.html'\)/)
   assert.doesNotMatch(maker, /<form id="form"[^>]*action/)
 })
+test('a slider that shares its label with an <output> has a name and a spoken value of its own', async () => {
+  for (const name of ['simulations.js', 'maker.js']) {
+    const js = await readFile(new URL(name, web), 'utf8')
+    assert.match(js, /element\('label', \{ className: 'slide' \}/, name)
+    assert.match(js, /input\.setAttribute\('aria-label', (control\.)?label\)/, name)
+    assert.match(js, /input\.setAttribute\('aria-valuetext', (output|value)\.textContent\)/, name)
+  }
+})

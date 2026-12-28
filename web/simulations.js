@@ -68,8 +68,11 @@ function controls(list) {
     }
     const output = element('output')
     const input = element('input', { type: 'range', min, max, step })
+    // A label belongs to the first field in it, which here is the <output>, so the slider needs a name of its own.
+    input.setAttribute('aria-label', label)
     const tell = () => {
       output.textContent = `${shown(values[id])} ${unit}`
+      input.setAttribute('aria-valuetext', output.textContent)
       input.style.setProperty('--fill', `${((values[id] - min) / (max - min)) * 100}%`)
     }
     input.value = values[id]
