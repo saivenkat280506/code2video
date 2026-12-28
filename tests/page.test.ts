@@ -176,3 +176,9 @@ test('the sitemap lists every page once, and robots.txt points at it', async () 
   assert.deepEqual(listed.sort(), Object.values(PAGES).map((path) => SITE + path).sort())
   assert.match(await readFile(new URL('robots.txt', web), 'utf8'), new RegExp(`^Sitemap: ${SITE}/sitemap\\.xml$`, 'm'))
 })
+test('every page names its one address, so /demo, /demo/ and shared links with choices count as the same page', async () => {
+  for (const [name, path] of Object.entries(PAGES)) {
+    const html = await readFile(new URL(name, web), 'utf8')
+    assert.deepEqual([...html.matchAll(/<link rel="canonical" href="([^"]+)">/g)].map((x) => x[1]), [SITE + path], name)
+  }
+})
