@@ -146,7 +146,7 @@ export function setupOneFile({ box, current, languages, versionIn, stageScript, 
     const ready = current() ? languages().length : 0
     start.hidden = !current()
     label.hidden = ready < 2
-    count.textContent = `with all ${ready} languages`
+    count.textContent = ready === 2 ? 'with both languages' : `with all ${ready} languages`
     if (!busy) note.textContent = ''
   }
 
