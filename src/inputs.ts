@@ -366,8 +366,8 @@ export async function publicInputs(
     dailyLimit: speaking ? 200 : 30,
     totalLimit: speaking ? 2000 : 300,
     refused: speaking
-      ? ['You have spoken 10 topics today. Type your topic instead.', "Today's free dictation is used up. Type your topic instead."]
-      : ['You have used 3 pages today. Type your topic instead.', "Today's free page reading is used up. Type your topic instead."],
+      ? ['You have spoken 10 topics today. Type your topic instead.', "Today's free dictation is used up. Type your topic instead.", 'The free dictation of this site is used up. Type your topic instead.']
+      : ['You have used 3 pages today. Type your topic instead.', "Today's free page reading is used up. Type your topic instead.", 'The free page reading of this site is used up. Type your topic instead.'],
     paused,
   })
   if ('response' in quota) return quota.response

@@ -337,3 +337,16 @@ test('guests have their own videos, which the public cannot use up, and then sha
   assert.deepEqual([await next(guest), await next(guest), await next(guest), await next(guest)], [200, 200, 200, 429])
   assert.equal(await next({ ...context, ip: '203.0.113.9' }), 429)
 })
+
+test('a limit that comes back tomorrow and one that does not are told apart', async () => {
+  const third = async (limits: any) => {
+    const counters = memoryCounters()
+    await plan({ counters, limits }, context)
+    return (await plan({ counters, limits }, { ...context, ip: '203.0.113.9' })).body as any
+  }
+  assert.match((await third({ visitor: 1, daily: 1, total: 9 })).error, /^Today's free videos are used up\. Come back tomorrow/)
+  const forGood = await third({ visitor: 1, daily: 9, total: 1 })
+  assert.match(forGood.error, /^The free videos of this site are used up\./)
+  assert.doesNotMatch(forGood.error, /today|tomorrow/i)
+  assert.equal(forGood.limited, true)
+})

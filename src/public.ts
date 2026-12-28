@@ -258,6 +258,7 @@ async function publicLesson(body: any, options: Options, now: number, context: C
     refused: [
       `You have made ${limits.visitor === 1 ? '1 lesson pack' : `${limits.visitor} lesson packs`} today. Come back tomorrow, or watch the video again.`,
       "Today's free lesson packs are used up. Come back tomorrow.",
+      'The free lesson packs of this site are used up. The samples have ready ones.',
     ],
     paused: LESSON_PAUSED,
   })
@@ -298,7 +299,7 @@ async function publicTeach(body: any, options: Options, now: number, context: Co
     visitorLimit: limits.visitor,
     dailyLimit: limits.daily,
     totalLimit: limits.total,
-    refused: [`You have checked ${limits.visitor} explanation${limits.visitor === 1 ? '' : 's'} today. Come back tomorrow.`, "Today's free explanation checks are used up. Come back tomorrow."],
+    refused: [`You have checked ${limits.visitor} explanation${limits.visitor === 1 ? '' : 's'} today. Come back tomorrow.`, "Today's free explanation checks are used up. Come back tomorrow.", 'The free explanation checks of this site are used up.'],
     paused: TEACH_PAUSED,
   })
   if ('response' in quota) return quota.response
@@ -320,7 +321,7 @@ async function publicDirect(body: any, options: Options, now: number, context: C
     visitorLimit: limits.visitor,
     dailyLimit: limits.daily,
     totalLimit: limits.total,
-    refused: [`You have changed the film ${limits.visitor} times today. The ready changes still work.`, "Today's free changes by words are used up. The ready changes still work."],
+    refused: [`You have changed the film ${limits.visitor} times today. The ready changes still work.`, "Today's free changes by words are used up. The ready changes still work.", 'The free changes by words of this site are used up. The ready changes still work.'],
     paused: DIRECT_PAUSED,
   })
   if ('response' in quota) return quota.response
@@ -381,7 +382,8 @@ async function reserveQuota(
     visitorLimit: number
     dailyLimit: number
     totalLimit: number
-    refused: [string, string]
+    /** What a visitor reads at their own limit, at the limit of the day, and at the limit for good (as for the day, if left out). */
+    refused: [string, string, string?]
     paused: string
   },
 ): Promise<QuotaResult> {
@@ -401,7 +403,7 @@ async function reserveQuota(
       const ok = await options.counters.take(keys[i], caps[i], ttls[i])
       if (!ok) {
         await Promise.all(acquired.map((key) => options.counters.give(key)))
-        return { response: json(429, { error: config.refused[i === 0 ? 0 : 1], limited: true }) }
+        return { response: json(429, { error: config.refused[i] ?? config.refused[1], limited: true }) }
       }
       acquired.push(keys[i])
     }
@@ -489,6 +491,7 @@ export async function handlePublic(path: string, body: any, context: Context, op
       refused: [
         `You have sent ${options.limits?.visitor ?? 20} ${options.limits?.visitor === 1 ? 'message' : 'messages'} today. Come back tomorrow.`,
         "Today's free chat is used up. Come back tomorrow.",
+        'The free chat of this site is used up.',
       ],
       paused: 'Chat is paused right now. Please try again later.',
     })
@@ -504,8 +507,9 @@ export async function handlePublic(path: string, body: any, context: Context, op
     totalLimit: limits.total,
     refused: [
       `You have made ${limits.visitor} videos today. Come back tomorrow, or watch the samples below.`,
-      "Today's free videos are used up. The samples below still play.",
-    ] as [string, string],
+      "Today's free videos are used up. Come back tomorrow, or watch the samples below.",
+      'The free videos of this site are used up. The samples below still play, and you can run your own copy from GitHub.',
+    ] as [string, string, string],
     paused,
   }
   /** A guest first uses the videos kept for the private link, then the ones that everybody shares. */
