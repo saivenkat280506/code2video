@@ -203,7 +203,7 @@ To run your own copy, deploy this repository to Vercel, add an Upstash Redis sto
 - Scripts are written by AI. Check facts before you rely on them.
 - No native speaker has checked every language yet. Corrections are welcome.
 - MP4 downloads and the comic page work in Chrome and Edge for now, not yet in Safari, Firefox or on an iPhone.
-- A film saved as one file was tried in Chrome and in WebKit, the engine of Safari, on a Mac. It has not been tried on a phone or in Firefox yet. In it the picture does not move with an expressive voice, as it does on the site.
+- A film saved as one file was tried in Chrome and in WebKit, the engine of Safari, on a Mac. It has not been tried on a phone or in Firefox yet. The sizes above are for the ready films, whose voices are MP3. A film you make here has a larger kind of sound file (WAV), so its file will be several times larger, and saving one of those has not been tried on the live site yet. In it the picture does not move with an expressive voice, as it does on the site.
 
 ## Related work
 
