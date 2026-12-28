@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { access, readFile } from 'node:fs/promises'
+import { access, readdir, readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { ART_STYLES } from '../src/looks.ts'
 
@@ -190,4 +190,21 @@ test('a link to any page is shared with a title, words, a picture and its size',
     assert.ok(html.includes(`<meta property="og:url" content="${SITE + path}">`), name)
     assert.match(html, /<meta name="theme-color"/, name)
   }
+})
+test('every link, picture, script and style on every page leads to a file or a part that is there', async () => {
+  const files = new Set((await readdir(web, { recursive: true })).map((name) => `/${name.replaceAll('\\', '/')}`))
+  const broken: string[] = []
+  for (const name of [...Object.keys(PAGES), '404.html']) {
+    const html = await readFile(new URL(name, web), 'utf8')
+    for (const [, link] of html.matchAll(/\s(?:href|src|poster)="([^"]+)"/g)) {
+      const url = new URL(link.replaceAll('&amp;', '&'), new URL(`/${name}`, SITE))
+      if (url.origin !== SITE) continue
+      const path = decodeURIComponent(url.pathname).replace(/(.)\/$/, '$1')
+      const file = path === '/' ? '/index.html' : files.has(`${path}/index.html`) ? `${path}/index.html` : path
+      if (!files.has(file)) broken.push(`${name}: ${link}`)
+      // Only a part of a page that is written in its HTML can be looked up here, so this covers links to the home page.
+      else if (url.hash && file === '/index.html' && !(await readFile(new URL('index.html', web), 'utf8')).includes(`id="${url.hash.slice(1)}"`)) broken.push(`${name}: ${link}`)
+    }
+  }
+  assert.deepEqual(broken, [])
 })
