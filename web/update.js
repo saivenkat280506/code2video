@@ -67,6 +67,7 @@ function draw(time) {
 /** When they were first seen. They wave one after the other, once. */
 let met
 function hello(i, time) {
+  if (!seen) return undefined
   met ??= time
   const since = (time - met) / 1000 - 0.5 - i * 0.28
   return since >= 0 && since < 1.3 ? since : undefined
@@ -100,7 +101,7 @@ function load(lang) {
       const [{ trackOf }, film, sound] = await Promise.all([import('/presenter.js'), get(`${name}.json`).then((r) => r.json()), get(`${name}.mp3`).then((r) => r.blob())])
       const [track, voice] = await Promise.all([trackOf(async () => sound), sound.arrayBuffer().then((data) => context.decodeAudioData(data))])
       const all = film.scenes[0].words
-      const count = all.findIndex(({ text }) => /[.?!।]$/.test(text)) + 1 || all.length
+      const count = all.findIndex(({ text }) => /[.!?।॥…]["'”’)»]*$/.test(text)) + 1 || all.length
       const words = all.slice(0, count)
       return { words, track, voice, end: pauseAfter(track, words.at(-1).end) }
     })()
@@ -112,7 +113,7 @@ function load(lang) {
 }
 /** Some word times are only close, so the voice stops in the first real pause after the sentence. */
 function pauseAfter({ hop, open }, end) {
-  for (let i = Math.floor((end - 0.1) / hop); i < (end + 0.5) / hop; i++) if (open.slice(i, i + 5).every((n) => n < 0.04)) return (i + 4) * hop
+  for (let i = Math.max(0, Math.floor((end - 0.1) / hop)); i < (end + 0.5) / hop; i++) if (open.slice(i, i + 5).every((n) => n < 0.04)) return (i + 4) * hop
   return end + 0.1
 }
 
@@ -121,7 +122,11 @@ function stop() {
   now = undefined
   if (source) {
     source.onended = null
-    source.stop()
+    try {
+      source.stop()
+    } catch {
+      // The source may already have ended.
+    }
   }
   // The sound of a phone goes back to how it was, so that the microphone works.
   if (navigator.audioSession) navigator.audioSession.type = 'auto'
@@ -146,8 +151,9 @@ function place(index) {
   bubble.style.fontSize = ''
   const top = cast.closest('.update').querySelector('.up-head').getBoundingClientRect().bottom
   for (let size = parseFloat(getComputedStyle(bubble).fontSize); size > 13 && bubble.getBoundingClientRect().top < top; size -= 0.5) bubble.style.fontSize = `${size - 0.5}px`
-  const room = cast.clientWidth
-  const middle = (room / buttons.length) * (index + 0.5)
+  const talk = bubble.parentElement
+  const room = talk.clientWidth
+  const middle = cast.getBoundingClientRect().left - talk.getBoundingClientRect().left + (cast.clientWidth / buttons.length) * (index + 0.5)
   const left = Math.max(0, Math.min(room - bubble.offsetWidth, middle - bubble.offsetWidth / 2))
   bubble.style.setProperty('--left', `${left}px`)
   bubble.style.setProperty('--tail', `${middle - left}px`)
@@ -183,8 +189,8 @@ async function speak(index) {
     loud.gain.setValueAtTime(1, began + end - 0.06)
     loud.gain.linearRampToValueAtTime(0, began + end)
     source.onended = () => now === mine && stop()
-    Object.assign(mine, { source, words, track, began })
     source.start(began, 0, end)
+    Object.assign(mine, { source, words, track, began })
     say(index, words.map(({ text }) => Object.assign(document.createElement('span'), { textContent: `${text} ` })), button.dataset.lang)
     last = performance.now()
     run()

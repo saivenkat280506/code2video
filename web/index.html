@@ -42,7 +42,7 @@ else if (location.hash === '#video') location.replace('/video.html')
       <div class="up-stage">
         <div class="up-talk">
           <p id="up-hint" class="up-hint">Press one. It speaks.</p>
-          <p id="up-says" class="up-says" hidden></p>
+          <p id="up-says" class="up-says" role="status" aria-live="polite" aria-atomic="true" hidden></p>
         </div>
         <div id="up-cast" class="up-cast" role="group" aria-label="Five presenters. Press one to hear it.">
           <canvas id="up-canvas" aria-hidden="true"></canvas>
