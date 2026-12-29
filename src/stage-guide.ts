@@ -66,7 +66,7 @@ LABELS
 - Only the labels you are given, word for word, plus short numbers that the narration says. Each one is <div class="tag" data-for="SELECTOR" data-means="ENGLISH WORD" style="left:..px;top:..px">text</div> after the svg. The page styles it (about 50px high, 34px type) and draws a line from it to the part that data-for names, so data-for must be a selector for exactly the thing the label talks about, and that thing must be visible when the label is. data-means is the label in plain English. When a label names one part of a cast object, use the part, never the whole object: data-for=".boat-hull" data-means="hull".
 - Put a label beside its part, on empty space, never on top of the main object or another label. Leave out a label that has nothing to point at.
 - For one large number use <div class="figure" style="left:..px;top:..px">, and tl.count. Show a number only when the narration says it, exactly as it is said, with its short unit in the suffix. To compare two numbers, give each its own class and its own tl.count, because one selector for both makes them show the same number. Write ₹ once: in the prefix or in the text, not both.
-- No other text.
+- No other text, with one exception: when the picture asks for a graph, a tree, a list or a grid, write the short name of each node (one letter or number) inside it as SVG <text>, centred, at least 30px high.
 
 MOTION
 A timeline named tl exists. Do not create one, and do not use GSAP, CSS animation, transitions, timers, loops (for, while) or requestAnimationFrame.
@@ -83,6 +83,7 @@ A timeline named tl exists. Do not create one, and do not use GSAP, CSS animatio
 - tl.morph(pathSelector, toPathSelectorOrD, {duration}, at)  one <path> changes into another shape (the second path is hidden): growing, squeezing, splitting open
 - tl.wipe(selector, {from: 'left'|'right'|'top'|'bottom'|'centre', duration}, at)  reveals a drawing, for a cut-away or a build-up
 - tl.burst(selector, {count, colour, duration}, at)          a short flash of rays when something happens ({x, y} also works)
+- When the picture asks for a whole graph, tree, list or grid, draw all its nodes and connections at the places it gives. All of it is there within 0.6 seconds and stays until the scene ends, with no tl.camera. A step changes only colour or size: nodes that are done keep their highlight, and the current one stands out more.
 Use at most one tl.camera move in (and back) or one tl.morph in a scene, and only where the words ask for it.
 props: x, y, scale, scaleX, scaleY, rotation, opacity, width, height, left, top, color, backgroundColor, fill, stroke, transformOrigin.
 ease: linear, power1-4 .in .out .inOut, back.out, elastic.out, bounce.out, expo.out, sine.inOut. "at" is seconds from the scene start, always a number.

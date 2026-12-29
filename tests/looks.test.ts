@@ -152,3 +152,11 @@ test('the new motion is allowed in scene code and explained to the Scene Coder',
     assert.deepEqual(checkCode({ style: '.a{top:0}', stage: '<svg></svg>', animation: `tl.${name}('.a', { from: 'top' }, 1)` }), [])
   }
 })
+
+test('a graph or a list stays whole, in the script and in every scene', async () => {
+  const guide = stageGuide(lookFrom('paper/mango', 't'), 'left', [])
+  assert.match(guide, /All of it is there within 0\.6 seconds and stays until the scene ends/)
+  assert.match(guide, /short name of each node/)
+  const { readFile } = await import('node:fs/promises')
+  assert.match(await readFile(new URL('../src/director.ts', import.meta.url), 'utf8'), /The whole structure stays visible from the first second to the last/)
+})
