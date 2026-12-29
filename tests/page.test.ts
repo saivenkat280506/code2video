@@ -216,6 +216,18 @@ test('every link, picture, script and style on every page leads to a file or a p
   assert.deepEqual(broken, [])
 })
 
+test('every page gets the same footer from the shell, and no page writes its own', async () => {
+  const shell = await readFile(new URL('site-shell.js', web), 'utf8')
+  assert.match(shell, /Made in India by a student for the Sarvam Year-End Hackathon\. Not an official Sarvam product\./)
+  assert.match(shell, /<a href="https:\/\/github\.com\/saivenkat280506\/code2video">GitHub<\/a>/)
+  assert.match(shell, /<a href="\/demo">Demos<\/a>/)
+  assert.match(shell, /main\.after\(footer\)/)
+  for (const name of [...Object.keys(PAGES), '404.html']) {
+    const html = await readFile(new URL(name, web), 'utf8')
+    assert.doesNotMatch(html, /<footer[\s>]/, name)
+  }
+})
+
 test('the presenter picker starts at None under the title, and only the pages with a player load it', async () => {
   const html = await readFile(new URL('video.html', web), 'utf8')
   const app = await readFile(new URL('app.js', web), 'utf8')
