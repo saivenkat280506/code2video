@@ -58,8 +58,8 @@ const numbers = (text: string) => (plainDigits(text).match(/\d+(?:[,.]\d+)*/g) ?
 const universal = (text: string) => /^[\p{N}\p{P}\p{S}\s]*(?:[A-Z]{2,5}[\p{N}\p{P}\p{S}\s]*)?$/u.test(text)
 
 /** What is wrong with a translation: 0 is nothing, below 10 is untidy, and from 10 it cannot be used. */
-export function faults(source: string, result: string, from: Language, to: Language, spoken: boolean): number {
-  if (!result || result.length > (spoken ? MAX.narration : MAX.heading)) return 100
+export function faults(source: string, result: string, from: Language, to: Language, spoken: boolean, max = spoken ? MAX.narration : MAX.heading): number {
+  if (!result || result.length > max) return 100
   let score = 0
   const has = new Set(numbers(result))
   if (numbers(source).some((n) => !has.has(n))) score += 4
@@ -91,7 +91,8 @@ const leftOver = (text: string, to: Language) => (to === 'en-IN' ? [] : (text.ma
 async function polish(board: TranslateRequest['board'], draft: (text: string) => string, to: Language, chatJson: NonNullable<Translator['chatJson']>) {
   const kept = new Map<string, string>()
   const now = (text: string) => kept.get(text) ?? draft(text)
-  const cost = (source: string, text: string, spoken: boolean) => faults(source, text, board.language, to, spoken) * 10 + leftOver(text, to).length
+  const cost = (source: string, text: string, spoken: boolean) =>
+    faults(source, text, board.language, to, spoken, source === board.title ? MAX.title : spoken ? MAX.narration : MAX.heading) * 10 + leftOver(text, to).length
   const take = (source: string, next: unknown, spoken: boolean) => {
     if (typeof next !== 'string' || universal(source)) return
     const text = plainDigits(next).replace(/\s+/g, ' ').trim()
@@ -181,14 +182,15 @@ export async function translateBoard({ board, target }: TranslateRequest, sarvam
   /** The translation, or a second opinion from the other model when something is wrong with it. */
   const settle = async (text: string, spoken: boolean, had?: { result: string; model: Model }) => {
     const one = had ?? (await first(text))
+    const max = text === board.title ? MAX.title : spoken ? MAX.narration : MAX.heading
     let best = tidy(one.result)
-    let score = faults(text, best, from, target, spoken)
+    let score = faults(text, best, from, target, spoken, max)
     if (score) {
       const other: Model = one.model === 'mayura:v1' ? 'sarvam-translate:v1' : 'mayura:v1'
       if (other !== 'mayura:v1' || !refused)
         try {
           const again = tidy(await ask(text, other))
-          const second = faults(text, again, from, target, spoken)
+          const second = faults(text, again, from, target, spoken, max)
           if (second < score) [best, score] = [again, second]
         } catch (error) {
           if (score >= 10) throw error

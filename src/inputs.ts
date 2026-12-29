@@ -23,8 +23,9 @@ export const isInputPath = (path: string) => path === '/api/dictate' || path ===
 /** The largest request body each path may send. Vercel itself stops at 4.5 MB. */
 export function bodyLimit(path: string): number {
   if (path === '/api/page') return 4.3 * MB
-  if (path === '/api/dictate') return 1.5 * MB
-  if (path === '/api/voice') return 1.2 * MB
+  // 30 s of 48 kHz 16-bit mono WAV is about 3.84 MB as base64; 15 s is about 1.92 MB.
+  if (path === '/api/dictate') return 4.2 * MB
+  if (path === '/api/voice') return 2.1 * MB
   return 200 * 1024
 }
 

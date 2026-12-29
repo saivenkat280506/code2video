@@ -49,7 +49,7 @@ async function post(path, body, signal) {
     try {
       return await send(path, body, signal)
     } catch (error) {
-      if (signal.aborted || path === 'scene' || path === 'edit' || wait > 3 || !error.message?.includes('(429)')) throw error
+      if (signal.aborted || path === 'scene' || path === 'edit' || wait > 3 || !/\((?:429|503)\)/.test(error.message ?? '')) throw error
       await new Promise((resolve) => setTimeout(resolve, 2500 * wait))
       signal.throwIfAborted()
     }
@@ -173,7 +173,7 @@ async function makeScene(scene, index, board, art, card, signal, ref) {
     } catch (error) {
       if (signal.aborted) throw error
       // Being told to wait says nothing about the code, so it does not use up an attempt.
-      if (error.message.includes('(429)')) {
+      if (/\((?:429|503)\)/.test(error.message)) {
         say('Sarvam is busy. Waiting to try again')
         await new Promise((resolve) => setTimeout(resolve, 3000))
         signal.throwIfAborted()

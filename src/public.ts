@@ -26,7 +26,7 @@ import { adFrom, type AdLine, type AdRequest } from './ad.ts'
 import { translationFrom } from './translate.ts'
 import sampleDigests from './teach-sample-digests.json' with { type: 'json' }
 import { direct, directFrom, DIRECT_PAUSED } from './direct.ts'
-import { checkTeach, teachDigest, TEACH_PAUSED, TEACH_WRONG_SCRIPT } from './teach.ts'
+import { checkTeach, teachDigest, TEACH_MAX, TEACH_PAUSED, TEACH_WRONG_SCRIPT } from './teach.ts'
 import type { Delivery, Language, Storyboard, TranslatedBoard } from './types.ts'
 
 /** `guest`: the request came through the owner's private link (see isGuest). */
@@ -151,9 +151,10 @@ async function publicEdit(body: any, options: Options, now: number) {
   if (!ticket) return json(401, { error: expired })
   if (typeof ticket.board !== 'string' || !body.board || typeof body.board !== 'object' || boardDigest(body.board) !== ticket.board)
     return json(403, { error: 'This request is not part of this video.' })
-  const request = { board: body.board, instruction: body.instruction }
+  const instruction = typeof body.instruction === 'string' ? body.instruction.replace(/\s+/g, ' ').trim() : body.instruction
+  const request = { board: body.board, instruction }
   // A request that the next step would refuse outright costs nothing.
-  if (typeof request.instruction !== 'string' || request.instruction.trim().length < 3 || request.instruction.length > 300)
+  if (typeof instruction !== 'string' || instruction.length < 3 || instruction.length > 300)
     return await handleApi('/api/edit', request, options.sarvam)
   const key = `public:video:${ticket.video}:edit`
   try {
@@ -190,7 +191,7 @@ async function giveBack(key: string, result: { status: number; body: unknown }, 
   if (result.status < 500) return
   try {
     // A busy Sarvam made little or nothing, so that has a larger allowance of its own, as for a scene.
-    const busy = String((result.body as any)?.error).includes('(429)')
+    const busy = /\((?:429|503)\)/.test(String((result.body as any)?.error))
     if (await counters.take(`${key}:${busy ? 'busy' : 'back'}`, busy ? 6 : 2, 86400)) await counters.give(key)
   } catch {}
 }
@@ -293,6 +294,8 @@ async function publicTeach(body: any, options: Options, now: number, context: Co
   const ours = typeof ticket?.script === 'string' && ticket.script === hash
   const sample = Object.values(sampleDigests).includes(hash)
   if (!ours && !sample) return json(403, { error: TEACH_WRONG_SCRIPT })
+  if (typeof body?.answer !== 'string' || body.answer.trim().length < 15 || body.answer.length > TEACH_MAX.answer)
+    return json(400, { error: 'Explain the video in 15 to 1,500 characters.' })
   const limits = options.teachLimits ?? { visitor: 10, daily: 150, total: 1000 }
   const quota = await reserveQuota(options, now, context, {
     prefix: 'public:teach',
@@ -449,7 +452,8 @@ export async function handlePublic(path: string, body: any, context: Context, op
     return publicInputs(path, body, { ...options, now }, (config) =>
       // One office is one visitor here, so guests only share a daily limit.
       reserveQuota(options, now, context, context.guest ? { ...config, prefix: `guest:${config.prefix}`, visitorLimit: config.dailyLimit } : config))
-  if (path === '/api/guess' && options.tally) {
+  if (path === '/api/guess') {
+    if (!options.tally) return json(503, { error: 'Answers are not counted here.' })
     const visitor = createHmac('sha256', options.secret).update(`${dayAt(now)}\0guess\0${context.ip ? ipv6Prefix(context.ip) : 'unknown'}`).digest('hex')
     // Each clip counts once a day for a visitor. The daily limit keeps a script from filling the store.
     return guess(body, options.tally, async (clip) =>
@@ -673,7 +677,7 @@ export async function handlePublic(path: string, body: any, context: Context, op
     index = ticket.scenes.findIndex(
       (hash: string) => hash === digest({ scene: body.scene, look: body.look, language: body.language }),
     )
-  if (path === '/api/simulate-code' && typeof ticket.simulation === 'string' && digest(body.design) === ticket.simulation) index = 0
+  if (path === '/api/simulate-code' && typeof ticket.simulation === 'string' && body.design !== undefined && digest(body.design) === ticket.simulation) index = 0
   if (path === '/api/art' && digest({ cast: body.cast, look: body.look }) === ticket.art) index = 0
   // The scene's cast is not part of its own hash, because a drawing that failed is left out. It may only be shorter.
   if (path === '/api/scene' && index >= 0) {
@@ -691,9 +695,14 @@ export async function handlePublic(path: string, body: any, context: Context, op
   const clean = { ...body }
   delete clean.ticket
   const result = await handleApi(path, clean, options.sarvam)
+  // A request that was refused before any work was done keeps its use.
+  if (result.status === 400)
+    try {
+      await options.counters.give(key)
+    } catch {}
   // Sarvam was busy and made nothing, so the viewer keeps this use.
   // It is only given back so often, because part of the work may have been paid for.
-  if (result.status === 500 && String((result.body as any)?.error).includes('(429)'))
+  if (result.status === 500 && /\((?:429|503)\)/.test(String((result.body as any)?.error)))
     try {
       if (await options.counters.take(`${key}:busy`, 6, 1800)) await options.counters.give(key)
     } catch {}

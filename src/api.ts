@@ -164,7 +164,7 @@ export async function handleApi(path: string, body: unknown, sarvam: any) {
     if (!known) console.error('Unexpected failure:', e)
     const message = known ? (e as Error).message : 'Something went wrong on the server. Try again.'
     const status =
-      /^message|^instruction |^style |^target |^board |^title |^topic |^text |^language |^duration |^scene |^look |^cast |^previous |^design |^problems |^heading |^visual |^narration |^item |^ref |^voice |^delivery |^showcase /.test(
+      /^message|^instruction |^style |^target |^board |^title |^topic |^text |^language |^duration |^scene |^look |^cast |^previous |^design |^problem |^problems |^heading |^visual |^narration |^item |^ref |^voice |^delivery |^showcase /.test(
         message,
       )
         ? 400

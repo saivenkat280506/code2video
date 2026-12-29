@@ -48,7 +48,7 @@ export async function speakLines({ lines, ticket, voices }, language, tell) {
         } catch (error) {
           // A busy moment is waited out once, because the server gives that try back. Any other failure uses one of the two
           // tries that a line has, so the second is left for the button "Finish the voice".
-          if (go || !(error.status >= 500 && error.message.includes('(429)'))) {
+          if (go || !(error.status >= 500 && /\((?:429|503)\)/.test(error.message))) {
             failed ??= error
             return
           }
