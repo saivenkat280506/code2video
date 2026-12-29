@@ -213,3 +213,9 @@ test('a call without the new options, and a pose made by hand, still give a whol
     assert.deepEqual(rest, drawn(id, poseOf(undefined, 0, { still: true })))
   }
 })
+
+test('an unknown presenter name falls back to Tara instead of a property of Object', () => {
+  for (const id of ['toString', 'constructor', '__proto__', 'hasOwnProperty', 'nobody']) {
+    assert.deepEqual(drawn(id, { open: 0, shape: 0 }), drawn('tara', { open: 0, shape: 0 }), id)
+  }
+})

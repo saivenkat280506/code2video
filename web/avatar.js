@@ -1077,7 +1077,7 @@ const FIGURES = { tara, kabir, gajju, mithu, bittu }
 
 /** Draws a presenter from the waist up in a square of `size`, standing on its lower edge. Nothing is drawn outside the square. */
 export function drawAvatar(pen, id, pose, { x, y, size }) {
-  const figure = FIGURES[id] ?? tara,
+  const figure = Object.hasOwn(FIGURES, id) ? FIGURES[id] : tara,
     zero = { open: 0, shape: 0, blink: 0, glance: 0, sway: 0, nod: 0, breath: 0, talk: 0, beat: 0, lead: 0, show: 0, finger: 0, wide: 0, wave: 0, wag: 0, flick: 0, shift: 0 }
   const full = { ...zero, ...pose },
     face = faceNow(full)
