@@ -18,13 +18,19 @@ test('the lab offers the simulations it has, and every feeling of the voice clip
   assert.deepEqual([...moods.matchAll(/(\w+): \[/g)].map((x) => x[1]).sort(), JSON.parse(await read('lab/lab.json')).moods.sort())
 })
 
+test('the ball is set by its density, with a mark at fresh water', () => {
+  const density: any = waterInfo.controls.find(({ id }: any) => id === 'density')
+  assert.deepEqual([density.label, density.unit, density.mark.value], ['Ball density', 'kg/m³', 1000])
+})
+
 test('every simulation says what it is and what can be changed', () => {
   for (const info of [waterInfo, windInfo, fluidInfo, flockInfo] as any[]) {
     for (const word of [info.name, info.about, info.science]) assert.ok(word.length > 3)
     assert.ok(info.controls.length, info.name)
-    for (const { id, label, min, max, step, start, options } of info.controls) {
+    for (const { id, label, min, max, step, start, options, mark } of info.controls) {
       assert.ok(id && label && min < max && step > 0 && start >= min && start <= max, `${info.name}: ${id}`)
       if (options) assert.ok(options.some((o: any) => o.value === start), `${info.name}: ${id} starts on no choice`)
+      if (mark) assert.ok(mark.label && mark.value > min && mark.value < max && (mark.value - min) % step === 0, `${info.name}: ${id} cannot be set to its mark`)
     }
   }
 })

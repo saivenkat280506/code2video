@@ -49,7 +49,7 @@ const element = (tag, props = {}, ...children) => {
 
 /** One slider, or a row of choices, for each control of the kind. */
 function controls(list) {
-  $('controls').replaceChildren(...list.map(({ id, label, min, max, step, unit, options }) => {
+  $('controls').replaceChildren(...list.map(({ id, label, min, max, step, unit, options, mark }) => {
     if (options) {
       const buttons = options.map((option) => {
         const button = element('button', { type: 'button', textContent: option.label })
@@ -83,7 +83,14 @@ function controls(list) {
     }
     input.onchange = () => redraw()
     tell()
-    return element('label', { className: 'slide' }, element('span', {}, label, output), input)
+    const slide = element('label', { className: 'slide' }, element('span', {}, label, output), input)
+    // A value worth trying on both sides of, such as the density of water.
+    if (mark) {
+      const spot = element('small', { className: 'mark', textContent: mark.label })
+      spot.style.setProperty('--at', (mark.value - min) / (max - min))
+      slide.append(spot)
+    }
+    return slide
   }))
 }
 

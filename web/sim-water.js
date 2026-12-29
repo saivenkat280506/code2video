@@ -228,11 +228,11 @@ const AHEAD = unit([0.02 - EYE[0], -0.2 - EYE[1], 0.12 - EYE[2]]), RIGHT = unit(
 
 export const info = {
   name: 'Water tank',
-  about: 'Tap the water to make rings, or pick up the ball, drag it and let it drop. Change its weight until it sinks.',
+  about: 'Tap the water to make rings, or pick up the ball, drag it and let it drop. Raise its density past that of the water, and it sinks.',
   science: 'The surface follows the wave equation with the speed √(g·h) of long waves, so depth and gravity change how fast rings run. In a real pool short ripples travel at other speeds. The ball floats by Archimedes’ law, and the bright lines on the floor are sunlight bent by the waves.',
   controls: [
     { id: 'depth', label: 'Water depth', min: 0.25, max: 1.2, step: 0.05, start: 0.7, unit: 'm' },
-    { id: 'density', label: 'Weight of the ball', min: 100, max: 1500, step: 50, start: 350, unit: 'kg/m³' },
+    { id: 'density', label: 'Ball density', min: 100, max: 1500, step: 50, start: 350, unit: 'kg/m³', mark: { value: WATER, label: 'Fresh water, 1,000' } },
     { id: 'gravity', label: 'Gravity', min: 1.62, max: 9.81, step: 0.01, start: 9.81, unit: 'm/s²', options: [{ value: 1.62, label: 'Moon' }, { value: 3.71, label: 'Mars' }, { value: 9.81, label: 'Earth' }] },
   ],
 }
