@@ -285,3 +285,10 @@ body > footer.site-footer {
 }
 @media (forced-colors: active) { .site-shell li a[aria-current] { outline: 2px solid; outline-offset: -2px; } }
 @media print { .site-shell, .site-skip, .site body::after { display: none; } .site body { padding: 0; background: none; } }
+
+/* From one page to the next the sidebar stays where it is, and only the page changes. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .site-shell { view-transition-name: site-shell; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+}

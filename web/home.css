@@ -265,10 +265,13 @@ html:not(.site) .up-cast { height: auto; }
 .cards strong { display: block; font: 560 16px/1.35 var(--sans); margin: 12px 0 2px; }
 .cards small { font-size: 13.5px; color: var(--muted); }
 
-.who dl { display: grid; margin: 26px 0 0; }
-.who dl div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 20px; padding: 20px 0; border-top: 1px solid var(--line); align-items: baseline; }
-.who dt { font: 500 25px/1.25 var(--serif); }
-.who dd { margin: 0; font-size: 17px; line-height: 1.55; color: var(--text); }
+.helps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 28px 0 0; padding: 0; list-style: none; }
+.helps a { position: relative; display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 1; height: 100%; padding: 24px; border-radius: 26px; overflow: hidden; isolation: isolate; background: var(--ink); color: #fff; text-decoration: none; }
+.helps img { position: absolute; z-index: -2; inset: 0 0 auto; width: 100%; height: auto; aspect-ratio: 16 / 9; transition: scale .6s cubic-bezier(.2, .8, .2, 1); }
+.helps a::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(180deg, transparent 38%, var(--ink) 62%); }
+.helps a:is(:hover, :focus-visible) img { scale: 1.05; }
+.helps strong { font: 560 29px/1.1 var(--serif); letter-spacing: -.02em; }
+.helps span { margin-top: 8px; font-size: 16px; line-height: 1.45; color: #efebe4; }
 
 .feel-line { font: 560 clamp(24px, 3.2vw, 36px)/1.4 var(--serif); margin: 18px 0; }
 .feel-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
@@ -303,7 +306,8 @@ html:not(.site) .up-cast { height: auto; }
 @container page (max-width: 520px) {
   .cards { grid-template-columns: minmax(0, 1fr); }
   .band { padding: 30px 18px; }
-  .who dl div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .helps { grid-template-columns: minmax(0, 1fr); }
+  .helps a { aspect-ratio: 5 / 4; }
 }
 @media (max-width: 600px) { .home main { padding-inline: 14px; } }
 @media (prefers-reduced-motion: reduce) { .xray { transition: none; } .worlds i, .worlds i::before, .worlds i::after { animation: none !important; }  .cards a:hover img { transform: none; } }
@@ -400,3 +404,34 @@ html:not(.site) .up-cast { height: auto; }
   .up-note li a { padding: 0; }
   .up-talk { height: 64px; }
 }
+
+/* ---------- The first screen in the visitor's language: the last line of the headline, and ready films ---------- */
+#own-line { display: flex; align-items: center; height: 1.3em; white-space: nowrap; }
+#own-line span { display: block; line-height: 1.3; animation: own-line .55s cubic-bezier(.2, .8, .2, 1); }
+@keyframes own-line { from { opacity: 0; translate: 0 .38em; filter: blur(5px); } }
+.home .hero-words h1 em { width: 100%; padding: 0; }
+.ready-films { display: grid; gap: 8px; margin-top: 22px; }
+.ready-films p { margin: 0 0 2px; font-size: 14px; font-weight: 640; color: var(--w-ink); transition: color .5s; }
+.ready-films a { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 7px 18px 7px 7px; border-radius: 18px; background: var(--sheet); color: var(--ink); text-decoration: none; box-shadow: 0 1px 2px rgb(20 20 20 / .08); transition: translate .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s; }
+.ready-films a::after { content: ''; width: 0; height: 0; border: solid transparent; border-width: 7px 0 7px 11px; border-left-color: var(--orange); }
+.ready-films a:hover { translate: 5px 0; box-shadow: 0 8px 22px rgb(20 20 20 / .2); }
+.ready-films img { display: block; width: 92px; height: 52px; border-radius: 12px; object-fit: cover; }
+.ready-films strong { font: 560 16.5px/1.3 var(--serif); }
+/* Without new videos the box keeps only its language menu, and the films are the first thing to press. */
+form.tray.closed { width: fit-content; }
+form.tray.closed .tray-head::before { content: 'Watch in'; padding-left: 12px; font-size: 14px; color: var(--muted); }
+form.tray.closed :is(.composer, .menu + .menu) { display: none; }
+form.tray.closed .tray-head { border-radius: inherit; }
+form.tray.closed ~ .ideas-row { display: none; }
+form.tray.closed ~ .ready-films p { display: none; }
+
+/* Sections below the first screen share one large heading. */
+.home :is(.band, .news) h2 { font-size: clamp(32px, 4.4cqw, 52px); line-height: 1.04; }
+
+/* Parts come up as they are scrolled to. It is only paint, and a browser without it shows them at once. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .home :is(.band-head, .band-copy, .cards li, .making, .acting, .feel-buttons, .beyond-words, .news-day, .helps li) { animation: come-up linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+  }
+}
+@keyframes come-up { from { opacity: 0; translate: 0 46px; } }

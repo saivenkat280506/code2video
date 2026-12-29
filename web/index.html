@@ -31,7 +31,7 @@ else if (location.hash === '#video') location.replace('/video.html')
   <!-- The first screen: what it is, the box to make a video, a video that plays, and then what is new this week. -->
   <div class="first">
     <section class="hero-words" aria-labelledby="headline">
-      <h1 id="headline">Type a topic. <span>Get a video.</span> <em>In your language.</em></h1>
+      <h1 id="headline">Type a topic. <span>Get a video.</span> <em><span class="unseen">In your language.</span><span id="own-line" aria-hidden="true"><span>In your language.</span></span></em></h1>
       <p class="lede">Code2Video writes a narrated video as code, and your browser plays it.</p>
       <form class="tray" action="/video.html" method="get" aria-label="Make a video">
         <div class="tray-head">
@@ -48,9 +48,16 @@ else if (location.hash === '#video') location.replace('/video.html')
         <button type="button" data-topic="How to pay with UPI for the first time">Pay with UPI</button>
         <button type="button" data-topic="Why is the sky blue?">Why is the sky blue?</button>
       </div>
-      <p class="soon" data-when-closed hidden>The demos play now. Making your own opens soon.</p>
+      <p class="soon" data-when-closed hidden data-credits="New topics are paused, because this project’s Sarvam credits have run out. These ready films still play, in 11 languages.">These ready films play now. Making your own opens soon.</p>
       <p class="soon" data-when-open hidden>Free to try: a few videos a day, nothing to install.</p>
       <p class="soon" data-when-guest hidden><strong>Welcome.</strong> This link has its own videos kept for you.</p>
+      <!-- Films that are ready in all 11 languages. greet.js gives them the language of the menu above. -->
+      <div id="ready-films" class="ready-films" role="group" aria-labelledby="ready-films-title">
+        <p id="ready-films-title">Watch one now</p>
+        <a href="/video.html?sample=bees&amp;lang=en" data-film="bees"><img src="/samples/thumbs/bees.jpg" width="640" height="360" alt=""><strong>How Bees Make Honey</strong></a>
+        <a href="/video.html?sample=seed-story&amp;lang=en" data-film="seed-story"><img src="/samples/thumbs/seed-story.jpg" width="640" height="360" alt=""><strong>The Little Seed and the Dark</strong></a>
+        <a href="/video.html?sample=save100&amp;lang=en" data-film="save100"><img src="/samples/thumbs/save100.jpg" width="640" height="360" alt=""><strong>Daily Saving Magic</strong></a>
+      </div>
     </section>
 
     <section class="hero-video" aria-label="A video, playing live">
@@ -127,62 +134,6 @@ else if (location.hash === '#video') location.replace('/video.html')
     </section>
   </div>
 
-    <!-- What is new, by day, newest first. A new update goes in as the first line of its day; whole days then move down into "Earlier updates". List only what works on the live site. -->
-    <section class="news" aria-labelledby="news-title">
-      <h2 id="news-title">New on Code2Video</h2>
-      <ol class="news-list">
-        <li class="news-day">
-          <h3><time datetime="2026-12-28"><b>28</b> December</time></h3>
-          <ul>
-            <li><a href="/duet"><strong>Two voices</strong><span>Kabir says it in Tamil, and Tara says it in English. Two presenters tell one film in any two of 11 languages.</span></a></li>
-            <li><a href="/video.html?sample=bees&amp;presenter=mithu"><strong>Someone to tell it</strong><span>Choose Mithu the parrot, Bittu the robot or three more. They stand beside the film and speak it, in all its languages.</span></a></li>
-            <li><a href="/video.html?sample=bees&amp;save=1"><strong>The whole film in one file</strong><span>Save it with all its languages. It opens in a browser without internet, and you can still change the language.</span></a></li>
-            <li><a href="/video.html?sample=bees&amp;lang=kn&amp;second=en&amp;save=1"><strong>A video in the shape of a phone</strong><span>For WhatsApp Status, Reels and Shorts: an upright MP4 with large captions, in one language or two.</span></a></li>
-            <li><a href="/video.html?sample=bees&amp;lang=kn&amp;second=en"><strong>Two languages at once</strong><span>Hear a video in Kannada and read it in English under the caption, or choose any two of the languages it has.</span></a></li>
-            <li><a href="/video.html?sample=bees&amp;lang=hi&amp;second=en&amp;comic=1"><strong>A comic page</strong><span>A video on one sheet of paper, to print for a class without internet.</span></a></li>
-            <li><a href="/video.html?sample=bees&amp;lang=hi"><strong>Slower, please</strong><span>Play any film at three quarters or half of the speed.</span></a></li>
-            <li><a href="/video.html?sample=bees&amp;lang=hi"><strong>Press a word</strong><span>The film goes on from that word of the script.</span></a></li>
-            <li><a href="#tell"><strong>Tell the film what to change</strong><span>Ask in any of 11 languages, and share your version by link.</span></a></li>
-          </ul>
-        </li>
-        <li class="news-day">
-          <h3><time datetime="2026-12-27"><b>27</b> December</time></h3>
-          <ul>
-            <li><a href="#xray"><strong>The code under the picture</strong><span>Pull the picture back and drag a number while the video plays.</span></a></li>
-            <li><a href="/video.html?sample=bees"><strong>Teach it back</strong><span>Explain a video in your own words and see what you missed.</span></a></li>
-          </ul>
-        </li>
-      </ol>
-      <details class="news-more"><summary>Earlier updates</summary>
-        <ol class="news-list">
-        <li class="news-day">
-          <h3><time datetime="2026-12-26"><b>26</b> December</time></h3>
-          <ul>
-            <li><a href="/video.html?sample=bees&amp;lesson=1">Lesson pack: a lesson plan, a quiz and homework from any video</a></li>
-            <li><a href="/play">Interrupt the heart film and ask the teacher aloud, in 11 languages</a></li>
-            <li><a href="/showcase?open=watch&amp;ad=hi">Products that sell themselves: talking ads in 11 languages</a></li>
-            <li><a href="/play">A video you can play with: it stops and asks what happens next</a></li>
-            <li><a href="/showcase">3D product films: describe a product and it turns in studio light</a></li>
-            <li><a href="/simulations#water">A water tank in real 3D</a></li>
-            <li><a href="/video.html">Science videos: 30 drawings of cells and organs, and a camera that zooms in</a></li>
-            <li><a href="/simulations?open=heart">Two new simulations: a beating heart and a tsunami</a></li>
-            <li><a href="/simulations#wind">Wind tunnel: a ball, a wing, a car and a truck in the wind</a></li>
-          </ul>
-        </li>
-        <li class="news-day">
-          <h3><time datetime="2026-12-25"><b>25</b> December</time></h3>
-          <ul>
-            <li><a href="/simulations">Ask a question, get a simulation you can change</a></li>
-            <li><a href="/voices#game">A listening game: can you hear the feeling?</a></li>
-            <li><a href="/demo?video=seed-story">A story whose picture follows the voice</a></li>
-            <li><a href="/demo">Change a video's language while it plays</a></li>
-            <li><a href="/voices">Voice Lab: eight feelings in 11 languages</a></li>
-          </ul>
-        </li>
-        </ol>
-      </details>
-    </section>
-
   <section class="band" aria-labelledby="watch-title">
     <div class="band-head"><h2 id="watch-title">Watch one</h2><span class="band-links"><a href="/tour.mp4">One-minute tour</a><a href="/demo">All demos</a></span></div>
     <ul id="cards" class="cards"></ul>
@@ -236,13 +187,76 @@ else if (location.hash === '#video') location.replace('/video.html')
     <a class="beyond-picture" href="/simulations" tabindex="-1" aria-hidden="true"><img src="/images/simulation.jpg" width="1280" height="720" loading="lazy" alt=""></a>
   </section>
 
+    <!-- What is new, by day, newest first. A new update goes in as the first line of its day; whole days then move down into "Earlier updates". List only what works on the live site. -->
+    <section class="news" aria-labelledby="news-title">
+      <h2 id="news-title">New on Code2Video</h2>
+      <ol class="news-list">
+        <li class="news-day">
+          <h3><time datetime="2026-12-29"><b>29</b> December</time></h3>
+          <ul>
+            <li><a href="#ready-films"><strong>Your language, from the first line</strong><span>Choose one of 11 languages at the top. The headline and the ready films change with it.</span></a></li>
+            <li><a href="/simulations#water"><strong>Cross the line at 1,000</strong><span>The water tank now shows the density of fresh water. Set the ball just below it, then just above.</span></a></li>
+          </ul>
+        </li>
+        <li class="news-day">
+          <h3><time datetime="2026-12-28"><b>28</b> December</time></h3>
+          <ul>
+            <li><a href="/duet"><strong>Two voices</strong><span>Kabir says it in Tamil, and Tara says it in English. Two presenters tell one film in any two of 11 languages.</span></a></li>
+            <li><a href="/video.html?sample=bees&amp;presenter=mithu"><strong>Someone to tell it</strong><span>Choose Mithu the parrot, Bittu the robot or three more. They stand beside the film and speak it, in all its languages.</span></a></li>
+            <li><a href="/video.html?sample=bees&amp;save=1"><strong>The whole film in one file</strong><span>Save it with all its languages. It opens in a browser without internet, and you can still change the language.</span></a></li>
+            <li><a href="/video.html?sample=bees&amp;lang=kn&amp;second=en&amp;save=1"><strong>A video in the shape of a phone</strong><span>For WhatsApp Status, Reels and Shorts: an upright MP4 with large captions, in one language or two.</span></a></li>
+            <li><a href="/video.html?sample=bees&amp;lang=kn&amp;second=en"><strong>Two languages at once</strong><span>Hear a video in Kannada and read it in English under the caption, or choose any two of the languages it has.</span></a></li>
+            <li><a href="/video.html?sample=bees&amp;lang=hi&amp;second=en&amp;comic=1"><strong>A comic page</strong><span>A video on one sheet of paper, to print for a class without internet.</span></a></li>
+            <li><a href="/video.html?sample=bees&amp;lang=hi"><strong>Slower, please</strong><span>Play any film at three quarters or half of the speed.</span></a></li>
+            <li><a href="/video.html?sample=bees&amp;lang=hi"><strong>Press a word</strong><span>The film goes on from that word of the script.</span></a></li>
+            <li><a href="#tell"><strong>Tell the film what to change</strong><span>Ask in any of 11 languages, and share your version by link.</span></a></li>
+          </ul>
+        </li>
+        <li class="news-day">
+          <h3><time datetime="2026-12-27"><b>27</b> December</time></h3>
+          <ul>
+            <li><a href="#xray"><strong>The code under the picture</strong><span>Pull the picture back and drag a number while the video plays.</span></a></li>
+            <li><a href="/video.html?sample=bees"><strong>Teach it back</strong><span>Explain a video in your own words and see what you missed.</span></a></li>
+          </ul>
+        </li>
+      </ol>
+      <details class="news-more"><summary>Earlier updates</summary>
+        <ol class="news-list">
+        <li class="news-day">
+          <h3><time datetime="2026-12-26"><b>26</b> December</time></h3>
+          <ul>
+            <li><a href="/video.html?sample=bees&amp;lesson=1">Lesson pack: a lesson plan, a quiz and homework from any video</a></li>
+            <li><a href="/play">Interrupt the heart film and ask the teacher aloud, in 11 languages</a></li>
+            <li><a href="/showcase?open=watch&amp;ad=hi">Products that sell themselves: talking ads in 11 languages</a></li>
+            <li><a href="/play">A video you can play with: it stops and asks what happens next</a></li>
+            <li><a href="/showcase">3D product films: describe a product and it turns in studio light</a></li>
+            <li><a href="/simulations#water">A water tank in real 3D</a></li>
+            <li><a href="/video.html">Science videos: 30 drawings of cells and organs, and a camera that zooms in</a></li>
+            <li><a href="/simulations?open=heart">Two new simulations: a beating heart and a tsunami</a></li>
+            <li><a href="/simulations#wind">Wind tunnel: a ball, a wing, a car and a truck in the wind</a></li>
+          </ul>
+        </li>
+        <li class="news-day">
+          <h3><time datetime="2026-12-25"><b>25</b> December</time></h3>
+          <ul>
+            <li><a href="/simulations">Ask a question, get a simulation you can change</a></li>
+            <li><a href="/voices#game">A listening game: can you hear the feeling?</a></li>
+            <li><a href="/demo?video=seed-story">A story whose picture follows the voice</a></li>
+            <li><a href="/demo">Change a video's language while it plays</a></li>
+            <li><a href="/voices">Voice Lab: eight feelings in 11 languages</a></li>
+          </ul>
+        </li>
+        </ol>
+      </details>
+    </section>
+
   <section class="band who" aria-labelledby="who-title">
     <h2 id="who-title">Who it helps</h2>
-    <dl>
-      <div><dt>A teacher</dt><dd>explaining a chapter, in the language the class speaks at home.</dd></div>
-      <div><dt>A shop or a bank</dt><dd>explaining how to pay with UPI to someone doing it for the first time.</dd></div>
-      <div><dt>A parent</dt><dd>explaining to a child why saving a little every day adds up.</dd></div>
-    </dl>
+    <ul class="helps">
+      <li><a href="/video.html?sample=rain-kannada"><img src="/samples/thumbs/rain-kannada.jpg" width="640" height="360" loading="lazy" alt=""><strong>A teacher</strong><span>explaining a chapter, in the language the class speaks at home.</span></a></li>
+      <li><a href="/video.html?sample=upi-hindi"><img src="/samples/thumbs/upi-hindi.jpg" width="640" height="360" loading="lazy" alt=""><strong>A shop or a bank</strong><span>explaining how to pay with UPI to someone doing it for the first time.</span></a></li>
+      <li><a href="/video.html?sample=save100"><img src="/samples/thumbs/save100.jpg" width="640" height="360" loading="lazy" alt=""><strong>A parent</strong><span>explaining to a child why saving a little every day adds up.</span></a></li>
+    </ul>
   </section>
 </main>
 <script type="module" src="/home.js"></script>
@@ -250,5 +264,6 @@ else if (location.hash === '#video') location.replace('/video.html')
 <script type="module" src="/making.js"></script>
 <script type="module" src="/composer.js"></script>
 <script type="module" src="/ready.js"></script>
+<script type="module" src="/greet.js"></script>
 </body>
 </html>

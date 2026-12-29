@@ -88,7 +88,7 @@ function open(name, code) {
   $('hero-sound').disabled = $('hero-more').disabled = true
   xray.style.backgroundImage = `url(/samples/thumbs/${film}.jpg)`
   player.src = address()
-  say(HINT)
+  say(hint())
   offer()
   show()
 }
@@ -349,7 +349,7 @@ const IDEAS = {
   bees: ['Huge purple bee', 'More bees', 'Spinning flower', 'Sunset'],
 }
 const EXAMPLES = { 'heart-play': 'Make the heart blue', 'seed-story': 'Make the worm dance', bees: 'Make the bee bigger' }
-const HINT = 'Ask in any of 11 languages. The new code lights up in pink.'
+const hint = () => (document.documentElement.dataset.closed ? 'Press a change. The new code lights up in pink.' : 'Ask in any of 11 languages. The new code lights up in pink.')
 const say = (text) => ($('tell-says').textContent = text)
 function offer() {
   $('tell-text').placeholder = EXAMPLES[film]
@@ -456,5 +456,5 @@ if (shared && !isEmpty(shared.remix)) {
   remix = cleanRemix(shared.film, shared.remix)
   player.src = address()
   say(`Somebody changed this film. ${describe(film, remix)} Now change it your way.`)
-} else say(HINT)
+} else say(hint())
 offer()

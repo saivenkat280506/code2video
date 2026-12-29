@@ -109,7 +109,7 @@ test('the home picture can be pulled back to show the code that is running, by h
 })
 test('what is new is a list of days, newest first, and each day has links with words', async () => {
   const html = await readFile(new URL('index.html', web), 'utf8')
-  const news = html.slice(html.indexOf('<section class="news"'), html.indexOf('id="watch-title"'))
+  const news = html.slice(html.indexOf('<section class="news"'), html.indexOf('</section>', html.indexOf('<section class="news"')))
   const days = [...news.matchAll(/<li class="news-day">\s*<h3><time datetime="([\d-]+)">[\s\S]*?<\/h3>([\s\S]*?)<\/ul>/g)]
   assert.ok(days.length >= 4)
   assert.deepEqual(days.map((day) => day[1]), days.map((day) => day[1]).sort().reverse())
