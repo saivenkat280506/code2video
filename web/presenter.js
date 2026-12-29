@@ -74,21 +74,22 @@ export function setupPresenter({ screen, canvas, picker, initial, calm, current,
   const pen = canvas.getContext('2d')
   let studio, studioKey
   /** The mouth of the recording that was asked for last. */
-  let sound, track
+  let sound, track, attempt = 0
 
   function listen(next) {
     if (sound === next) return
     sound = next
     track = undefined
+    const mine = ++attempt
     trackOf(next).then(
       (made) => {
         // Another language may have taken over while this one was being measured.
-        if (sound !== next) return
+        if (sound !== next || attempt !== mine) return
         track = made
         draw()
       },
       // Asked for again a little later, and not with every picture.
-      () => setTimeout(() => sound === next && (sound = undefined), 3000),
+      () => setTimeout(() => sound === next && attempt === mine && (sound = undefined), 3000),
     )
   }
 
@@ -146,6 +147,8 @@ export function setupPresenter({ screen, canvas, picker, initial, calm, current,
   function choose(id) {
     chosen = id
     sound = undefined
+    // A new choice starts its own greeting, not the one left over from the last choice.
+    waved = undefined
     update()
     wave()
   }
