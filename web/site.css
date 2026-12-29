@@ -161,7 +161,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 48px 28px 64px; }
 
 /* ---------- The footer of every page: brand, link columns, a legal line and a large wordmark ---------- */
 body > footer.site-footer {
-  position: relative; margin-top: 24px; padding: 0; border-top: 1px solid var(--line); overflow: hidden;
+  container-type: inline-size; position: relative; margin-top: 0; padding: 0; border-top: 1px solid var(--line); overflow: hidden;
   background: linear-gradient(180deg, var(--sheet) 0%, #fbf7f2 55%, #f6efe7 100%); color: var(--muted); font-size: 14px;
 }
 .site-footer-inner { max-width: 1240px; margin: 0 auto; padding: 56px 32px 28px; }
@@ -183,7 +183,7 @@ body > footer.site-footer {
 .site-footer-cols a:hover { color: var(--orange-text); }
 .site-footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; line-height: 1.5; }
 .site-footer-bottom p { margin: 0; }
-.site-footer-mark { max-width: 1240px; margin: 0 auto -.22em; padding: 0 32px; color: transparent; background: linear-gradient(180deg, rgb(20 20 20 / .11), rgb(230 101 27 / .08)); -webkit-background-clip: text; background-clip: text; font: 700 clamp(52px, 13.5vw, 190px)/.78 var(--sans); letter-spacing: -.065em; text-align: center; white-space: nowrap; user-select: none; pointer-events: none; }
+.site-footer-mark { max-width: 1240px; margin: 0 auto -.22em; padding: 0 32px; color: transparent; background: linear-gradient(180deg, rgb(20 20 20 / .11), rgb(230 101 27 / .08)); -webkit-background-clip: text; background-clip: text; font: 700 clamp(40px, 15.2cqw, 190px)/.78 var(--sans); letter-spacing: -.065em; text-align: center; white-space: nowrap; user-select: none; pointer-events: none; }
 
 /* ---------- The shell: a sidebar and the page on one white sheet, inset from the window.
    The class is on <html> only where site-shell.js has built it, so framed players have none of this. ---------- */
@@ -275,6 +275,7 @@ body > footer.site-footer {
   .site main :is(.sc-menu summary, .sc-text, input#title) { min-height: 44px; }
   .site main .slide > input[type="range"] { height: 44px; }
   .site-footer a, .card-actions :is(a, button), .links a, .quiet-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
+  .site-footer-social a { width: 44px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .site { transition: none; }

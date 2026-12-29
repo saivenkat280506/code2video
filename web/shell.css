@@ -4,14 +4,13 @@
   --accent-soft: var(--orange-soft);
   --soft: var(--muted);
   --danger: var(--bad);
-  height: 100dvh;
   font-size: 15px;
 }
 .harness main {
   display: flex;
   flex-direction: column;
   max-width: none;
-  height: 100%;
+  height: calc(100dvh - 16px - var(--top));
   padding: 0;
 }
 .harness main > section {
@@ -248,6 +247,11 @@ figure img {
 figcaption {
   margin-top: 10px;
   color: var(--soft);
+}
+@media (max-width: 899.98px) {
+  .harness main {
+    height: calc(100dvh - var(--top));
+  }
 }
 @media (max-width: 760px) {
   #chat {

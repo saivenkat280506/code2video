@@ -80,6 +80,7 @@ function open(name, code) {
   world.style.setProperty('--from', `${from.x + from.width / 2 - area.x}px ${from.y + from.height / 2 - area.y}px`)
   world.addEventListener('animationend', () => { while (world.previousSibling) world.previousSibling.remove() })
   $('worlds').append(world)
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) while (world.previousSibling) world.previousSibling.remove()
   document.body.dataset.world = film
   // The new player starts silent and tells us about itself again.
   heard = sound = false
@@ -315,14 +316,17 @@ const feelings = [...document.querySelectorAll('[data-clip]')]
 const quiet = () => feelings.forEach((button) => (button.ariaPressed = 'false'))
 quiet()
 line.onended = line.onpause = quiet
+let clipTurn = 0
 for (const button of feelings)
   button.onclick = async () => {
+    const mine = ++clipTurn
     const again = button.ariaPressed === 'true'
     line.pause()
     if (again) return
     speaks('line')
     line.src = `/lab/hi-${button.dataset.clip}.mp3`
     await line.play().catch(() => {})
+    if (mine !== clipTurn) return
     quiet()
     button.ariaPressed = String(!line.paused)
   }

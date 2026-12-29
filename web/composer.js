@@ -21,8 +21,13 @@ if (topic.form.getAttribute('action') === '/video.html')
   })
 
 // The maker puts on the look that is chosen for the video. Automatic is the poster of the first visit.
-for (const look of document.querySelectorAll('.pick [name="style"]'))
-  look.addEventListener('change', () => setWorld({ pattern: look.value || 'poster' }, look.closest('.pick')))
+const paintLook = () => {
+  const chosen = document.querySelector('.pick [name="style"]:checked')
+  if (chosen) setWorld({ pattern: chosen.value || 'poster' }, chosen.closest('.pick'))
+}
+for (const look of document.querySelectorAll('.pick [name="style"]')) look.addEventListener('change', paintLook)
+addEventListener('pageshow', paintLook)
+paintLook()
 
 const picks = [...document.querySelectorAll('.pick')]
 for (const pick of picks) {

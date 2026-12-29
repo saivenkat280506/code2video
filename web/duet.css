@@ -10,7 +10,7 @@
 }
 .duet main[data-speaks="0"] { --split: 54%; }
 .duet main[data-speaks="1"] { --split: 46%; }
-.halves { position: absolute; z-index: -1; inset: 0; border-radius: 0 19px 19px 0; background: linear-gradient(90deg, var(--one) var(--split), var(--two) 0); }
+.halves { position: absolute; z-index: -1; inset: 0; border-radius: 0 19px 0 0; background: linear-gradient(90deg, var(--one) var(--split), var(--two) 0); }
 
 /* Letters change colour exactly where the halves meet, so the words are as wide as the page. */
 .intro { margin: 0 calc(-1 * var(--gutter)) 16px; }

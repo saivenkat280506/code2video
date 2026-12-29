@@ -143,7 +143,7 @@ test('every page but the home page has a world of its own, that ends at a part i
   }
 })
 test('every page has the one shell, before anything else in its body, and no menu of its own', async () => {
-  for (const name of ['index.html', 'video.html', '404.html', 'harness.html', 'demo/index.html', 'play/index.html', 'voices/index.html', 'simulations/index.html', 'showcase/index.html']) {
+  for (const name of ['index.html', 'video.html', '404.html', 'harness.html', 'demo/index.html', 'play/index.html', 'duet/index.html', 'voices/index.html', 'simulations/index.html', 'showcase/index.html']) {
     const html = await readFile(new URL(name, web), 'utf8')
     assert.match(html, /<body[^>]*>\s*<script src="\/?site-shell\.js"><\/script>/, name)
     assert.doesNotMatch(html, /class="topbar"/, name)
@@ -218,6 +218,9 @@ test('every link, picture, script and style on every page leads to a file or a p
 
 test('every page gets the same footer from the shell, and no page writes its own', async () => {
   const shell = await readFile(new URL('site-shell.js', web), 'utf8')
+  const siteCss = await readFile(new URL('site.css', web), 'utf8')
+  const shellCss = await readFile(new URL('shell.css', web), 'utf8')
+  const composer = await readFile(new URL('composer.js', web), 'utf8')
   assert.match(shell, /Made in India by a student for the Sarvam Year-End Hackathon\. Not an official Sarvam product\./)
   assert.match(shell, /<a href="https:\/\/github\.com\/saivenkat280506\/code2video">GitHub<\/a>/)
   assert.match(shell, /<a href="\/demo">Demos<\/a>/)
@@ -225,6 +228,11 @@ test('every page gets the same footer from the shell, and no page writes its own
   for (const heading of ['Explore', 'Labs', 'Make', 'Project']) assert.match(shell, new RegExp(`<h3>${heading}</h3>`))
   assert.match(shell, /class="site-footer-mark"/)
   assert.match(shell, /main\.after\(footer\)/)
+  // Flush with full-bleed pages, container-sized wordmark, harness expands around the footer, and preselected look paints on load.
+  assert.match(siteCss, /body > footer\.site-footer \{[^}]*container-type:\s*inline-size;[^}]*margin-top:\s*0;/)
+  assert.match(siteCss, /\.site-footer-mark \{[^}]*cqw/)
+  assert.doesNotMatch(shellCss, /\.harness\s*\{[^}]*height:\s*100dvh/)
+  assert.match(composer, /paintLook\(\)/)
   for (const name of [...Object.keys(PAGES), '404.html']) {
     const html = await readFile(new URL(name, web), 'utf8')
     assert.doesNotMatch(html, /<footer[\s>]/, name)
