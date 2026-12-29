@@ -130,19 +130,24 @@ async function pageFile(file) {
     const image = await createImageBitmap(file).catch(() => {
       throw new Error('This photo could not be opened.')
     })
-    let side = 2400
-    if (file.size > PAGE_BYTES || Math.max(image.width, image.height) > side)
-      do {
-        const scale = Math.min(1, side / Math.max(image.width, image.height))
-        const canvas = element('canvas', { width: Math.round(image.width * scale), height: Math.round(image.height * scale) })
-        const paint = canvas.getContext('2d')
-        paint.fillStyle = '#fff'
-        paint.fillRect(0, 0, canvas.width, canvas.height)
-        paint.drawImage(image, 0, 0, canvas.width, canvas.height)
-        blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85))
-        side *= 0.75
-      } while (blob.size > PAGE_BYTES)
-    image.close()
+    try {
+      if (!image.width || !image.height) throw new Error('This photo could not be opened.')
+      let side = 2400
+      if (file.size > PAGE_BYTES || Math.max(image.width, image.height) > side)
+        do {
+          const scale = Math.min(1, side / Math.max(image.width, image.height))
+          const canvas = element('canvas', { width: Math.round(image.width * scale), height: Math.round(image.height * scale) })
+          const paint = canvas.getContext('2d')
+          paint.fillStyle = '#fff'
+          paint.fillRect(0, 0, canvas.width, canvas.height)
+          paint.drawImage(image, 0, 0, canvas.width, canvas.height)
+          blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85))
+          if (!blob) throw new Error('This photo could not be opened.')
+          side *= 0.75
+        } while (blob.size > PAGE_BYTES)
+    } finally {
+      image.close()
+    }
   }
   if (blob.size > PAGE_BYTES) throw new Error('This file is over 3 MB. Choose a smaller PDF, or a photo of the page.')
   return { file: base64(new Uint8Array(await blob.arrayBuffer())), mime: blob.type }
