@@ -221,6 +221,9 @@ test('every page gets the same footer from the shell, and no page writes its own
   assert.match(shell, /Made in India by a student for the Sarvam Year-End Hackathon\. Not an official Sarvam product\./)
   assert.match(shell, /<a href="https:\/\/github\.com\/saivenkat280506\/code2video">GitHub<\/a>/)
   assert.match(shell, /<a href="\/demo">Demos<\/a>/)
+  assert.match(shell, /class="site-footer-cols"/)
+  for (const heading of ['Explore', 'Labs', 'Make', 'Project']) assert.match(shell, new RegExp(`<h3>${heading}</h3>`))
+  assert.match(shell, /class="site-footer-mark"/)
   assert.match(shell, /main\.after\(footer\)/)
   for (const name of [...Object.keys(PAGES), '404.html']) {
     const html = await readFile(new URL(name, web), 'utf8')

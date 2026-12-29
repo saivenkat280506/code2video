@@ -396,7 +396,7 @@ html:not(.site) .up-cast { height: auto; }
 /* Fingers need more room than a mouse. */
 @media (max-width: 760px) {
   .menu select, .ideas-row button, .hero-top .sound, .tell-ideas button, .tell-result button, .hero-language-box .languages button, .how #making-auto, .acting-words .sound { min-height: 44px; }
-  .up-links a, .up-note li a, .band-links a, .acting-words a, .feel-links a, .footer-links a { display: inline-flex; align-items: center; min-height: 44px; }
+  .up-links a, .up-note li a, .band-links a, .acting-words a, .feel-links a { display: inline-flex; align-items: center; min-height: 44px; }
   .up-note ol { margin: 4px 0; }
   .up-note li::before { line-height: 44px; }
   .up-note li a { padding: 0; }

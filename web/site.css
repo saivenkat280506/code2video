@@ -159,10 +159,31 @@ main { max-width: 1240px; margin: 0 auto; padding: 48px 28px 64px; }
 .unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 .eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: var(--t-xs); font-weight: 650; color: var(--muted); }
 
-body > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; max-width: 1240px; margin: 0 auto; padding: 8px 32px 32px; font-size: 13px; color: var(--muted); }
-body > footer a { display: inline-block; padding-block: 4px; text-underline-offset: 3px; }
-body > footer a:hover { color: var(--orange-text); }
-.footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+/* ---------- The footer of every page: brand, link columns, a legal line and a large wordmark ---------- */
+body > footer.site-footer {
+  position: relative; margin-top: 24px; padding: 0; border-top: 1px solid var(--line); overflow: hidden;
+  background: linear-gradient(180deg, var(--sheet) 0%, #fbf7f2 55%, #f6efe7 100%); color: var(--muted); font-size: 14px;
+}
+.site-footer-inner { max-width: 1240px; margin: 0 auto; padding: 56px 32px 28px; }
+.site-footer-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px 64px; }
+.site-footer-brand { flex: 0 1 300px; min-width: 0; }
+.site-footer-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font: 500 26px/1.1 var(--serif); letter-spacing: -.03em; text-decoration: none; }
+.site-footer-logo img { width: 30px; height: 30px; transition: rotate .7s var(--spring); }
+.site-footer-logo:hover img { rotate: 90deg; }
+.site-footer-tagline { margin: 14px 0 0; color: var(--text); font-size: 15px; line-height: 1.45; }
+.site-footer-note { margin: 18px 0 0; max-width: 34ch; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.site-footer-social { display: flex; gap: 10px; margin-top: 22px; }
+.site-footer-social a { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; background: var(--sheet); color: var(--text); transition: color .16s, border-color .16s, background .16s, translate .16s; }
+.site-footer-social a:hover { color: var(--orange-text); border-color: var(--orange); background: var(--orange-soft); translate: 0 -2px; }
+.site-footer-social svg { width: 18px; height: 18px; fill: currentColor; }
+.site-footer-cols { display: grid; flex: 1 1 560px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 32px; min-width: 0; }
+.site-footer-cols h3 { margin: 0 0 14px; color: var(--ink); font: 650 11.5px/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+.site-footer-cols ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.site-footer-cols a { color: var(--muted); font-size: 14.5px; line-height: 1.35; text-decoration: none; transition: color .16s; }
+.site-footer-cols a:hover { color: var(--orange-text); }
+.site-footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.site-footer-bottom p { margin: 0; }
+.site-footer-mark { max-width: 1240px; margin: 0 auto -.22em; padding: 0 32px; color: transparent; background: linear-gradient(180deg, rgb(20 20 20 / .11), rgb(230 101 27 / .08)); -webkit-background-clip: text; background-clip: text; font: 700 clamp(52px, 13.5vw, 190px)/.78 var(--sans); letter-spacing: -.065em; text-align: center; white-space: nowrap; user-select: none; pointer-events: none; }
 
 /* ---------- The shell: a sidebar and the page on one white sheet, inset from the window.
    The class is on <html> only where site-shell.js has built it, so framed players have none of this. ---------- */
@@ -230,7 +251,11 @@ body > footer a:hover { color: var(--orange-text); }
   .site-open .site-drawer { display: flex; animation: site-drop .3s var(--spring); }
   .site-shell li a { min-height: 46px; }
   .site-foot { margin-top: 12px; }
-  body > footer { padding-inline: 18px; }
+  .site-footer-inner { padding: 40px 18px 24px; }
+  .site-footer-top { gap: 32px; }
+  .site-footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 20px; }
+  .site-footer-bottom { margin-top: 36px; }
+  .site-footer-mark { padding-inline: 18px; }
   main { padding: 28px 16px 40px; }
 }
 /* The narrowest phones: less room around the name and the button, so the menu button fits. */
@@ -249,7 +274,7 @@ body > footer a:hover { color: var(--orange-text); }
   .site main :is(.languages, .langs, .tools, .ready, .kinds, .moods, .menu, .language-menu, #kinds, #moods, #products, #motions, #lengths, #shapes) :is(button, select, summary),
   .site main :is(.sc-menu summary, .sc-text, input#title) { min-height: 44px; }
   .site main .slide > input[type="range"] { height: 44px; }
-  body > footer a, .card-actions :is(a, button), .links a, .quiet-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
+  .site-footer a, .card-actions :is(a, button), .links a, .quiet-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .site { transition: none; }
