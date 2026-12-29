@@ -308,7 +308,6 @@ html:not(.site) .up-cast { height: auto; }
   .who dl div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }
 @media (max-width: 600px) { .home main { padding-inline: 14px; } }
-.footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 @media (prefers-reduced-motion: reduce) { .xray { transition: none; } .worlds i, .worlds i::before, .worlds i::after { animation: none !important; }  .cards a:hover img { transform: none; } }
 @media (forced-colors: active) { .hero-words h1 em { color: CanvasText; } }
 

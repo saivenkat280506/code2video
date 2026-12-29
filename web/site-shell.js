@@ -54,6 +54,22 @@
   })
   document.body.prepend(skip, shell)
 
+  // The footer of every page, in one place. It goes after the page's main part, once that part is there.
+  const footer = document.createElement('footer')
+  footer.innerHTML = `
+    <span>Made in India by a student for the Sarvam Year-End Hackathon. Not an official Sarvam product.</span>
+    <span class="footer-links">
+      <a href="https://github.com/saivenkat280506/code2video">GitHub</a>
+      <a href="/demo">Demos</a>
+    </span>`
+  const placeFooter = () => {
+    const main = document.querySelector('main')
+    if (main) main.after(footer)
+    else document.body.append(footer)
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', placeFooter)
+  else placeFooter()
+
   // ---------- Folded to icons: by choice, or while the window is not wide ----------
 
   const KEY = 'code2video-sidebar'
