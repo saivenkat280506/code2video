@@ -21,9 +21,13 @@ export function problemWith(buffer) {
   } catch {
     return 'This .glb file is damaged.'
   }
-  const need = Object.keys(NEEDS).find((name) => json.extensionsRequired?.includes(name))
+  if (!json || typeof json !== 'object' || Array.isArray(json)) return 'This .glb file is damaged.'
+  const need = Array.isArray(json.extensionsRequired) ? Object.keys(NEEDS).find((name) => json.extensionsRequired.includes(name)) : undefined
   if (need) return NEEDS[need]
-  if ([...(json.buffers ?? []), ...(json.images ?? [])].some(({ uri }) => uri && !uri.startsWith('data:'))) return 'This model needs other files beside it. Export it as a single .glb.'
+  const external = [...(Array.isArray(json.buffers) ? json.buffers : []), ...(Array.isArray(json.images) ? json.images : [])].some(
+    (item) => typeof item?.uri === 'string' && item.uri && !item.uri.startsWith('data:'),
+  )
+  if (external) return 'This model needs other files beside it. Export it as a single .glb.'
 }
 
 export async function loadModel(file) {
