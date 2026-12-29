@@ -133,6 +133,7 @@ export function setupTeach({ current, pause, watch }) {
     event.preventDefault()
     const target = start.hidden ? box : start
     target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' })
+    if (target === box) box.tabIndex = -1
     target.focus({ preventScroll: true })
   })
   start.addEventListener('click', () => {
