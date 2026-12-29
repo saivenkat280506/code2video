@@ -100,7 +100,7 @@
             <h3>Project</h3>
             <ul>
               <li><a href="https://github.com/saivenkat280506/code2video">GitHub</a></li>
-              <li><a href="/harness.html">Sarvam Harness</a></li>
+              <li><a href="/harness.html">Sarvam Harness, built before the hackathon</a></li>
               <li><a href="https://www.sarvam.ai" target="_blank" rel="noopener noreferrer">Sarvam AI</a></li>
             </ul>
           </div>
