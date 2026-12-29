@@ -275,7 +275,8 @@ body > footer.site-footer {
   .site main :is(.sc-menu summary, .sc-text, input#title) { min-height: 44px; }
   .site main .slide > input[type="range"] { height: 44px; }
   .site-footer a, .card-actions :is(a, button), .links a, .quiet-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
-  .site-footer-social a { width: 44px; height: 44px; }
+  .site-footer .site-footer-logo { gap: 10px; }
+  .site-footer .site-footer-social a { justify-content: center; width: 44px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .site { transition: none; }
