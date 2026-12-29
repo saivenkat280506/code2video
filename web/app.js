@@ -113,6 +113,7 @@ function reply(frame, type, signal, seconds = 8) {
     }, seconds * 1000)
     window.addEventListener('message', hear)
     signal.addEventListener('abort', abort)
+    if (signal.aborted) abort()
   })
 }
 
