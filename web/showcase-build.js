@@ -35,8 +35,8 @@ function measure(pixels) {
       right = Math.max(right, x)
       low = Math.min(low, y)
       high = Math.max(high, y)
-      for (const next of [x && at - 1, x < SIZE - 1 && at + 1, y && at - SIZE, y < SIZE - 1 && at + SIZE]) {
-        if (next === false || seen[next] || pixels[next * 4 + 3] < 128) continue
+      for (const next of [x > 0 ? at - 1 : -1, x < SIZE - 1 ? at + 1 : -1, y > 0 ? at - SIZE : -1, y < SIZE - 1 ? at + SIZE : -1]) {
+        if (next < 0 || seen[next] || pixels[next * 4 + 3] < 128) continue
         seen[next] = 1
         queue.push(next)
       }
