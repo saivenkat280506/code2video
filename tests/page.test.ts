@@ -251,11 +251,11 @@ test('the presenter picker starts at None under the title, and only the pages wi
   assert.match(app, /if \(!hero && !filmed && !host && \$\('presenters'\)\)\s+import\('\.\/presenter\.js'\)/)
 })
 
-test('the big update comes first on the home page: five presenters that speak, pictures that lead somewhere, and a short note', async () => {
+test('the video maker comes first on the home page, and then the big update: five presenters that speak, pictures that lead somewhere, and a short note', async () => {
   const html = await readFile(new URL('index.html', web), 'utf8')
   const start = html.indexOf('<section class="update"')
   const section = html.slice(start, html.indexOf('</section>', start))
-  assert.ok(start !== -1 && start < html.indexOf('id="headline"'))
+  assert.ok(html.indexOf('id="headline"') < html.indexOf('id="topic"') && html.indexOf('id="topic"') < start)
   const links = new Set([...section.matchAll(/href="([^"]+)"/g)].map((m) => m[1].replaceAll('&amp;', '&')))
   for (const link of ['/duet', '/video.html?sample=bees&presenter=mithu', '/tour.mp4', '/simulations', '/play', '/demo']) assert.ok(links.has(link), link)
   // Each presenter has a language of its own, and its recording and words are there.

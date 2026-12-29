@@ -3,7 +3,7 @@ html { scroll-behavior: smooth; }
 .home main { container: page / inline-size; max-width: 1320px; padding: 0 26px 40px; }
 
 /* ---------- The first screen: the words and the topic box, the video, and what is new. ---------- */
-.first { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 0 0 48px; }
+.first { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 28px 0 0; }
 .hero-words { display: flex; flex-direction: column; min-width: 0; }
 .hero-words h1 { margin-bottom: 12px; font-size: clamp(38px, 10.5cqw, 58px); line-height: 1.02; }
 .hero-words h1 span { white-space: nowrap; }
@@ -111,7 +111,7 @@ html { scroll-behavior: smooth; }
 
 .xray-cut:focus-visible + .xray-grip::after { outline: 3px solid var(--orange); outline-offset: 2px; }
 
-/* ---------- The big update: a bright stage from edge to edge, above everything else. ---------- */
+/* ---------- The big update: a bright stage from edge to edge, under the video maker. ---------- */
 .update { --sun: #ffc233; position: relative; grid-column: 1 / -1; display: grid; gap: 14px; min-width: 0; padding: 18px 0 22px; color: var(--ink); }
 .update::before { content: ''; position: absolute; z-index: -1; inset-block: 0; left: 50%; width: calc(100vw - var(--side)); translate: -50% 0; background: repeating-conic-gradient(from 3deg at 36% 62%, #ffcf5e 0 6deg, var(--sun) 6deg 12deg); }
 .update :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
@@ -243,10 +243,8 @@ html:not(.site) .up-cast { height: auto; }
   .news-day ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container page (min-width: 880px) {
-  .first { grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr); gap: 34px 44px; align-items: start; padding-block: 0 56px; }
+  .first { grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr); gap: 34px 44px; align-items: start; padding-block: 36px 0; }
   .hero-words h1 { font-size: clamp(38px, 4.5cqw, 58px); }
-  /* The words stay beside the tall card while it is scrolled past. */
-  .hero-words { position: sticky; top: 36px; }
   .news-day { grid-template-columns: 210px minmax(0, 1fr); padding: 30px 0 24px; }
   .news-day h3 b { display: block; margin: 0 0 -6px; font-size: 104px; }
 }
