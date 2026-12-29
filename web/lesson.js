@@ -313,7 +313,8 @@ export function setupLesson({ current }) {
     .then((response) => (response.ok ? response.json() : {}))
     .catch(() => ({}))
     .then((data) => {
-      if (data?.lesson !== true) return
+      // A pack that is ready is still shown. A new one needs credits.
+      if (data?.lesson !== true || data.paused === 'credits') return
       enabled = true
       update()
     })

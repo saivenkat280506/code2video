@@ -951,7 +951,7 @@ test('the page offers the lesson pack only where a video can be made, and never 
   for (const name of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function']) assert.ok(!lesson.includes(name), name)
   assert.match(lesson, /export function setupLesson\(\{ current \}\)/)
   assert.match(lesson, /fetch\('\/api\/status', \{ headers: guestHeaders\(\) \}\)/)
-  assert.match(lesson, /if \(data\?\.lesson !== true\) return/)
+  assert.match(lesson, /if \(data\?\.lesson !== true \|\| data\.paused === 'credits'\) return/)
   assert.match(lesson, /'\/api\/lesson'/)
   assert.match(lesson, /'\/api\/lesson-status'/)
   assert.match(lesson, /POLL_MS = 2000/)

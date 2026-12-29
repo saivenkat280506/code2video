@@ -51,7 +51,7 @@ if (area) {
   const measure = () => {
     const { top, height } = end.getBoundingClientRect()
     // The maker hides its form while a video is open, and then the world goes as well.
-    area.style.height = height ? `${top - main.getBoundingClientRect().top + Math.min(height * 0.55, 300)}px` : '0px'
+    area.style.height = height ? `${top - main.getBoundingClientRect().top + (end.classList.contains('closed') ? height + 20 : Math.min(height * 0.55, 300))}px` : '0px'
   }
   const sizes = new ResizeObserver(measure)
   sizes.observe(main)

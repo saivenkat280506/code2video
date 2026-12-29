@@ -1,7 +1,8 @@
 import { createHmac } from 'node:crypto'
 import { createSarvam } from '../src/sarvam.ts'
 import { guesses } from '../src/guesses.ts'
-import { createCounters, createTally, memoryCounters, memoryTally } from '../src/limits.ts'
+import { CREDITS_OUT, creditsGone, hasCredits, markEmpty, memoryNote } from '../src/credits.ts'
+import { createCounters, createNote, createTally, memoryCounters, memoryTally } from '../src/limits.ts'
 import { handlePublic, isGuest } from '../src/public.ts'
 import { TEACHES, createTeacher } from '../src/teacher.ts'
 import { LESSON_AWAY, createLessonAgent } from '../src/lesson.ts'
@@ -28,6 +29,7 @@ const guestIn = (request: Request) => isGuest(request.headers.get('x-guest-code'
 /** Preview copies sit behind the owner's Vercel login, so counting inside one server is enough there. Never used on the public site. */
 const previewCounters = process.env.VERCEL_ENV === 'preview' ? memoryCounters() : undefined
 const previewTally = previewCounters && memoryTally()
+const previewNote = previewCounters && memoryNote()
 
 const teacherHere = () => createTeacher({ key: process.env.SARVAM_AGENT_KEY, agent: process.env.SARVAM_AGENT })
 const lessonKey = () => process.env.SARVAM_LESSON_KEY?.trim() || process.env.SARVAM_API_KEY?.trim()
@@ -37,6 +39,15 @@ function tallyHere() {
   const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL
   const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN
   return url && token ? createTally({ url, token }) : previewTally
+}
+
+/** What to say when the credits are gone, where something ready still works beside it. */
+const OUT: Record<string, string> = { '/api/direct': DIRECT_PAUSED, '/api/teach': TEACH_PAUSED }
+
+function noteHere() {
+  const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL
+  const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN
+  return url && token ? createNote({ url, token }) : previewNote
 }
 
 /** Whether visitors can make videos and chat here, so that a page can say so before they try. */
@@ -53,13 +64,18 @@ export async function GET(request: Request) {
   }
   if (asked !== 'status') return reply(405, { error: 'Use POST for API requests.' })
   const store = (process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL) && (process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN)
-  const making = !!process.env.SARVAM_API_KEY && !!(store || previewCounters)
+  const ready = !!process.env.SARVAM_API_KEY && !!(store || previewCounters)
+  const note = ready ? noteHere() : undefined
+  const empty = !!note && (await creditsGone(note, () => hasCredits(createSarvam({ apiKey: process.env.SARVAM_API_KEY! }))))
+  const making = ready && !empty
   return reply(200, {
     making,
+    ...(empty ? { paused: 'credits' } : {}),
     chat: making && !!process.env.CHATS_PER_VISITOR && !!process.env.CHATS_PER_DAY && !!process.env.CHATS_TOTAL,
     ...(making && process.env.SARVAM_EXPRESSIVE_MODEL ? { expressive: true } : {}),
     ...(making && guestIn(request) ? { guest: true } : {}),
-    ...((store || previewCounters) && teacherHere() ? { teacher: TEACHES } : {}),
+    // The teacher has a key of its own, but the same account pays for it.
+    ...((store || previewCounters) && !empty && teacherHere() ? { teacher: TEACHES } : {}),
     ...((store || previewCounters) && lessonHere() ? { lesson: true } : {}),
   })
 }
@@ -153,6 +169,7 @@ export async function POST(request: Request) {
     daily: positive('DIRECT_PER_DAY', 250),
     total: positive('DIRECT_TOTAL', 1500),
   }
+  let empty = false
   try {
     const result = await handlePublic(
       path,
@@ -164,7 +181,7 @@ export async function POST(request: Request) {
         guest: guestIn(request),
       },
       {
-        sarvam: apiKey ? createSarvam({ apiKey, expressive: process.env.SARVAM_EXPRESSIVE_MODEL }) : undefined,
+        sarvam: apiKey ? createSarvam({ apiKey, expressive: process.env.SARVAM_EXPRESSIVE_MODEL, onEmpty: () => void (empty = true) }) : undefined,
         teacher,
         lesson,
         counters,
@@ -177,6 +194,12 @@ export async function POST(request: Request) {
         directLimits,
       },
     )
+    if (empty) {
+      const note = noteHere()
+      if (note) await markEmpty(note)
+      // Something that was made all the same, such as a translation without its polish, is still given.
+      if (result.status >= 500) return reply(503, { error: OUT[path] ?? CREDITS_OUT, paused: 'credits' })
+    }
     return reply(result.status, result.body)
   } catch {
     if (isLesson) return reply(503, { error: LESSON_AWAY })

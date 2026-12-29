@@ -19,6 +19,8 @@ type Options = {
   voice?: { model?: string; speakers?: Partial<Record<Language, string>> }
   /** The model id of the expressive voice. Without it there is no perform(). */
   expressive?: string
+  /** Called when Sarvam says that the credits have run out. */
+  onEmpty?: () => void
 }
 export function createSarvam(options: Options) {
   const fetcher = options.fetch ?? fetch
@@ -33,7 +35,10 @@ export function createSarvam(options: Options) {
           signal: controller.signal,
           headers: { 'api-subscription-key': options.apiKey, ...init.headers },
         })
-        if (response.status === 402) throw new SarvamError('Sarvam credits have run out.', 402)
+        if (response.status === 402) {
+          options.onEmpty?.()
+          throw new SarvamError('Sarvam credits have run out.', 402)
+        }
         if (response.status === 401 || response.status === 403)
           throw new SarvamError('The Sarvam key was refused.', response.status)
         // A busy service needs seconds, not milliseconds. The random part keeps a video's scenes from all returning at once.

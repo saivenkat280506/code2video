@@ -1,3 +1,4 @@
+import type { Note } from './credits.ts'
 import type { Tally } from './guesses.ts'
 
 export type Counters = {
@@ -64,6 +65,16 @@ export function memoryCounters(): Counters {
       const record = values.get(key)
       if (record && record.expires > Date.now() && record.count > 0) record.count--
     },
+  }
+}
+
+/** One short note that every server of the site can read. It is forgotten after a day. */
+export function createNote(options: Store, key = 'public:credits-out'): Note {
+  const command = commands(options)
+  return {
+    read: async () => (await command(['GET', key])) as string | null,
+    write: async (value) => void (await command(['SET', key, value, 'EX', '86400'])),
+    clear: async () => void (await command(['DEL', key])),
   }
 }
 
